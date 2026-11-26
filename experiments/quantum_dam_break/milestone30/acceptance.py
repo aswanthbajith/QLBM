@@ -1,0 +1,17 @@
+"""Numerical regression gates vs independent physical acceptance gates.
+A completed computation is not automatically a physically validated simulation.
+"""
+from pathlib import Path
+import json,numpy as np
+OUT=Path(__file__).parent/'results'
+def main():
+    ref=json.loads((OUT/'reference_1/report.json').read_text());gate=json.loads((OUT/'gate_1/report.json').read_text());coarse=json.loads((OUT/'reference_0.5/report.json').read_text());b=json.loads((OUT/'physical_benchmarks.json').read_text());d=np.load(OUT/'gate_1/fields.npz');r=np.load(OUT/'reference_1/fields.npz');assert np.array_equal(d['steps'],r['steps']);errors={}
+    for k in ('alpha','rho','mu','velocity','pressure','jz','speed','dynamic_pressure'):
+        v=d[k]-r[k];errors[k]={'maxabs':float(abs(v).max()),'max_snapshot_rmse':float(np.sqrt(np.mean(v*v,axis=tuple(range(1,v.ndim)))).max())}
+    wet=int(np.count_nonzero((d['alpha']>=.5)!=(r['alpha']>=.5)));front=abs(ref['final']['front']/ref['configuration']['H']-coarse['final']['front']/coarse['configuration']['H']);frontrel=front/(ref['final']['front']/ref['configuration']['H']);comzrel=abs(ref['final']['com_z']/ref['configuration']['H']-coarse['final']['com_z']/coarse['configuration']['H'])/(ref['final']['com_z']/ref['configuration']['H']);
+    sharp=next(q for q in b['channel'] if q['n']==32 and q['width']==0 and q['variant']=='legacy');diffuse=next(q for q in b['channel'] if q['n']==32 and q['width']==1.5 and q['variant']=='legacy');shear=max(q['relative_error'] for q in b['shear'] if q['wavelength']==32);drops=b['droplets'];
+    checks={'complete_gate_trajectory':gate['status']=='completed' and gate['steps']==gate['configuration']['steps'],'complete_reference_trajectory':ref['status']=='completed' and ref['steps']==ref['configuration']['steps'],'phase_bounded':gate['min_alpha']>=-1e-10 and gate['max_alpha']<=1+1e-10,'phase_conservation':gate['max_phase_relative_error']<1e-9,'phase_rmse_below_1e-6':errors['alpha']['max_snapshot_rmse']<1e-6,'no_wet_cell_disagreement':wet==0,'nominal_water_viscosity':abs(gate['SI']['viscosity_excess']-1)<1e-12,'nominal_surface_tension':abs(gate['SI']['surface_tension_ratio']-1)<1e-12}
+    physical={'shear_viscosity_error_below_1_percent':shear<.01,'resolved_layered_channel_error_below_5_percent':diffuse['relative_l2']<.05,'sharp_layered_channel_error_below_5_percent':sharp['relative_l2']<.05,'both_droplet_mean_pressure_errors_below_10_percent':all(q['tail_relative_error']<.1 for q in drops),'both_droplet_pressure_std_below_5_percent':all(q['tail_relative_std']<.05 for q in drops),'grid_front_difference_below_5_percent':frontrel<.05,'grid_comz_difference_below_5_percent':comzrel<.05,'experimental_validation':False,'consistent_material_momentum_transport_verified':False}
+    out=dict(numerical_checks=checks,physical_checks=physical,numerical_pass=all(checks.values()),physical_pass=all(physical.values()),matched_field_errors=errors,wet_cell_disagreements=wet,grid_front_difference_H=front,grid_front_relative_difference=frontrel,grid_com_z_relative_difference=comzrel,thresholds='Preflight research tolerances selected for this milestone; not standards or experimental uncertainty estimates.',status='Parameter-calibrated candidate only; not a validated physical dam break.');(OUT/'acceptance.json').write_text(json.dumps(out,indent=2)+'\n');print(json.dumps(out,indent=2),flush=True)
+    if not out['numerical_pass']:raise RuntimeError('Numerical acceptance failed')
+if __name__=='__main__':main()
