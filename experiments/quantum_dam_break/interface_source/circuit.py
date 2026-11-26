@@ -4,7 +4,9 @@ from functools import lru_cache
 
 class Product:
     def __init__(self, k=48):
-        self.k=k
+        if not isinstance(k, (int, np.integer)) or not 1 <= k <= 60:
+            raise ValueError("fractional precision must be between 1 and 60 bits")
+        self.k=int(k)
         w=k+2
         self.width=w
         n=2*w
@@ -57,6 +59,9 @@ class Product:
         mask=(1<<count)-1
         for word,values in zip(self.inputs,(a,b)):
             ticks=np.rint(values.ravel()*s).astype(np.int64)
+            limit = 1 << (len(word)-1)
+            if np.any(ticks < -limit) or np.any(ticks >= limit):
+                raise ValueError("quantized input outside signed word range")
             for bit,wire in enumerate(word):
                 wires[wire]=int.from_bytes(np.packbits((ticks>>bit)&1,bitorder='little').tobytes(),'little')
         before=wires.copy() if check else None
@@ -64,7 +69,8 @@ class Product:
             wires[target]^=mask if x<0 else wires[x] if y<0 else wires[x]&wires[y]
         if check:
             outputs=set(sum(self.outputs,[]))
-            assert all(i in outputs or v==before[i] for i,v in enumerate(wires))
+            if any(i not in outputs and v != before[i] for i, v in enumerate(wires)):
+                raise ArithmeticError("changed input or dirty arithmetic workspace")
         result=[]
         for word in self.outputs:
             ticks=np.zeros(count,np.int64)
@@ -79,6 +85,9 @@ def circuit():
     return Product()
 
 def phase_source(normal,sharpening,check=False):
+    normal, sharpening = np.asarray(normal), np.asarray(sharpening)
+    if normal.ndim < 1 or normal.shape[0] != 3 or normal.shape[1:] != sharpening.shape:
+        raise ValueError("expected three normal components and one sharpening value per spatial site")
     positive,negative=circuit().execute(normal,sharpening,check)
     out=np.zeros((7,*normal.shape[1:]))
     out[1::2]=positive/(8*(1<<circuit().k))
