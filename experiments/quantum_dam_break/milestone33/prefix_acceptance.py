@@ -1,0 +1,11 @@
+"""Independent original-grid 128-step prefix comparison; never full acceptance."""
+import sys,json
+from pathlib import Path
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
+import numpy as np
+OUT=Path(__file__).parent/'results';ROOT=OUT.parent.parent
+qpath=OUT/'gate_1_prefix_128';rpath=ROOT/'milestone32/results/gate_1';q=np.load(qpath/'fields.npz');r=np.load(rpath/'fields.npz');qh=np.genfromtxt(qpath/'history.csv',delimiter=',',names=True);rh=np.genfromtxt(rpath/'history.csv',delimiter=',',names=True)[:len(qh)];report=json.loads((qpath/'report.json').read_text());baseline=json.loads((rpath/'report.json').read_text());assert report['configuration']==baseline['configuration'];assert np.array_equal(qh['step'],rh['step']);indices=np.searchsorted(r['steps'],q['steps']);assert np.array_equal(q['steps'],r['steps'][indices]);errs={}
+for k in ('alpha','rho','mu','velocity','pressure','jz','speed','dynamic_pressure','wall_pressure','wall_alpha'):
+    ref=r[k][:len(q[k])] if k in ('wall_pressure','wall_alpha') else r[k][indices];d=q[k]-ref;errs[k]=dict(maxabs=float(abs(d).max()),max_snapshot_rmse=float(np.sqrt(np.mean(d*d,axis=tuple(range(1,d.ndim)))).max()))
+wet=int(np.count_nonzero((q['alpha']>=.5)!=(r['alpha'][indices]>=.5)));hist={k:float(abs(qh[k]-rh[k]).max()) for k in ('front','floor_width','left_height','com_x','com_z','speed')};checks=dict(prefix_complete=report['status']=='prefix_completed' and report['steps']==128 and len(qh)==129 and len(q['steps'])==3,phase_bounded=report['min_alpha']>=-1e-10 and report['max_alpha']<=1+1e-10,phase_conservation=report['max_phase_relative_error']<1e-9,phase_rmse=errs['alpha']['max_snapshot_rmse']<1e-7,velocity=errs['velocity']['maxabs']<1e-7,pressure=errs['pressure']['maxabs']<1e-9,wet_masks=wet==0,geometry=all(hist[k]==0 for k in ('front','floor_width','left_height')));result=dict(prefix_pass=all(checks.values()),full_trajectory_accepted=False,checks={k:bool(v) for k,v in checks.items()},errors=errs,history_maxabs=hist,wet_disagreements=wet,scope='128/1280 steps only; not full trajectory acceptance; physical validation pending')
+(OUT/'prefix_acceptance.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(result,indent=2));assert result['prefix_pass']
