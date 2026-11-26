@@ -42,13 +42,15 @@ class PolynomialDamBreak(EquilibriumDamBreak):
         acc,u,self.last_source=self.correct.compute(j,acc,visc)
         self.last_details=(a,rho,mu,nu,p,u,acc,grad)
         return self.last_details,P
+    def phase_source(self,normal):
+        return weights(W7)*dot(C7,normal)*self.last_sharpening
     def step(self,f,h,mode='gate',freeze=False):
         if mode!='gate':return ThreeDDamBreak.step(self,f,h,mode,freeze)
         ff,a,u,grad=self._collide_hydro(self,f,h,mode)
         if self.background is not None:ff=ff-self.reference_collision[mode]
         if not freeze:
             mag=np.linalg.norm(grad,axis=0);normal=np.divide(grad,mag,out=np.zeros_like(grad),where=mag>1e-10)
-            source=weights(W7)*dot(C7,normal)*self.last_sharpening
+            source=self.phase_source(normal)
             hh=phase(h,self.eq7.compute(a,u),source,np.array([0.]+[1/self.tau_phase]*6))
             hh=(limit(2*hh-weights(W7))[0]+weights(W7))/2
         else:hh=h.copy()

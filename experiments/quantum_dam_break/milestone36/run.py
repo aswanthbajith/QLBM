@@ -19,12 +19,12 @@ def config(refine=1.,H_m=.1):
     si=si_mapping(c,H_m=H_m);c['nu_liquid']=si['target_nu_lu'];c['sigma']=si['target_sigma_lu'];c['refine']=refine
     return c,si_mapping(c,H_m=H_m)
 
-def run(mode,refine=1.,H_m=.1,max_steps=None):
-    c,si=config(refine,H_m);shape=c['shape'];kw={k:c[k] for k in ('shape','gravity','nu_liquid','sigma','xi','tau_phase')};r=ThreeDDamBreak(**kw);s=PolynomialDamBreak(**kw,k=40) if mode=='gate' else r
+def run(mode,refine=1.,H_m=.1,max_steps=None,solver_type=PolynomialDamBreak,output_root=OUT):
+    c,si=config(refine,H_m);shape=c['shape'];kw={k:c[k] for k in ('shape','gravity','nu_liquid','sigma','xi','tau_phase')};r=ThreeDDamBreak(**kw);s=solver_type(**kw,k=40) if mode=='gate' else r
     z,y,x=np.indices(shape,dtype=float);x+=.5;y+=.5;z+=.5
     a0=.5*(1-np.tanh(np.maximum.reduce([x-shape[2]*.33,z-shape[0]*.65,abs(y-shape[1]/2)-c['reservoir_width']/2])/(1.5*refine)))
     f,h=r.initialize(a0,hydrostatic(a0,r.mat(a0)[0],c['gravity']));s.set_hydrostatic_background(np.broadcast_to(a0.mean((1,2),keepdims=True),shape));mass=h.sum();mass0=r.mat(a0)[0].sum()
-    out=OUT/(f'{mode}_{refine:g}' if max_steps is None else f'{mode}_{refine:g}_prefix_{max_steps}');out.mkdir(parents=True,exist_ok=True);rows=[];fields={};steps=[];wall=[];wa=[];start=time.monotonic();status='completed';N=c['steps'] if max_steps is None else int(max_steps);stride=int(64*refine)
+    out=output_root/(f'{mode}_{refine:g}' if max_steps is None else f'{mode}_{refine:g}_prefix_{max_steps}');out.mkdir(parents=True,exist_ok=True);rows=[];fields={};steps=[];wall=[];wa=[];start=time.monotonic();status='completed';N=c['steps'] if max_steps is None else int(max_steps);stride=int(64*refine)
     if not 0<N<=c['steps']:raise ValueError('step limit outside configured duration')
     for t in range(N+1):
         try:
