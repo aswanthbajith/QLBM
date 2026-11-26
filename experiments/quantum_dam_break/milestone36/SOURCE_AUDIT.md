@@ -1,0 +1,15 @@
+# Literature and algorithm selection
+
+Verified 2026-11-25. These works justify constituent methods, not a claim of reproducing their full algorithms or a new physical validation.
+
+- Cuccaro, Draper, Kutin and Moulton, *A new quantum ripple-carry addition circuit* (2004), https://arxiv.org/abs/quant-ph/0410184. Existing CDKM majority/unmajority circuit is reused for signed sums and subtraction. Selected for exact arithmetic with reusable scratch.
+- Häner, Roetteler and Svore, *Optimizing Quantum Circuits for Arithmetic* (2018), https://arxiv.org/abs/1805.12445. Computational-basis function evaluation motivates polynomial arithmetic. M36 uses a custom factored, signed shift-and-add design, not their optimized synthesis or published resource counts.
+- Fakhari, Mitchell, Leonardi and Bolster, *Improved locality of the phase-field lattice-Boltzmann model for immiscible fluids at high density ratios* (2017), https://doi.org/10.1103/PhysRevE.96.053301. Relevant classical physical context; M36 retains the existing M35 equations exactly, not a reimplementation of the paper.
+- Begmohammadi, Haghani-Hassan-Abadi, Fakhari and Bolster, *Study of phase-field lattice Boltzmann models based on the conservative Allen-Cahn equation* (2020), https://doi.org/10.1103/PhysRevE.102.023305. Classical interface-tracking context, not a quantum algorithm.
+- Carry-lookahead arithmetic (https://arxiv.org/abs/quant-ph/0406142) is a possible depth optimization but requires extra workspace. VQC and Carleman methods were not selected: these known low-degree polynomials need deterministic, signed outputs and predictable error bounds, not a new encoding or trained approximation. The next nonlinear normal calculation needs separate algorithm selection and explicit threshold handling.
+
+## Verified new alternatives for the next normalization stage
+
+- Donaire, Ortega, Garzon, Filatovas and Orts, *Low-qubit quantum circuits for efficient integer squaring*, J Supercomput 82, 164 (13 February 2026), https://doi.org/10.1007/s11227-026-08255-5. The paper exploits operand symmetry and reports a 3N-qubit unsigned squaring architecture, with a space/depth trade-off. Candidate for future resource optimization, not reproduced here; our signed norm-square oracle retains the verified shift-and-add method and wide output.
+- Munoz-Coreas and Thapliyal, *T-count and Qubit Optimized Quantum Circuit Design of the Non-Restoring Square Root Algorithm*, https://arxiv.org/abs/1712.08254 (2018 journal publication). Candidate for exact digit-by-digit integer square root.
+- Kupryianau and Niemiec, *Qrisp Implementation and Resource Analysis of a T-Count-Optimised Non-Restoring Quantum Square-Root Circuit*, https://arxiv.org/abs/2507.12603; related 2026 journal version https://doi.org/10.3390/electronics15112334. A practical implementation of the non-restoring approach; use independent integer remainder checks and separate fixed-point scaling before integrating. Qrisp is not required by M36. Do not import resource counts blindly into the signed, wide-register gradient-normalization problem.

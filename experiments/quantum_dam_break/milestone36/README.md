@@ -1,0 +1,24 @@
+# M36 — Quantum chemical potential and Allen–Cahn sharpening
+
+Adds an opt-in `PolynomialDamBreak` backend to accepted M35. No physical equations or calibration changed. `InterfacePolynomial` uses CDKM adders and signed shift-and-add products to compute a shared quadratic B and cubic C; chemical potential and sharpening coefficient are reconstructed through fixed output scales. No field-value lookup table. Classical neighbor access, normal calculation, capillary multiplication/division, pressure face corrections, viscous contraction, limiter, state preparation and readout remain. No QPU or quantum speedup claimed.
+
+## Circuit contract
+
+Input A,L at S=2**k; A represents alpha and L represents the existing phase Laplacian. `B=floor((A*(S-A)+S/2)/S)`, `C=floor((B*(S/2-A)+S/2)/S)`. If `c=48/xi`, `d=3*xi/2`, choose common denominator D and output `M=(D*c)*C-(D*d)*L`. Decode chemical potential as `M*sigma/(D*S)` and sharpening as `4*B/(xi*S)`. Products round nearest with ties towards +infinity. The polynomial sign is consistent with M35: `alpha*(alpha-1)*(alpha-.5)=alpha*(1-alpha)*(.5-alpha)`. The input and scratch registers are preserved/clean. For production xi=3, D=2 and M=32*C-9*L. The coefficients are encoded in the gate structure; sigma and 4/xi are constant unit scale factors applied on host decoding, not separately claimed quantum arithmetic. With |L|<=5S and -1e-10<=alpha<=1+1e-10, |B|<=S, |C|<=S, |M|<=(|Dc|+5|Dd|)S, within the conservative signed output width. Inputs outside domain rejected, arbitrary rational xi with oversized coefficients rejected. 48-bit chosen for sensitivity; 24,32,40,48 tested on all 21 M35 saved states. Sparse complex permutation test is independent of bit-packed simulator, not dense statevector simulation of 514 qubits.
+
+The hydrostatic cache is constructed with the same polynomial backend at sigma=0. Full and prefix runs preserve the original initial state and physical configuration. The comparison must pass 21 criteria against M35 and M30; absence of `results/acceptance.json` or failed checks means M35 remains accepted. The M30 physical acceptance failures remain (grid convergence, sharp-interface stress, Laplace pressure, experimental verification); numerical agreement is not physical validation.
+
+## Reproduce
+`bash milestone36/reproduce.sh --prefix-only` runs the audit, endpoint comparisons, focused tests, a 128-step prefix comparison, and matched visualization. `bash milestone36/reproduce.sh` also performs the full 1280-step run, acceptance, complete animations and interface diagnostic exports. Add `--full-regression` to include historical regression. `interface_fields.npz` holds gate-calculated chemical potential and sharpening coefficients on saved snapshots. The companion VTK series contains these two new quantities. The standard `dam_break.pvd` provides ordinary physical fields.
+
+## Optional compact and fused circuits
+
+Compact B and C widths are k and k-2, with safe bounds |B|<=.25+roundoff and |C|<.125. Smaller factor and product registers reduce gates. All 21 saved M35 fields and 1,055 additional signed boundary/random cases match the reference circuit exactly. The integrated run retains the reference-width circuit.
+
+`JointInterface` composes the M35 stencil and M36 polynomial gates, sharing workspace and retaining the exact integer Laplacian numerator at scale 6*S. At xi=3, M=64*C-3*L_num and physical scale sigma/(4*S). No host intermediate rounding/readout is used between these blocks. The host still supplies 19 neighbour words; this is not a production coherent data-access architecture. It is a separate prototype not activated during the M36 trajectory.
+
+`profile_audit.py` verifies the continuum planar tanh profile with the independent analytic gradient and Laplacian. The actual stencil retains a nonzero discretization residual; its normalized sampled peak decreases from xi=3 to 8, but xi=2 and 3 are nonmonotone because of coarse sampling. This does not resolve the M30 physical failures.
+
+## Standalone gradient-norm-squared and cutoff oracle
+
+`GradientNormSquared` consumes three signed D3Q19 gradient numerators G_d at scale 12*S. It preserves their full squared integer sum in two output limbs, and computes the exact predicate `sum(G_d**2) > floor((12*S)**2/10**20)` corresponding to the original 1e-10 threshold. No square-root rounding, overflow or host threshold decision is used inside this circuit. Each input is bounded by 7*S; a 2*k+10-bit signed accumulator safely holds the sum. The host decodes the two limbs for verification; the flag is itself a circuit output. The 172,032 saved-state evaluations and signed boundary cases produce exact integer results and no cutoff disagreements. This is an independent prototype; no square root, reciprocal or normal-vector conversion is claimed and it is not activated in the M36 evolution.
