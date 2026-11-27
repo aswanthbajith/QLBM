@@ -1,0 +1,41 @@
+{
+  "prior_progress_only_attempt_last_recorded_step": 896,
+  "prior_attempt_used_for_acceptance": false,
+  "checkpoint_step": 640,
+  "retained_population_banks": 641,
+  "prefix_sha256": "d0f6493953efbb766f6434571d86409071932ca545324c461a6c6385cb4707c4",
+  "complete_reference_population_shape": [
+    26,
+    16,
+    16,
+    32
+  ],
+  "status_before_resume": "running",
+  "last_finished_step_before_resume": 640,
+  "second_environment_resume": {
+    "checkpoint_step": 1152,
+    "retained_population_banks": 1153,
+    "prefix_sha256": "e2c73adab2720103d512cf4cd43cd7a00409eb79693378262cef48969a9143cc",
+    "last_progress_in_previous_environment": 1200
+  },
+  "overlap_checks_between_attempts": [
+    {
+      "first_step": 1,
+      "last_step": 640,
+      "progress_records_checked": 41,
+      "bit_identical_reported_error_triples": true
+    },
+    {
+      "first_step": 640,
+      "last_step": 896,
+      "progress_records_checked": 17,
+      "bit_identical_reported_error_triples": true
+    },
+    {
+      "first_step": 1152,
+      "last_step": 1200,
+      "progress_records_checked": 4,
+      "bit_identical_reported_error_triples": true
+    }
+  ]
+}

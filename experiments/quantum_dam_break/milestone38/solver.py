@@ -8,7 +8,7 @@ from .evolution import bank_count, schedule
 def quantize(populations, k):
     """Round to nearest, assigning the local phase-sum rounding residue to h0."""
     arr = np.asarray(populations)
-    if k not in (32, 40, 48):
+    if not isinstance(k, (int, np.integer)) or k not in (32, 40, 48):
         raise ValueError("supported fractional precisions are 32, 40 and 48")
     if (
         arr.ndim != 4
@@ -19,7 +19,7 @@ def quantize(populations, k):
     ):
         raise ValueError("expected finite D3Q19+D3Q7 populations with magnitude <4")
     arr = arr.astype(float, copy=False)
-    scale = 1 << k
+    scale = 1 << int(k)
     ticks = np.rint(arr * scale).astype(np.int64)
     phase = np.rint(arr[19:].sum(axis=0) * scale).astype(np.int64)
     if np.any(phase < 0) or np.any(phase > scale):

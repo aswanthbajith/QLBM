@@ -1,0 +1,32 @@
+{
+  "numerical_pass": true,
+  "samples": 3528,
+  "source_repo": "https://github.com/AbbasHub/Improved_Phase-Field_LBM_2D",
+  "source_git_blob": "c683a1af0b82569c299fb445555ebf5253f627fc",
+  "observed_steps": [
+    0,
+    2
+  ],
+  "resolved_normal_samples": 422,
+  "resolved_normal_min_gradient": 0.0001,
+  "all_samples_normal_max_abs": 0.9999421593551581,
+  "m38_cutoff_inactive": 2458,
+  "max_abs_errors": {
+    "density": 4.491632760172948e-15,
+    "phase_gradient": 1.429412144204889e-15,
+    "chemical_potential": 2.330167309105846e-15,
+    "capillary_acceleration": 3.567350408129055e-15,
+    "normalized_interface_resolved": 1.0005052342165754e-11,
+    "sharpening_vector": 7.269027859117779e-11,
+    "hydro_equilibrium_xy": 2.662258434538156e-15
+  },
+  "tolerances": {
+    "density": 1e-13,
+    "phase_gradient": 1e-13,
+    "chemical_potential": 1e-13,
+    "capillary_acceleration": 1e-10,
+    "normalized_interface_resolved": 1e-10,
+    "sharpening_vector": 1e-10,
+    "hydro_equilibrium_xy": 1e-13
+  }
+}

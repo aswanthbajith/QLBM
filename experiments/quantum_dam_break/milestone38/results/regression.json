@@ -1,0 +1,42 @@
+{
+  "m38_tests": {
+    "result": "17 passed, 1 warning in 7.00s",
+    "command": "python -m pytest -q milestone38/tests"
+  },
+  "upstream_lqlga": {
+    "result": "50 passed, 1 warning in 1.88s",
+    "command": "python -m pytest -q test/unit/lqlga"
+  },
+  "historical_baseline_environment": {
+    "result": "421 passed, 16 skipped, 5 warnings in 70.83s (0:01:10)",
+    "scope": "dam-break experiment tests through M37, historical CPU environment, optional Qiskit tests skipped"
+  },
+  "historical_qiskit_2_1_0": {
+    "general_suite": "439 passed, 2 deselected, 5 warnings in 97.86s (0:01:37)",
+    "excluded_nodes_exercised_separately": [
+      {
+        "node": "milestone2/tests/test_native_optional.py::test_native_born_kernel",
+        "status": "failed",
+        "reason": "QCFD-Lab EQCPermutation raises CircuitException: Collision not yet supported for discretization LatticeDiscretization.D2Q9."
+      },
+      {
+        "node": "milestone2/tests/test_native_optional.py::test_single_cell_channel",
+        "status": "unverified",
+        "reason": "The separate Qiskit density-matrix run ended with exit 137 before its assertion. No pass is counted."
+      }
+    ],
+    "M2_dependencies_same_as_snapshot_m28": {
+      "milestone2/collision.py": "18357a85ffc4a311f053e0e029ca970151993092",
+      "milestone2/tests/test_native_optional.py": "483f33e9e56ea3fdc5ce241c1906afe625596256",
+      "qlbm/components/common/cbse_collision/cbse_permutation.py": "c50ee539fff8e55af3a4c637ccf17d02567c0b21"
+    }
+  },
+  "validator_repair": {
+    "test": "milestone4/tests/test_qiskit_optional_m4.py::test_native_signed_add",
+    "old_expected_state_probability": 0.9999999999999942,
+    "old_result": "strict dictionary equality rejected roundoff",
+    "new_check": "target probability within 1e-12 of unity and total probability on all other states below 1e-12",
+    "new_result": "passed"
+  },
+  "interpretation": "The M2 historical D2Q9 occupancy collision is separate from the M38 D3Q19/D3Q7 population collision."
+}

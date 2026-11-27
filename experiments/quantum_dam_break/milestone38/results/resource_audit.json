@@ -1,0 +1,164 @@
+{
+  "shape_zyx": [
+    16,
+    16,
+    32
+  ],
+  "one_bank_qubits": 10862592,
+  "one_step": {
+    "cells": 8192,
+    "fractional_bits": 48,
+    "steps": 1,
+    "population_word_bits": 51,
+    "one_bank_qubits": 10862592,
+    "work_qubits": 347766784,
+    "logical_qubits": 369491968,
+    "full_output_bits": 10862592,
+    "timestep_word_swaps_decomposed": 9641856,
+    "per_step": {
+      "X": 70479360,
+      "CNOT": 115123454592,
+      "Toffoli": 73991749632,
+      "depth_bound": 14626584
+    },
+    "total": {
+      "X": 70479360,
+      "CNOT": 115123454592,
+      "Toffoli": 73991749632,
+      "depth_bound": 14626584
+    },
+    "per_step_by_stage": {
+      "moments and material coupling": {
+        "X": 4784128,
+        "CNOT": 4169924608,
+        "Toffoli": 2142896128,
+        "depth_bound": 527932
+      },
+      "phase stencil and capillary force": {
+        "CNOT": 5748572160,
+        "depth_bound": 758204,
+        "X": 2228224,
+        "Toffoli": 4146855936
+      },
+      "face pressure and relative density gradient": {
+        "CNOT": 35238756352,
+        "depth_bound": 4605074,
+        "X": 34406400,
+        "Toffoli": 24575213568
+      },
+      "velocity predictor and viscous stress": {
+        "X": 2555904,
+        "CNOT": 19508002816,
+        "Toffoli": 11605278720,
+        "depth_bound": 2377108
+      },
+      "interface normal and directional phase source": {
+        "X": 14712832,
+        "CNOT": 10542301184,
+        "Toffoli": 8007450624,
+        "depth_bound": 1504214
+      },
+      "D3Q19 equilibrium and MRT collision": {
+        "X": 5959168,
+        "CNOT": 27820818432,
+        "Toffoli": 15532392448,
+        "depth_bound": 3318674
+      },
+      "D3Q7 equilibrium and phase collision": {
+        "X": 819200,
+        "CNOT": 6958120960,
+        "Toffoli": 4397203456,
+        "depth_bound": 869034
+      },
+      "bounded conservative transport": {
+        "X": 5013504,
+        "depth_bound": 666300,
+        "CNOT": 5097169920,
+        "Toffoli": 3584458752
+      },
+      "output copy": {
+        "CNOT": 10862592,
+        "depth_bound": 26
+      },
+      "population streaming": {
+        "CNOT": 28925568,
+        "depth_bound": 18
+      }
+    }
+  },
+  "native_CCX_decomposition": {
+    "cx": 6,
+    "t": 4,
+    "tdg": 3,
+    "h": 2
+  },
+  "stage_gate_counts": {
+    "moments and material coupling": 6317604864,
+    "phase stencil and capillary force": 9897656320,
+    "face pressure and relative density gradient": 59848376320,
+    "velocity predictor and viscous stress": 31115837440,
+    "interface normal and directional phase source": 18564464640,
+    "D3Q19 equilibrium and MRT collision": 43359170048,
+    "D3Q7 equilibrium and phase collision": 11356143616,
+    "bounded conservative transport": 8686642176,
+    "output copy": 10862592,
+    "population streaming": 28925568
+  },
+  "full_trajectory": {
+    "history": {
+      "evolution": {
+        "storage": "history",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 1280,
+        "banks": 1281,
+        "logical_qubits": 14262747136,
+        "final_readout_bits": 10862592,
+        "X": 90213580800,
+        "CNOT": 147358021877760,
+        "Toffoli": 94709439528960,
+        "depth_bound": 18722027520
+      },
+      "preparation_X": 3569418,
+      "final_measurements": 10862592,
+      "clifford_T_gates_including_preparation": {
+        "X": 90217150218,
+        "CX": 715614659051520,
+        "H": 189418879057920,
+        "T": 378837758115840,
+        "T_dagger": 284128318586880
+      },
+      "T_and_T_dagger": 662966076702720
+    },
+    "pebbled": {
+      "evolution": {
+        "storage": "pebbled",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 72171,
+        "banks": 13,
+        "logical_qubits": 488980480,
+        "final_readout_bits": 10862592,
+        "X": 5086565890560,
+        "CNOT": 8308574841359232,
+        "Toffoli": 5340058562691072,
+        "depth_bound": 1055615193864
+      },
+      "preparation_X": 3569418,
+      "final_measurements": 10862592,
+      "clifford_T_gates_including_preparation": {
+        "X": 5086569459978,
+        "CX": 40348926217505664,
+        "H": 10680117125382144,
+        "T": 21360234250764288,
+        "T_dagger": 16020175688073216
+      },
+      "T_and_T_dagger": 37380409938837504
+    }
+  },
+  "boundary": "known classical initial words; all spatial field wires and geometry CNOTs counted; all final population bits read once",
+  "excludes": [
+    "offline classical initialization and validation",
+    "hardware routing and error correction",
+    "state preparation of a general amplitude distribution",
+    "statistical sampling of non-basis states"
+  ]
+}

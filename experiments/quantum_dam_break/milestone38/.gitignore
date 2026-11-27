@@ -1,0 +1,5 @@
+# Local simulator recovery files. The released archive supplies the final field data.
+results/**/history.u64
+results/**/checkpoint.npz
+results/**/run.lock
+results/dam_break_1280/fields.npz

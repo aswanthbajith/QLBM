@@ -1,0 +1,17 @@
+{
+  "shape_zyx": [
+    2,
+    2,
+    2
+  ],
+  "fractional_bits": 32,
+  "steps": 3,
+  "storage": "pebbled",
+  "native_qubits": 260608,
+  "native_instructions": 536380,
+  "expanded_X_CNOT_Toffoli": 477061300,
+  "result_bits_compared": 7280,
+  "input_result_and_clean_scratch_pass": true,
+  "compile_seconds": 8.183642985999995,
+  "scalar_walk_seconds": 6.468792105000034
+}

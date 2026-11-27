@@ -1,0 +1,25 @@
+{
+  "python": "3.12.14",
+  "system": "Linux",
+  "machine": "x86_64",
+  "packages": {
+    "numpy": "2.3.5",
+    "numba": "0.63.1",
+    "llvmlite": "0.46.0",
+    "scipy": "1.17.0",
+    "pytest": "9.2.0",
+    "scikit-image": "0.26.0",
+    "qiskit": "2.1.0",
+    "qiskit-aer": "0.18.4",
+    "qiskit-qulacs": "0.1.0",
+    "pytket": "2.18.5",
+    "pytket-qiskit": "0.68.2",
+    "pytket-qulacs": "0.42.0",
+    "qulacs": "0.6.14",
+    "vtk": "9.3.1",
+    "numpy-stl": "4.1.4",
+    "pandas": "2.2.3",
+    "qiskit-ibm-runtime": "0.41.0",
+    "matplotlib": "3.10.8"
+  }
+}

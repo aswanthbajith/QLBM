@@ -220,6 +220,9 @@ def test_archive_checker_rejects_truncated_or_duplicate_timesteps(tmp_path):
 
 
 def test_public_types_and_bank_bounds():
+    assert Tape(np.array([4, 4, 4], dtype=np.int64), np.int32(48)).n == 64
+    with pytest.raises(ValueError):
+        quantize(np.zeros((26, 2, 2, 2)), 48.0)
     ticks = quantize(np.zeros((26, 2, 2, 2), np.int8), 48)
     assert ticks.dtype == np.int64
     with pytest.raises(ValueError):
@@ -231,3 +234,27 @@ def test_public_types_and_bank_bounds():
             t.read(registers, i)
     with pytest.raises(ValueError):
         t.apply_pair(registers, 0, 0)
+
+
+def test_stale_summary_is_rejected():
+    from milestone38.compare_archive import verify_history
+
+    columns = ["f_error", "h_error", "alpha_rmse", "speed", "min_phase", "max_phase"]
+    rows = np.array(
+        [[0.0, 0.0, 0.0, 0.01, 0.1, 0.9], [1e-12, 2e-12, 3e-13, 0.02, 0.0, 1.0]]
+    )
+    report = dict(
+        max_f_error=1e-12,
+        max_h_error=2e-12,
+        max_phase_rmse=3e-13,
+        max_speed=0.02,
+        phase_range=[0.0, 1.0],
+        worst_phase_bound=0.0,
+        phase_mass_tick_drift=0,
+        wet_cell_disagreements=0,
+        geometry_mismatches=0,
+    )
+    verify_history(report, rows, columns)
+    rows[0, 0] = 1e-9
+    with pytest.raises(ValueError, match="history/report"):
+        verify_history(report, rows, columns)

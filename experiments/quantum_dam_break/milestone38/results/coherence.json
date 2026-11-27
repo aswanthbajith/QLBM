@@ -1,0 +1,37 @@
+{
+  "numerical_pass": true,
+  "shape_zyx": [
+    2,
+    2,
+    2
+  ],
+  "fractional_bits": 32,
+  "steps": 2,
+  "method": "exact two-branch sparse simulation; reversible gates permute labels, Z changes phase",
+  "probe": "h0 at z=1,y=1,x=1, bit k-3",
+  "probe_bits": [
+    0,
+    1
+  ],
+  "path_probabilities_with_Z": [
+    0.0,
+    0.9999999999999996
+  ],
+  "path_probabilities_without_Z": [
+    0.9999999999999996,
+    0.0
+  ],
+  "logical_qubits": 253329,
+  "preparation_CNOT_each_way": 2205,
+  "readout_bits": 1,
+  "full_input_evolution_applications": 6,
+  "witness_gate_counts": {
+    "X": 288864,
+    "CNOT": 349567410,
+    "Toffoli": 222619008,
+    "H": 2,
+    "S": 1,
+    "S_dagger": 1,
+    "Z": 1
+  }
+}

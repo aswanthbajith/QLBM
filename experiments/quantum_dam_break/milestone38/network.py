@@ -127,14 +127,16 @@ def unpack(planes, n):
 
 class Tape:
     def __init__(self, shape, k):
-        self.shape = tuple(shape)
+        shape = tuple(shape)
         if len(shape) != 3 or any(
             not isinstance(x, (int, np.integer)) or x < 2 or x & (x - 1) for x in shape
         ):
             raise ValueError("three power-of-two dimensions >=2 required")
-        if k not in (32, 40, 48):
+        if not isinstance(k, (int, np.integer)) or k not in (32, 40, 48):
             raise ValueError("supported fractional precisions are 32, 40 and 48")
-        self.n = prod(shape)
+        self.shape = tuple(int(x) for x in shape)
+        self.n = prod(self.shape)
+        k = int(k)
         self.k, self.S, self.width = k, 1 << k, k + 9
         self.pw = k + 3
         self.cursor = self.scratch = 0

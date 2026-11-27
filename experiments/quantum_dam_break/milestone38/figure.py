@@ -8,6 +8,7 @@ import matplotlib
 matplotlib.use("Agg")
 from matplotlib import pyplot as plt
 from matplotlib.lines import Line2D
+from matplotlib.ticker import NullFormatter
 import numpy as np
 
 
@@ -30,11 +31,13 @@ def render(run, reference, study, output):
     blue, red = "#195686", "#be4b29"
     fig = plt.figure(figsize=(12.4, 8.3), layout="constrained")
     grid = fig.add_gridspec(2, 6, height_ratios=[1, 1.12])
+    planes = []
     for col, i in enumerate(slots):
         ax = fig.add_subplot(grid[0, 2 * col : 2 * col + 2])
         floor, ref_floor = alpha[i, 0], prior[i, 0]
         y, x = np.indices(floor.shape)
-        ax.imshow(
+        planes.append(ax)
+        colors = ax.imshow(
             floor, origin="lower", cmap="Blues", vmin=0, vmax=1, interpolation="nearest"
         )
         ax.contour(x, y, floor, levels=[0.5], colors=[red], linewidths=2.1)
@@ -58,7 +61,21 @@ def render(run, reference, study, output):
                 Line2D([], [], color=red, lw=2, label="M38 contour"),
                 Line2D([], [], color="#0a2436", lw=1.1, ls="--", label="M30 contour"),
             ]
-            ax.legend(handles=handles, fontsize=8, loc="upper right")
+            ax.legend(
+                handles=handles,
+                title="α = 0.5",
+                title_fontsize=8,
+                fontsize=8,
+                loc="upper right",
+            )
+    fig.colorbar(
+        colors,
+        ax=planes,
+        ticks=[0, 0.5, 1],
+        label="Liquid fraction α",
+        shrink=0.62,
+        pad=0.014,
+    )
     a = fig.add_subplot(grid[1, :3])
     idx = {n: columns.index(n) for n in ("step", "f_error", "h_error", "alpha_rmse")}
     for n, style, color, label in [
@@ -100,6 +117,8 @@ def render(run, reference, study, output):
         xlabel="Cells across the domain normal to the interface",
         ylabel="Relative L2 error (%)",
     )
+    b.xaxis.set_minor_formatter(NullFormatter())
+    b.margins(x=0.13, y=0.13)
     b.grid(alpha=0.2, which="both")
     b.legend(fontsize=8)
     for x, y in zip(n, error, strict=True):

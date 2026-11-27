@@ -272,8 +272,9 @@ def build(shape=(4, 4, 4), config=Physics(), k=48, background_offset=None):
     Optional background_offset is P^{-1}(f_background) - collision_background
     in population units, supplied once when compiling a hydrostatically balanced run.
     """
-    config.check(k)
     t = Tape(shape, k)
+    shape, k = t.shape, t.k
+    config.check(k)
     blocks = kernels(k, config)
     f, h = t.inputs[:19], t.inputs[19:]
     alpha, pressure, u, rate, sf, sh = forces(t, config, blocks, f, h)

@@ -46,6 +46,37 @@ def signature(path):
         return hashlib.file_digest(f, "sha256").hexdigest()
 
 
+def verify_history(report, records, columns):
+    """Recompute the declared errors, extrema and domain guards from every history row."""
+    for name, field in (
+        ("max_f_error", "f_error"),
+        ("max_h_error", "h_error"),
+        ("max_phase_rmse", "alpha_rmse"),
+        ("max_speed", "speed"),
+    ):
+        values = records[:, columns.index(field)]
+        limit = 0.1 if field == "speed" else 1e-8
+        require(
+            (values >= 0).all()
+            and values.max() == report[name]
+            and values.max() <= limit,
+            f"history/report mismatch or tolerance failure for {field}",
+        )
+    low = float(records[:, columns.index("min_phase")].min())
+    high = float(records[:, columns.index("max_phase")].max())
+    require(
+        [low, high] == report["phase_range"]
+        and max(0.0, -low, high - 1) == report["worst_phase_bound"] <= 1e-11,
+        "invalid phase bounds in report or history",
+    )
+    require(
+        report["phase_mass_tick_drift"] == 0
+        and report["wet_cell_disagreements"] == 0
+        and report["geometry_mismatches"] == 0,
+        "candidate failed a trajectory invariant",
+    )
+
+
 def compare(candidate, baseline, mode):
     report = json.loads((candidate / "report.json").read_text())
     legacy = json.loads((baseline / "report.json").read_text())
@@ -94,6 +125,7 @@ def compare(candidate, baseline, mode):
         columns = a["history_columns"].tolist()
         require(len(columns) == len(set(columns)), "duplicate history column")
         records = finite(a["history"], (STEPS, len(columns)), "candidate history")
+        verify_history(report, records, columns)
         steps, front, width, height = (
             records[:, columns.index(v)] for v in ("step", "front", "width", "height")
         )
@@ -106,6 +138,7 @@ def compare(candidate, baseline, mode):
             "geometry/report mismatch",
         )
         differences = {}
+        diagnostics = {}
         for name in ("alpha", "pressure", "velocity"):
             dims = (len(SAVED), 3, *GRID) if name == "velocity" else (len(SAVED), *GRID)
             left, right = finite(a[name], dims, name), finite(b[name], dims, name)
@@ -116,7 +149,20 @@ def compare(candidate, baseline, mode):
                 max_frame_rmse=float(rms.max()),
                 worst_rmse_step=int(SAVED[rms.argmax()]),
             )
+            if name == "velocity":
+                diagnostics["largest_saved_spanwise_speed"] = float(
+                    np.abs(left[:, 1]).max()
+                )
             if name == "alpha":
+                centers = np.arange(GRID[0]) + 0.5
+                layers = left.sum(axis=(2, 3))
+                center_z = (layers @ centers) / layers.sum(axis=1)
+                archived_z = np.array([float(history[j]["com_z"]) for j in SAVED])
+                diagnostics["initial_vertical_center_of_mass"] = float(center_z[0])
+                diagnostics["final_vertical_center_of_mass"] = float(center_z[-1])
+                diagnostics["max_saved_center_z_disagreement"] = float(
+                    np.max(np.abs(center_z - archived_z))
+                )
                 wet = int(np.count_nonzero((left >= 0.5) != (right >= 0.5)))
                 for idx, frame in zip(SAVED, left, strict=True):
                     require(
@@ -134,6 +180,24 @@ def compare(candidate, baseline, mode):
                         "phase/population mismatch",
                     )
         final = a["final_ticks"] / (1 << 48)
+        ref = finite(a["reference_final"], (26, *GRID), "final independent reference")
+        endpoint_errors = [
+            abs(final[:19] - ref[:19]).max(),
+            abs(final[19:] - ref[19:]).max(),
+            np.sqrt(np.mean((final[19:].sum(axis=0) - ref[19:].sum(axis=0)) ** 2)),
+        ]
+        recorded_errors = [
+            records[-1, columns.index(v)] for v in ("f_error", "h_error", "alpha_rmse")
+        ]
+        require(
+            np.array_equal(endpoint_errors, recorded_errors),
+            "endpoint/reference history mismatch",
+        )
+        phase_masses = [
+            int(a[name][19:].sum(axis=0).sum(dtype=object))
+            for name in ("initial_ticks", "final_ticks")
+        ]
+        require(phase_masses[0] == phase_masses[1], "endpoint phase mass mismatch")
         fmax = float(
             abs(final[:19] - finite(end["f"], (19, *GRID), "archived f")).max()
         )
@@ -163,6 +227,7 @@ def compare(candidate, baseline, mode):
         values=values,
         wet_classification_disagreements=wet,
         geometry_mismatches=geometry_counts,
+        diagnostics=diagnostics,
         geometry_rows=len(trajectory),
         snapshots=len(SAVED),
         fields=differences,

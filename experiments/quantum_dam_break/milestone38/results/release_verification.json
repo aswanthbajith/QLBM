@@ -1,0 +1,15 @@
+{
+  "accepted_for_discrete_model": true,
+  "steps": 1280,
+  "cells": 8192,
+  "compared_population_values": 272629760,
+  "snapshots": 21,
+  "compared_archive_geometry_rows": 1281,
+  "initial_phase_mass_ticks": 272416034492649962,
+  "final_phase_mass_ticks": 272416034492649962,
+  "full_fields_sha256": "450657d4c26a298b49c11cc6a56b05bf057dff9511b354e3bab88bac69a3b39a",
+  "readout_bits": 10862592,
+  "input_X": 3569418,
+  "full_gate_model": "classically simulated on computational-basis input, 48 fractional bits",
+  "physical_validation": "open: grid convergence, evolving interfacial traction, Laplace pressure and laboratory comparison"
+}
