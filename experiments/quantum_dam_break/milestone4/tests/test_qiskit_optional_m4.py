@@ -1,3 +1,4 @@
+import numpy as np
 import pytest
 pytest.importorskip('qiskit')
 from qiskit import QuantumCircuit
@@ -12,4 +13,7 @@ def test_native_signed_add():
     qc.x(4) # accumulator = 2
     for mask,pattern,target in add_gates(0,3,3,4):
         cs=[i for i in range(7) if mask>>i&1]; qc.mcx(cs,target)
-    assert Statevector.from_instruction(qc).probabilities_dict()=={'0001111':1.0}
+    probabilities = Statevector.from_instruction(qc).probabilities()
+    target = 0b0001111
+    assert abs(probabilities[target]-1.0) < 1e-12
+    assert np.delete(probabilities,target).sum() < 1e-12
