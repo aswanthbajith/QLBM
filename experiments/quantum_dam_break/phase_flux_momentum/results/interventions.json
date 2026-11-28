@@ -1,0 +1,492 @@
+{
+  "status": "completed",
+  "comparisons": [
+    {
+      "scheme": "baseline",
+      "density_ratio": 831.6666666666667,
+      "shear": true,
+      "phase_sum_difference_ticks": 0,
+      "phase_cells_changed": 2,
+      "max_phase_difference": 0.0029633620689679674,
+      "hydro_words_changed": 0,
+      "raw_momentum_difference": -7.398753950893511e-06,
+      "physical_momentum_difference": -7.398748303133473e-06,
+      "float_momentum_differences": [
+        -7.398753950893511e-06,
+        -7.398748303133473e-06
+      ],
+      "cases": [
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 5.444188394369831e-14,
+          "max_local_target_error": 3.223140508147799e-05,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.3267040058875236,
+              0.0,
+              0.00011776666639436205
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              0.0017702946374116742,
+              4.902639256524767e-18,
+              1.2743735525213283e-07
+            ]
+          }
+        },
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 5.444188394369831e-14,
+          "max_local_target_error": 3.223140508147799e-05,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.3267114046414745,
+              0.0,
+              0.00011776666720903677
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              0.0017628958834607251,
+              4.902639256524767e-18,
+              1.274381699268494e-07
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scheme": "centered",
+      "density_ratio": 831.6666666666667,
+      "shear": true,
+      "phase_sum_difference_ticks": 0,
+      "phase_cells_changed": 2,
+      "max_phase_difference": 0.0029633620689679674,
+      "hydro_words_changed": 33,
+      "raw_momentum_difference": -7.771561172376096e-16,
+      "physical_momentum_difference": -9.798356570556166e-11,
+      "float_momentum_differences": [
+        0.0,
+        -9.798273303829319e-11
+      ],
+      "cases": [
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 6.510002498009981e-14,
+          "max_local_target_error": 4.294866578454637e-14,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.32847430052266746,
+              2.7924718910182075e-13,
+              0.00011763923429329581
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              2.26778665290972e-12,
+              2.7925209174107727e-13,
+              5.254185893874622e-12
+            ]
+          }
+        },
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 6.510002498009981e-14,
+          "max_local_target_error": 4.294866578454637e-14,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.3284743005226683,
+              2.7924718910182075e-13,
+              0.00011763923429014295
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              2.2669539856412513e-12,
+              2.7925209174107727e-13,
+              5.251033033957034e-12
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scheme": "donor",
+      "density_ratio": 831.6666666666667,
+      "shear": true,
+      "phase_sum_difference_ticks": 0,
+      "phase_cells_changed": 2,
+      "max_phase_difference": 0.0029633620689679674,
+      "hydro_words_changed": 34,
+      "raw_momentum_difference": -2.7755575615628914e-16,
+      "physical_momentum_difference": -4.660716257376407e-13,
+      "float_momentum_differences": [
+        5.551115123125783e-17,
+        -4.658495811327157e-13
+      ],
+      "cases": [
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 6.154731130129931e-14,
+          "max_local_target_error": 4.0852790046828285e-14,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.32847430052404414,
+              0.0,
+              0.00011763923318146795
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              8.91110102374526e-13,
+              4.902639256524767e-18,
+              4.142358033193752e-12
+            ]
+          }
+        },
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 6.154731130129931e-14,
+          "max_local_target_error": 4.0852790046828285e-14,
+          "budget": {
+            "wall": [
+              -0.3148708144500844,
+              -3.469446951953614e-18,
+              6.0040805817677696e-05
+            ],
+            "collision": [
+              0.0001186013721750863,
+              -1.4331923045711527e-18,
+              -1.4331923045711527e-18
+            ],
+            "observed": [
+              -0.32847430052404447,
+              0.0,
+              0.00011763923318244504
+            ],
+            "advective_residual": [
+              -0.013722087447025922,
+              0.0,
+              5.759842322143366e-05
+            ],
+            "closure_error": [
+              8.907770354671385e-13,
+              4.902639256524767e-18,
+              4.143335116191596e-12
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "controls": [
+    {
+      "scheme": "donor",
+      "density_ratio": 831.6666666666667,
+      "shear": false,
+      "phase_sum_difference_ticks": 0,
+      "phase_cells_changed": 2,
+      "max_phase_difference": 0.0029633620689679674,
+      "hydro_words_changed": 0,
+      "raw_momentum_difference": 2.220446049250313e-16,
+      "physical_momentum_difference": 8.053291367104976e-11,
+      "float_momentum_differences": [
+        0.0,
+        8.053269162644483e-11
+      ],
+      "cases": [
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 9.672818102046676e-15,
+          "max_local_target_error": 2.8748704805625636e-15,
+          "budget": {
+            "wall": [
+              -1.014551770206545,
+              1.3877787807814457e-17,
+              7.841504640283142e-05
+            ],
+            "collision": [
+              -3.3081555301623514e-16,
+              0.0,
+              4.458298311029689e-14
+            ],
+            "observed": [
+              -1.0145517702070341,
+              0.0,
+              0.000156830092745188
+            ],
+            "advective_residual": [
+              1.0755285551056204e-16,
+              -2.710505431213761e-20,
+              7.841504632678215e-05
+            ],
+            "closure_error": [
+              -4.889410019523383e-13,
+              -1.3850682753502319e-17,
+              -2.90085609613161e-14
+            ]
+          }
+        },
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 1.0907941216942163e-14,
+          "max_local_target_error": 2.8748704805625636e-15,
+          "budget": {
+            "wall": [
+              -1.014551770206545,
+              1.3877787807814457e-17,
+              7.841504640283142e-05
+            ],
+            "collision": [
+              -3.3081555301623514e-16,
+              0.0,
+              4.458298311029689e-14
+            ],
+            "observed": [
+              -1.0145517702070341,
+              0.0,
+              0.000156830092745188
+            ],
+            "advective_residual": [
+              1.0755285551056204e-16,
+              -2.710505431213761e-20,
+              7.841504632678215e-05
+            ],
+            "closure_error": [
+              -4.889410019523383e-13,
+              -1.3850682753502319e-17,
+              -2.90085609613161e-14
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "scheme": "donor",
+      "density_ratio": 1.0,
+      "shear": true,
+      "phase_sum_difference_ticks": 0,
+      "phase_cells_changed": 2,
+      "max_phase_difference": 0.0029633620689679674,
+      "hydro_words_changed": 0,
+      "raw_momentum_difference": 0.0,
+      "physical_momentum_difference": 0.0,
+      "float_momentum_differences": [
+        0.0,
+        0.0
+      ],
+      "cases": [
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 1.1018963519404679e-14,
+          "max_local_target_error": 6.6306552262695995e-15,
+          "budget": {
+            "wall": [
+              1.3877787807814457e-17,
+              0.0,
+              -2.1228678537266177e-16
+            ],
+            "collision": [
+              -5.551115123125783e-17,
+              2.6020852139652106e-18,
+              2.6020852139652106e-18
+            ],
+            "observed": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "advective_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "closure_error": [
+              4.163336342344337e-17,
+              -2.6020852139652106e-18,
+              2.0968470015869656e-16
+            ]
+          }
+        },
+        {
+          "limiter": false,
+          "limited_faces": 0,
+          "max_population_error": 1.1018963519404679e-14,
+          "max_local_target_error": 6.6306552262695995e-15,
+          "budget": {
+            "wall": [
+              1.3877787807814457e-17,
+              0.0,
+              -2.1228678537266177e-16
+            ],
+            "collision": [
+              -5.551115123125783e-17,
+              2.6020852139652106e-18,
+              2.6020852139652106e-18
+            ],
+            "observed": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "advective_residual": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "closure_error": [
+              4.163336342344337e-17,
+              -2.6020852139652106e-18,
+              2.0968470015869656e-16
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "additional_states": {
+    "random": {
+      "limiter": false,
+      "limited_faces": 0,
+      "max_population_error": 5.777106223958661e-14,
+      "max_local_target_error": 4.1837952373391385e-14,
+      "budget": {
+        "wall": [
+          -0.001636053971209873,
+          0.0030701777879083613,
+          0.009451018977139288
+        ],
+        "collision": [
+          0.0006638548853648216,
+          0.0006197932195364541,
+          -0.0014468488063186517
+        ],
+        "observed": [
+          -0.00025485560241572756,
+          0.004009100546769354,
+          0.0060254124088496
+        ],
+        "advective_residual": [
+          0.0007173434834372392,
+          0.0003191295392841973,
+          -0.001978757761955262
+        ],
+        "closure_error": [
+          -7.915217960230425e-15,
+          4.03408860136234e-14,
+          -1.57742742479261e-14
+        ]
+      }
+    },
+    "limiter": {
+      "limiter": true,
+      "limited_faces": 2,
+      "max_population_error": 1.526181931483725e-13,
+      "max_local_target_error": 1.7708624013692078e-15,
+      "budget": {
+        "wall": [
+          0.0,
+          0.0,
+          6.533379258517034e-06
+        ],
+        "collision": [
+          0.0,
+          0.0,
+          -8.711172344689379e-06
+        ],
+        "observed": [
+          0.0,
+          0.0,
+          -2.1777930878290214e-06
+        ],
+        "advective_residual": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "closure_error": [
+          0.0,
+          0.0,
+          -1.6566761661509014e-15
+        ]
+      }
+    }
+  },
+  "exact_words_compared": 136448,
+  "pair_perturbation": "Move +/-1/256 from h0 into h(+z) at site (3,3,3), keeping alpha and f identical."
+}

@@ -1,0 +1,57 @@
+{
+  "status": "completed",
+  "dense_kernels": [
+    {
+      "name": "signed_half",
+      "qubits": 11,
+      "amplitudes_each_comparison": 2048,
+      "coherent_input_output_configurations": 256,
+      "logical_kernel": {
+        "qubits": 11,
+        "input_qubits": 4,
+        "output_qubits": 4,
+        "workspace": 3,
+        "X": 0,
+        "CX": 8,
+        "CCX": 6,
+        "gates": 14
+      },
+      "errors": {
+        "forward": {
+          "Aer_L2": 0.0,
+          "Qulacs_L2": 0.0
+        },
+        "backward": {
+          "Aer_L2": 0.0,
+          "Qulacs_L2": 0.0
+        }
+      }
+    },
+    {
+      "name": "donor_split",
+      "qubits": 10,
+      "amplitudes_each_comparison": 1024,
+      "coherent_input_output_configurations": 1024,
+      "logical_kernel": {
+        "qubits": 10,
+        "input_qubits": 4,
+        "output_qubits": 6,
+        "workspace": 0,
+        "X": 0,
+        "CX": 9,
+        "CCX": 3,
+        "gates": 12
+      },
+      "errors": {
+        "forward": {
+          "Aer_L2": 0.0,
+          "Qulacs_L2": 0.0
+        },
+        "backward": {
+          "Aer_L2": 0.0,
+          "Qulacs_L2": 0.0
+        }
+      }
+    }
+  ]
+}

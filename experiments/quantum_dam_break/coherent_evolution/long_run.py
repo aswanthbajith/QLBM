@@ -33,9 +33,18 @@ def save_state(file, key, **arrays):
     durable_replace(Path(tmp.name), file)
 
 
-def run(n, bank_limit, resume_dir=None, recycle_workspace=False, phase_momentum="baseline"):
+def run(
+    n, bank_limit, resume_dir=None, recycle_workspace=False, phase_momentum="baseline"
+):
     cfg = Physics(gravity=0)
-    t = build((2, 2, 2), cfg, 48, share_faces=True, recycle_workspace=recycle_workspace, phase_momentum=phase_momentum)
+    t = build(
+        (2, 2, 2),
+        cfg,
+        48,
+        share_faces=True,
+        recycle_workspace=recycle_workspace,
+        phase_momentum=phase_momentum,
+    )
     initial = quantize(fixture("moving", t.shape), t.k)
     ref = initial / t.S
     original = build(t.shape, cfg, t.k, phase_momentum=phase_momentum)
@@ -183,7 +192,11 @@ if __name__ == "__main__":
         "--resume-dir", type=Path, help="durable simulator register checkpoints"
     )
     p.add_argument("--recycle-workspace", action="store_true")
-    p.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
+    p.add_argument(
+        "--phase-momentum",
+        choices=("baseline", "centered", "donor"),
+        default="baseline",
+    )
     a = p.parse_args()
     if a.resume_dir is not None:
         a.resume_dir.mkdir(exist_ok=True, parents=True)
@@ -191,7 +204,9 @@ if __name__ == "__main__":
     with lock:
         write_status(a.output, dict(status="running"))
         try:
-            d = run(a.steps, a.banks, a.resume_dir, a.recycle_workspace, a.phase_momentum)
+            d = run(
+                a.steps, a.banks, a.resume_dir, a.recycle_workspace, a.phase_momentum
+            )
         except BaseException as e:
             write_status(a.output, dict(status="failed", error=str(e)))
             raise

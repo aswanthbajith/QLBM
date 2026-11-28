@@ -1,0 +1,464 @@
+{
+  "status": "completed",
+  "normal_coordinate": "z/N",
+  "scaling": "dt=1/N^2, velocity_lu=U/N",
+  "measurement": "central x=y=8, 1/4 <= (z+.5)/N <= 3/4",
+  "records": [
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 1.0,
+          "mu_ratio": 1.0,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.042702476792715806,
+          "population_error": 1.3108729325552598e-14,
+          "acceleration_normalized_l2": 0.7223977725483584,
+          "stress_relative_l2": 0.07165307359065362,
+          "max_speed_initial_error": 5.9310195643647035e-15,
+          "center_stress": -0.002488338273159798,
+          "target_center_stress": -0.0023219625217115454
+        },
+        {
+          "n": 16,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 1.0,
+          "mu_ratio": 1.0,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.008611661347129922,
+          "population_error": 1.1213252548714081e-14,
+          "acceleration_normalized_l2": 0.18648656491633173,
+          "stress_relative_l2": 0.01938109078861145,
+          "max_speed_initial_error": 3.07783312725185e-15,
+          "center_stress": -0.0025127563104038503,
+          "target_center_stress": -0.0024649822653310355
+        },
+        {
+          "n": 32,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 1.0,
+          "mu_ratio": 1.0,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0012393687752660434,
+          "population_error": 1.2863273682877524e-14,
+          "acceleration_normalized_l2": 0.046995396160783506,
+          "stress_relative_l2": 0.004939187546859665,
+          "max_speed_initial_error": 6.8388762534954406e-15,
+          "center_stress": -0.002513525778752184,
+          "target_center_stress": -0.0025011720210225126
+        },
+        {
+          "n": 64,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 1.0,
+          "mu_ratio": 1.0,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.00016074505035022085,
+          "population_error": 1.1823875212257917e-14,
+          "acceleration_normalized_l2": 0.011772245717188077,
+          "stress_relative_l2": 0.0012407014449430367,
+          "max_speed_initial_error": 4.7413245204963594e-15,
+          "center_stress": -0.0025133612392171808,
+          "target_center_stress": -0.0025102467741224288
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          1.953721746501732,
+          1.9884803607035777,
+          1.9971298716024224
+        ],
+        "stress_relative_l2": [
+          1.886378821399245,
+          1.972304113739239,
+          1.9931177549830321
+        ]
+      }
+    },
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.04270247679271627,
+          "population_error": 3.492786828348176e-13,
+          "acceleration_normalized_l2": 3.5282427373710625,
+          "stress_relative_l2": 0.07171895795633813,
+          "max_speed_initial_error": 1.4563638489617503e-11,
+          "center_stress": -0.0020841127507713426,
+          "target_center_stress": -0.002050159929211134
+        },
+        {
+          "n": 16,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.008611661347129892,
+          "population_error": 2.424159418858471e-13,
+          "acceleration_normalized_l2": 0.7062490250892527,
+          "stress_relative_l2": 0.019691055316176116,
+          "max_speed_initial_error": 1.0925002222328395e-12,
+          "center_stress": -0.001814411709723316,
+          "target_center_stress": -0.0018139792762546954
+        },
+        {
+          "n": 32,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0012393687752656245,
+          "population_error": 2.4387939689300705e-13,
+          "acceleration_normalized_l2": 0.24534515456105288,
+          "stress_relative_l2": 0.004224958629643644,
+          "max_speed_initial_error": 2.3756387482198882e-14,
+          "center_stress": -0.0015769222257334,
+          "target_center_stress": -0.001573875158263193
+        },
+        {
+          "n": 64,
+          "scheme": "donor",
+          "profile": "sinusoidal",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0001607450503499627,
+          "population_error": 2.496957617070545e-13,
+          "acceleration_normalized_l2": 0.07569926014698007,
+          "stress_relative_l2": 0.001052200130206556,
+          "max_speed_initial_error": 8.986409706646104e-15,
+          "center_stress": -0.001431973513269661,
+          "target_center_stress": -0.0014309845583091651
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          2.320700943362422,
+          1.5253641916986862,
+          1.6964616741197756
+        ],
+        "stress_relative_l2": [
+          1.8648140940072617,
+          2.2205313127955777,
+          2.005528081029434
+        ]
+      }
+    },
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.04270247679271637,
+          "population_error": 3.2015286689085487e-13,
+          "acceleration_normalized_l2": 0.5685390633902382,
+          "stress_relative_l2": 0.8461099581172357,
+          "max_speed_initial_error": 1.0290813340363414e-11,
+          "center_stress": -5.567693951180774e-06,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 16,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.00861166134713001,
+          "population_error": 2.2244800944835885e-13,
+          "acceleration_normalized_l2": 1.573492230618545,
+          "stress_relative_l2": 0.1601987331808586,
+          "max_speed_initial_error": 1.6174221250525589e-12,
+          "center_stress": 1.3959256909812724e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 32,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0012393687752668104,
+          "population_error": 2.5020736312044573e-13,
+          "acceleration_normalized_l2": 0.49235356461125884,
+          "stress_relative_l2": 0.03755781751652958,
+          "max_speed_initial_error": 2.7630350264706838e-14,
+          "center_stress": 1.7586680301418342e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 64,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0001607450503501867,
+          "population_error": 2.420075909283356e-13,
+          "acceleration_normalized_l2": 0.1397770647187627,
+          "stress_relative_l2": 0.009402675732939465,
+          "max_speed_initial_error": 9.48926267424488e-15,
+          "center_stress": 1.8392695832641797e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          -1.4686386722504527,
+          1.6762034467896565,
+          1.8165670472897313
+        ],
+        "stress_relative_l2": [
+          2.400982424947209,
+          2.092677603670122,
+          1.9979699603392722
+        ]
+      }
+    },
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.04270247679271637,
+          "population_error": 1.509903313490213e-14,
+          "acceleration_normalized_l2": 0.4226254403321435,
+          "stress_relative_l2": 0.8461099581172343,
+          "max_speed_initial_error": 1.0290813340363414e-11,
+          "center_stress": -5.567693951180774e-06,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 16,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.00861166134713001,
+          "population_error": 9.555574726398382e-15,
+          "acceleration_normalized_l2": 0.5713816082673892,
+          "stress_relative_l2": 0.1601987331808586,
+          "max_speed_initial_error": 1.6174221250525589e-12,
+          "center_stress": 1.3959256909812724e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 32,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0012393687752668104,
+          "population_error": 1.5376588891058418e-14,
+          "acceleration_normalized_l2": 0.18621296533754753,
+          "stress_relative_l2": 0.0375578175165296,
+          "max_speed_initial_error": 2.7630350264706838e-14,
+          "center_stress": 1.7586680301418342e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 64,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "chapman_enskog",
+          "peak_interior_excess_normal_phase_flux": 0.0001607450503501867,
+          "population_error": 1.2545520178264269e-14,
+          "acceleration_normalized_l2": 0.05016147026788289,
+          "stress_relative_l2": 0.009402675732939464,
+          "max_speed_initial_error": 9.48926267424488e-15,
+          "center_stress": 1.8392695832641797e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          -0.43507498503867675,
+          1.6175010732484711,
+          1.8923019857731038
+        ],
+        "stress_relative_l2": [
+          2.4009824249472067,
+          2.0926776036701216,
+          1.9979699603392729
+        ]
+      }
+    },
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 0.0020538506815690684,
+          "population_error": 1.470088360397935e-14,
+          "acceleration_normalized_l2": 0.6053412307140039,
+          "stress_relative_l2": 0.7152016640305567,
+          "max_speed_initial_error": 1.0290813340363414e-11,
+          "center_stress": -5.8561009125103785e-06,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 16,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 0.00037462860457419426,
+          "population_error": 1.2981537164126998e-14,
+          "acceleration_normalized_l2": 0.6141439255355999,
+          "stress_relative_l2": 0.1703523237596824,
+          "max_speed_initial_error": 1.6174221250525589e-12,
+          "center_stress": 1.4170295017758905e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 32,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 6.352907318768375e-05,
+          "population_error": 1.2823075934420558e-14,
+          "acceleration_normalized_l2": 0.18959469519590713,
+          "stress_relative_l2": 0.038629736899204965,
+          "max_speed_initial_error": 2.7630350264706838e-14,
+          "center_stress": 1.7610334541287012e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 64,
+          "scheme": "donor",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 1.224066104818498e-05,
+          "population_error": 1.4099832412739488e-14,
+          "acceleration_normalized_l2": 0.05038207164929514,
+          "stress_relative_l2": 0.009472642760825462,
+          "max_speed_initial_error": 9.48926267424488e-15,
+          "center_stress": 1.839385053769496e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          -0.02082817437795617,
+          1.6956581943153615,
+          1.911936248352067
+        ],
+        "stress_relative_l2": [
+          2.0698284659519404,
+          2.140737870476026,
+          2.0278729689860464
+        ]
+      }
+    },
+    {
+      "levels": [
+        {
+          "n": 8,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 0.0020538506815690684,
+          "population_error": 1.470088360397935e-14,
+          "acceleration_normalized_l2": 0.6052273373029171,
+          "stress_relative_l2": 0.7152016640305567,
+          "max_speed_initial_error": 1.0290813340363414e-11,
+          "center_stress": -5.8561009125103785e-06,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 16,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 0.00037462860457419426,
+          "population_error": 9.187962890511159e-15,
+          "acceleration_normalized_l2": 0.6141436577428332,
+          "stress_relative_l2": 0.1703523237596824,
+          "max_speed_initial_error": 1.6174221250525589e-12,
+          "center_stress": 1.4170295017758905e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 32,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 6.352907318768375e-05,
+          "population_error": 1.2823075934420558e-14,
+          "acceleration_normalized_l2": 0.18959467916883815,
+          "stress_relative_l2": 0.038629736899204965,
+          "max_speed_initial_error": 2.7630350264706838e-14,
+          "center_stress": 1.7610334541287012e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        },
+        {
+          "n": 64,
+          "scheme": "baseline",
+          "profile": "constant_traction",
+          "ratio": 831.6666666666667,
+          "mu_ratio": 55.55555555555556,
+          "initial_phase_preparation": "balanced_faces",
+          "peak_interior_excess_normal_phase_flux": 1.224066104818498e-05,
+          "population_error": 1.4099832412739488e-14,
+          "acceleration_normalized_l2": 0.050382067292733416,
+          "stress_relative_l2": 0.009472642760825462,
+          "max_speed_initial_error": 9.48926267424488e-15,
+          "center_stress": 1.839385053769496e-05,
+          "target_center_stress": 1.8666548134533406e-05
+        }
+      ],
+      "observed_orders": {
+        "acceleration_normalized_l2": [
+          -0.021099010238378055,
+          1.6956576871948803,
+          1.9119362511467932
+        ],
+        "stress_relative_l2": [
+          2.0698284659519404,
+          2.140737870476026,
+          2.0278729689860464
+        ]
+      }
+    }
+  ]
+}

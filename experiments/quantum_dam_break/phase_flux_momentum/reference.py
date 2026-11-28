@@ -28,8 +28,11 @@ def advance(values, cfg, background=None, scheme="donor", *, diagnostics=False):
         rho_adv[left] -= contrast * a
         rho_adv[right] += contrast * a
         extra = contrast * (q - a)
-        face = ((vel[:, left] + vel[:, right]) / 2 if scheme == "centered"
-                else np.where(extra >= 0, vel[:, left], vel[:, right]))
+        face = (
+            (vel[:, left] + vel[:, right]) / 2
+            if scheme == "centered"
+            else np.where(extra >= 0, vel[:, left], vel[:, right])
+        )
         divergence[:, left] += extra * face
         divergence[:, right] -= extra * face
     rho_adv = rho_adv.reshape(alpha.shape)
@@ -40,8 +43,18 @@ def advance(values, cfg, background=None, scheme="donor", *, diagnostics=False):
         provisional = provisional + 3 * W[:, None, None, None] * projection
     result = np.concatenate((provisional, phase))
     if diagnostics:
-        return result, hits, dict(f_post=f, rho_adv=rho_adv, rho_old=rho_old,
-                                  rho_new=rho_new, target=target, provisional_moment=raw)
+        return (
+            result,
+            hits,
+            dict(
+                f_post=f,
+                rho_adv=rho_adv,
+                rho_old=rho_old,
+                rho_new=rho_new,
+                target=target,
+                provisional_moment=raw,
+            ),
+        )
     return result, hits
 
 
@@ -54,14 +67,22 @@ def balance(initial, final, details):
     wall, remainder = np.zeros(3), np.zeros(3)
     for i, c in enumerate(C):
         dest = grid + c[::-1, None, None, None]
-        ok = np.logical_and.reduce([(dest[d] >= 0) & (dest[d] < shape[d]) for d in range(3)])
+        ok = np.logical_and.reduce(
+            [(dest[d] >= 0) & (dest[d] < shape[d]) for d in range(3)]
+        )
         arrived = adv.copy()
         arrived[ok] = adv[tuple(dest[:, ok])]
         wall -= 2 * c * np.sum(old[~ok] * f[i][~ok])
         remainder += c * np.sum(np.where(ok, 1, -1) * f[i] * (arrived - old))
     axes = (1, 2, 3)
     collision = (old * (moment(f) - moment(initial[:19]))).sum(axis=axes)
-    observed = (details["rho_new"] * moment(final[:19]) - old * moment(initial[:19])).sum(axis=axes)
-    return dict(wall=wall.tolist(), collision=collision.tolist(), observed=observed.tolist(),
-                advective_residual=remainder.tolist(),
-                closure_error=(observed - wall - collision - remainder).tolist())
+    observed = (
+        details["rho_new"] * moment(final[:19]) - old * moment(initial[:19])
+    ).sum(axis=axes)
+    return dict(
+        wall=wall.tolist(),
+        collision=collision.tolist(),
+        observed=observed.tolist(),
+        advective_residual=remainder.tolist(),
+        closure_error=(observed - wall - collision - remainder).tolist(),
+    )

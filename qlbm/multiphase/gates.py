@@ -101,6 +101,53 @@ def scale_by(width, k, ticks):
     return _extract(c, acc[k : k + width])
 
 
+@lru_cache(maxsize=64)
+def rounded_shift(width, k, shift):
+    """Clean XOR of floor((x+2**(shift-1))/2**shift) for a signed word."""
+    if not 1 <= shift <= k < width:
+        raise ValueError("require 1 <= shift <= fractional bits < word width")
+    c = Circuit([width], [width])
+    c.integer_spec = ("scale", k, 1 << (k - shift))
+    src, out = c.ins[0], c.outs[0]
+    high = src[shift:]
+    _copy(c, high + [src[-1]] * shift, out)
+    # Dropping low bits gives floor for negative inputs as well. The top
+    # discarded bit supplies a conditional +1, including halfway ties.
+    carry = src[shift - 1]
+    c.cx(carry, out[0])
+    ladder = []
+    for bit, extra in zip(high, c.alloc(len(high)), strict=True):
+        c.ccx(carry, bit, extra)
+        ladder.append(c.g[-1])
+        carry = extra
+        place = len(ladder)
+        if place < len(high):
+            c.cx(carry, out[place])
+    # Once the original sign was included in the carry, further sign copies
+    # produce the same carry. This includes a negative value rounding to zero.
+    for dest in out[len(high) :]:
+        c.cx(carry, dest)
+    c.g.extend(reversed(ladder))
+    c.finish()
+    return c
+
+
+@lru_cache(maxsize=16)
+def split_word(width):
+    """XOR a signed impulse onto its selected side and zero onto the other."""
+    c = Circuit([1, width], [width, width])
+    c.integer_spec = ("split_word",)
+    flag, src = c.ins
+    left, right = c.outs
+    for bit, lbit, rbit in zip(src, left, right, strict=True):
+        c.cx(lbit, rbit)
+        c.ccx(flag[0], bit, lbit)
+        c.cx(lbit, rbit)
+        c.cx(bit, rbit)
+    c.finish()
+    return c
+
+
 @lru_cache(maxsize=16)
 def divide(width, k):
     """Signed numerator and positive denominator. Nearest, ties away from zero.

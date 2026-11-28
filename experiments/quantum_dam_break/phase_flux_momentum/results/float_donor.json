@@ -1,0 +1,20 @@
+{
+  "steps": 1280,
+  "scheme": "donor",
+  "reference": "binary64, independently evaluated conservative target",
+  "phase_range": [
+    9.77091450728534e-13,
+    0.9999998301390002
+  ],
+  "max_speed": 0.09555028303158425,
+  "production_speed_limit": 0.1,
+  "first_speed_guard_failure": null,
+  "within_production_speed_guard": true,
+  "relative_phase_drift": 2.220446049250313e-16,
+  "limited_faces": 11070,
+  "final_geometry": [
+    32,
+    16,
+    3
+  ]
+}

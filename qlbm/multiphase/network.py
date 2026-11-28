@@ -126,7 +126,7 @@ def unpack(planes, n):
 
 
 class Tape:
-    def __init__(self, shape, k):
+    def __init__(self, shape, k, *, compact_arithmetic=False):
         shape = tuple(shape)
         if len(shape) != 3 or any(
             not isinstance(x, (int, np.integer)) or x < 2 or x & (x - 1) for x in shape
@@ -137,6 +137,7 @@ class Tape:
         self.shape = tuple(int(x) for x in shape)
         self.n = prod(self.shape)
         k = int(k)
+        self.compact_arithmetic = compact_arithmetic
         self.k, self.S, self.width = k, 1 << k, k + 9
         self.pw = k + 3
         self.cursor = self.scratch = 0
@@ -228,6 +229,9 @@ class Tape:
         ticks = round(factor * self.S)
         if ticks % self.S == 0:
             return self.lin((ticks // self.S, x))
+        if self.compact_arithmetic and 0 < ticks < self.S and ticks.bit_count() == 1:
+            shift = self.k - (ticks.bit_length() - 1)
+            return self.call(gates.rounded_shift(self.width, self.k, shift), x)[0]
         return self.call(gates.scale_by(self.width, self.k, ticks), x)[0]
 
     def mul(self, x, y):

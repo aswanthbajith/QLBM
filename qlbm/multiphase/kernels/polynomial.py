@@ -16,7 +16,6 @@ class InterfacePolynomial(Circuit):
         self.k = k
         self.S = S = 1 << k
         self.xi = Fraction(str(xi))
-        self.compact = compact
         self.lap_den = lap_den
         if lap_den not in (1, 6):
             raise ValueError("Laplacian denominator must be 1 or 6")
@@ -27,6 +26,9 @@ class InterfacePolynomial(Circuit):
         self.den = lcm(c.denominator, d.denominator)
         self.coeff = (int(c * self.den), -int(d * self.den))
         ow = k + max(abs(n) for n in self.coeff).bit_length() + 5 + (lap_den == 6) * 2
+        if compact is None:
+            compact = ow > 62
+        self.compact = compact
         if compact:
             ow = (
                 k

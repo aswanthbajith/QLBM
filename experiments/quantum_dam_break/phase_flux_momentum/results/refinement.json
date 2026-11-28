@@ -1,0 +1,85 @@
+{
+  "status": "completed",
+  "isolated_operator": "excess phase-current transport of smooth tangential shear",
+  "physical_z_domain": [
+    0,
+    1
+  ],
+  "interior": [
+    0.25,
+    0.75
+  ],
+  "tested_x_y": [
+    4,
+    4
+  ],
+  "boundary_conditions": "six closed walls, interior sample one step from initial state",
+  "schemes": {
+    "centered": {
+      "samples": [
+        {
+          "n": 8,
+          "relative_l2_derivative_error": 0.18758253197715263,
+          "gates": true,
+          "max_gate_float_error": 8.37684414022044e-15
+        },
+        {
+          "n": 16,
+          "relative_l2_derivative_error": 0.05023098993322453,
+          "gates": true,
+          "max_gate_float_error": 9.936523175449463e-15
+        },
+        {
+          "n": 32,
+          "relative_l2_derivative_error": 0.012776983486614152,
+          "gates": true,
+          "max_gate_float_error": 1.2865881591443001e-14
+        },
+        {
+          "n": 64,
+          "relative_l2_derivative_error": 0.003208126033633952,
+          "gates": true,
+          "max_gate_float_error": 1.2917269386287025e-14
+        }
+      ],
+      "observed_orders": [
+        1.9008758752633872,
+        1.975030436236867,
+        1.9937445457636225
+      ]
+    },
+    "donor": {
+      "samples": [
+        {
+          "n": 8,
+          "relative_l2_derivative_error": 0.3852649776282817,
+          "gates": true,
+          "max_gate_float_error": 1.1508324946219589e-14
+        },
+        {
+          "n": 16,
+          "relative_l2_derivative_error": 0.19548458209161454,
+          "gates": true,
+          "max_gate_float_error": 1.2834331308223673e-14
+        },
+        {
+          "n": 32,
+          "relative_l2_derivative_error": 0.0980688724710694,
+          "gates": true,
+          "max_gate_float_error": 1.2865881591443001e-14
+        },
+        {
+          "n": 64,
+          "relative_l2_derivative_error": 0.04907421916442483,
+          "gates": true,
+          "max_gate_float_error": 1.2917269386287025e-14
+        }
+      ],
+      "observed_orders": [
+        0.9787962179227289,
+        0.9951876304590485,
+        0.9988299781067504
+      ]
+    }
+  }
+}

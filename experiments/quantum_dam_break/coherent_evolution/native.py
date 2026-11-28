@@ -152,7 +152,11 @@ if __name__ == "__main__":
     cli.add_argument("report", type=Path)
     cli.add_argument("--steps", type=int, default=32)
     cli.add_argument("--recycle-workspace", action="store_true")
-    cli.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
+    cli.add_argument(
+        "--phase-momentum",
+        choices=("baseline", "centered", "donor"),
+        default="baseline",
+    )
     a = cli.parse_args()
     write_status(a.report, dict(status="running"))
     try:

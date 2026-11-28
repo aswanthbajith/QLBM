@@ -45,6 +45,8 @@ def spec(block, v):
             if np.any(a[1] <= 0):
                 raise ZeroDivisionError("nonpositive denominator")
             out = np.sign(a[0]) * ((abs(a[0]) * (1 << item[1]) + a[1] // 2) // a[1])
+        elif item[0] == "split_word":
+            return np.column_stack((np.where(a[0], a[1], 0), np.where(a[0], 0, a[1])))
         elif item[0] == "choose":
             out = np.where(a[0] != 0, a[1], a[2])
         elif item[0] == "or":

@@ -80,6 +80,7 @@ def benchmark(
     share_faces=False,
     recycle_workspace=False,
     phase_momentum="baseline",
+    compact_arithmetic=False,
     on_ready=None,
 ):
     if steps < 1 or checkpoint_every < 1:
@@ -95,6 +96,7 @@ def benchmark(
         share_faces=share_faces,
         recycle_workspace=recycle_workspace,
         phase_momentum=phase_momentum,
+        compact_arithmetic=compact_arithmetic,
     )
     compile_seconds = perf_counter() - compile_start
     ticks = quantize(populations, k)
@@ -123,6 +125,8 @@ def benchmark(
     start_step = 0
     if checkpoint_dir is not None:
         spec = dict(format=1, shape=list(shape), steps=steps, k=k, config=asdict(cfg))
+        if compact_arithmetic:
+            spec["arithmetic_compiler"] = "rounded-shifts-and-donor-split-v1"
         if phase_momentum != "baseline":
             spec["phase_momentum"] = phase_momentum
         if share_faces:
@@ -332,7 +336,16 @@ def main():
         action="store_true",
         help="reuse physical wires after their final stencil or constant use",
     )
-    parser.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
+    parser.add_argument(
+        "--phase-momentum",
+        choices=("baseline", "centered", "donor"),
+        default="baseline",
+    )
+    parser.add_argument(
+        "--compact-arithmetic",
+        action="store_true",
+        help="use exact rounded shifts and donor routing",
+    )
     args = parser.parse_args()
     if not args.resume:
         args.output.mkdir(parents=True, exist_ok=False)
@@ -348,6 +361,8 @@ def run(args):
         bits=args.bits,
         share_faces=getattr(args, "share_faces", False),
     )
+    if getattr(args, "compact_arithmetic", False):
+        parameters["compact_arithmetic"] = True
     if getattr(args, "phase_momentum", "baseline") != "baseline":
         parameters["phase_momentum"] = args.phase_momentum
     if getattr(args, "recycle_workspace", False):
@@ -401,6 +416,7 @@ def run(args):
             share_faces=getattr(args, "share_faces", False),
             recycle_workspace=getattr(args, "recycle_workspace", False),
             phase_momentum=getattr(args, "phase_momentum", "baseline"),
+            compact_arithmetic=getattr(args, "compact_arithmetic", False),
             on_ready=ready,
         )
     except BaseException as exc:

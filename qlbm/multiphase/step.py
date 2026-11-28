@@ -56,7 +56,7 @@ def kernels(k, config):
         JointMacros(k, config.ratio, config.mu_ratio, config.nu_liquid),
         Stencil(k),
         Stencil(k, False),
-        InterfacePolynomial(k, config.xi, lap_den=6),
+        InterfacePolynomial(k, config.xi, compact=None, lap_den=6),
         ConnectedInterface(k),
         Force(k, config.gravity),
         Force(k),
@@ -282,6 +282,7 @@ def build(
     share_faces=False,
     recycle_workspace=False,
     phase_momentum="baseline",
+    compact_arithmetic=False,
 ):
     """Compile for a fixed closed lattice. Geometry and physical constants are public.
 
@@ -290,7 +291,7 @@ def build(
     """
     if phase_momentum not in ("baseline", "centered", "donor"):
         raise ValueError("unknown phase momentum scheme")
-    t = Tape(shape, k)
+    t = Tape(shape, k, compact_arithmetic=compact_arithmetic)
     shape, k = t.shape, t.k
     config.check(k)
     blocks = kernels(k, config)

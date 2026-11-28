@@ -9,7 +9,9 @@ from milestone38.reference import step
 from qlbm.multiphase import quantize, build, Physics
 
 
-def case(ratio, sign, gravity, pressure_mode, gates, steps=256, phase_momentum="baseline"):
+def case(
+    ratio, sign, gravity, pressure_mode, gates, steps=256, phase_momentum="baseline"
+):
     shape = (16, 4, 16)
     z, _, x = np.indices(shape, dtype=float) + 0.5
     wave = np.cos(2 * np.pi * x / shape[-1])
@@ -30,7 +32,9 @@ def case(ratio, sign, gravity, pressure_mode, gates, steps=256, phase_momentum="
 
         reference_step = partial(advance, scheme=phase_momentum)
     if gates:
-        tape = build(shape, cfg, k, offset, share_faces=True, phase_momentum=phase_momentum)
+        tape = build(
+            shape, cfg, k, offset, share_faces=True, phase_momentum=phase_momentum
+        )
         register = tape.bits(steps)
         tape.initialize(register, ticks)
     errors = np.zeros(2)

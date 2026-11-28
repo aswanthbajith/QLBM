@@ -17,7 +17,12 @@ from milestone38.validation import fixture
 
 def witness(n=8, phase_momentum="baseline"):
     t = build(
-        (2, 2, 2), Physics(gravity=0), 32, share_faces=True, recycle_workspace=True, phase_momentum=phase_momentum
+        (2, 2, 2),
+        Physics(gravity=0),
+        32,
+        share_faces=True,
+        recycle_workspace=True,
+        phase_momentum=phase_momentum,
     )
     region = PhaseRegionMass(t.shape, t.k, np.flatnonzero(t.positions[:, 2] == 1))
     schedule = plan(n)
@@ -129,7 +134,11 @@ def witness(n=8, phase_momentum="baseline"):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("report", type=Path)
-    p.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
+    p.add_argument(
+        "--phase-momentum",
+        choices=("baseline", "centered", "donor"),
+        default="baseline",
+    )
     a = p.parse_args()
     write_status(a.report, dict(status="running"))
     try:

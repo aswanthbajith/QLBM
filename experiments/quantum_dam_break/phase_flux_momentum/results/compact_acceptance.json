@@ -1,0 +1,23 @@
+{
+  "status": "passed",
+  "scheme": "donor",
+  "steps": 128,
+  "shape_zyx": [
+    16,
+    16,
+    32
+  ],
+  "snapshots": 3,
+  "maximum_saved_phase_velocity_pressure_error": [
+    1.3995860026483342e-11,
+    4.435727349663687e-11,
+    1.0469989269014726e-13
+  ],
+  "population_words_at_final": 212992,
+  "phase_mass_ticks": "272416034492649962",
+  "reference_limited_faces": 1108,
+  "reference_all_step_geometry_checked": true,
+  "all_saved_classifications_checked": true,
+  "fields_sha256": "e2c94c0bc2a17287cd528a6a50c34ada061cd43f5c7c180431246ead5aaa5a66",
+  "report_sha256": "90a88ca247b83ce533ff02780520edfa958f98b20a8c64582e62d1b283279cf9"
+}

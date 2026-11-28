@@ -1,0 +1,514 @@
+{
+  "shape_zyx": [
+    16,
+    16,
+    32
+  ],
+  "fractional_bits": 48,
+  "one_step": {
+    "baseline": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 294092800,
+      "logical_qubits": 315817984,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 71719936,
+        "CNOT": 98982767744,
+        "Toffoli": 62153244672,
+        "depth_bound": 12462838
+      },
+      "total": {
+        "X": 71719936,
+        "CNOT": 98982767744,
+        "Toffoli": 62153244672,
+        "depth_bound": 12462838
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 128628224,
+          "depth_bound": 2380,
+          "X": 4189696
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 18969441280,
+          "depth_bound": 2438948,
+          "X": 31457280,
+          "Toffoli": 12736708608
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2555904,
+          "CNOT": 19508002816,
+          "Toffoli": 11605278720,
+          "depth_bound": 2377108
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5959168,
+          "CNOT": 27820818432,
+          "Toffoli": 15532392448,
+          "depth_bound": 3318674
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 819200,
+          "CNOT": 6958120960,
+          "Toffoli": 4397203456,
+          "depth_bound": 869034
+        },
+        "bounded conservative transport": {
+          "X": 5013504,
+          "depth_bound": 666300,
+          "CNOT": 5097169920,
+          "Toffoli": 3584458752
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      },
+      "elementary": 161207732352
+    },
+    "centered": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 362586112,
+      "logical_qubits": 384311296,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 79125504,
+        "CNOT": 114767752832,
+        "Toffoli": 73369468928,
+        "depth_bound": 14527474
+      },
+      "total": {
+        "X": 79125504,
+        "CNOT": 114767752832,
+        "Toffoli": 73369468928,
+        "depth_bound": 14527474
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 155915264,
+          "depth_bound": 2472,
+          "X": 4484608
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 18969441280,
+          "depth_bound": 2438948,
+          "X": 31457280,
+          "Toffoli": 12736708608
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2555904,
+          "CNOT": 19508002816,
+          "Toffoli": 11605278720,
+          "depth_bound": 2377108
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5959168,
+          "CNOT": 27820818432,
+          "Toffoli": 15532392448,
+          "depth_bound": 3318674
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 819200,
+          "CNOT": 6958120960,
+          "Toffoli": 4397203456,
+          "depth_bound": 869034
+        },
+        "bounded conservative transport": {
+          "X": 5013504,
+          "depth_bound": 666300,
+          "CNOT": 5097169920,
+          "Toffoli": 3584458752
+        },
+        "provisional streamed D3Q19 moment": {
+          "CNOT": 184909824,
+          "depth_bound": 17292,
+          "X": 0,
+          "Toffoli": 56033280
+        },
+        "limited phase mass and momentum face flux": {
+          "CNOT": 8890131456,
+          "depth_bound": 1297098,
+          "X": 884736,
+          "Toffoli": 8085110784
+        },
+        "density division and D3Q19 moment lift": {
+          "X": 6225920,
+          "depth_bound": 750154,
+          "CNOT": 6682656768,
+          "Toffoli": 3075080192
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      },
+      "elementary": 188216347264
+    },
+    "donor": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 366788608,
+      "logical_qubits": 388513792,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 78830592,
+        "CNOT": 114762444416,
+        "Toffoli": 73384509440,
+        "depth_bound": 14529004
+      },
+      "total": {
+        "X": 78830592,
+        "CNOT": 114762444416,
+        "Toffoli": 73384509440,
+        "depth_bound": 14529004
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 155915264,
+          "depth_bound": 2472,
+          "X": 4484608
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 18969441280,
+          "depth_bound": 2438948,
+          "X": 31457280,
+          "Toffoli": 12736708608
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2555904,
+          "CNOT": 19508002816,
+          "Toffoli": 11605278720,
+          "depth_bound": 2377108
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5959168,
+          "CNOT": 27820818432,
+          "Toffoli": 15532392448,
+          "depth_bound": 3318674
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 819200,
+          "CNOT": 6958120960,
+          "Toffoli": 4397203456,
+          "depth_bound": 869034
+        },
+        "bounded conservative transport": {
+          "X": 5013504,
+          "depth_bound": 666300,
+          "CNOT": 5097169920,
+          "Toffoli": 3584458752
+        },
+        "provisional streamed D3Q19 moment": {
+          "CNOT": 184909824,
+          "depth_bound": 17292,
+          "X": 0,
+          "Toffoli": 56033280
+        },
+        "limited phase mass and momentum face flux": {
+          "CNOT": 8884823040,
+          "depth_bound": 1298628,
+          "X": 589824,
+          "Toffoli": 8100151296
+        },
+        "density division and D3Q19 moment lift": {
+          "X": 6225920,
+          "depth_bound": 750154,
+          "CNOT": 6682656768,
+          "Toffoli": 3075080192
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      },
+      "elementary": 188225784448
+    },
+    "donor_compact": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 365387776,
+      "logical_qubits": 387112960,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 77290496,
+        "CNOT": 114129710720,
+        "Toffoli": 73230450688,
+        "depth_bound": 14472890
+      },
+      "total": {
+        "X": 77290496,
+        "CNOT": 114129710720,
+        "Toffoli": 73230450688,
+        "depth_bound": 14472890
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 155915264,
+          "depth_bound": 2472,
+          "X": 4484608
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 18969441280,
+          "depth_bound": 2438948,
+          "X": 31457280,
+          "Toffoli": 12736708608
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2359296,
+          "CNOT": 19442827264,
+          "Toffoli": 11592695808,
+          "depth_bound": 2371900
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5238272,
+          "CNOT": 27581251584,
+          "Toffoli": 15485960192,
+          "depth_bound": 3299506
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 589824,
+          "CNOT": 6879330304,
+          "Toffoli": 4381147136,
+          "depth_bound": 862622
+        },
+        "bounded conservative transport": {
+          "X": 4816896,
+          "depth_bound": 660948,
+          "CNOT": 5030814720,
+          "Toffoli": 3571286016
+        },
+        "provisional streamed D3Q19 moment": {
+          "CNOT": 184909824,
+          "depth_bound": 17292,
+          "X": 0,
+          "Toffoli": 56033280
+        },
+        "limited phase mass and momentum face flux": {
+          "CNOT": 8734565376,
+          "depth_bound": 1281258,
+          "X": 491520,
+          "Toffoli": 8040628224
+        },
+        "density division and D3Q19 moment lift": {
+          "X": 6127616,
+          "depth_bound": 747550,
+          "CNOT": 6650068992,
+          "Toffoli": 3068788736
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      },
+      "elementary": 187437451904
+    }
+  },
+  "trajectory": {
+    "donor": [
+      {
+        "storage": "history",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 1280,
+        "banks": 1281,
+        "logical_qubits": 14281768960,
+        "final_readout_bits": 10862592,
+        "X": 100903157760,
+        "CNOT": 146895928852480,
+        "Toffoli": 93932172083200,
+        "depth_bound": 18597125120
+      },
+      {
+        "storage": "budgeted",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 4993,
+        "banks": 64,
+        "logical_qubits": 1061994496,
+        "final_readout_bits": 10862592,
+        "X": 393601145856,
+        "CNOT": 573008884969088,
+        "Toffoli": 366408855633920,
+        "depth_bound": 72543316972
+      },
+      {
+        "storage": "budgeted",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 26741,
+        "banks": 13,
+        "logical_qubits": 508002304,
+        "final_readout_bits": 10862592,
+        "X": 2108008860672,
+        "CNOT": 3068862526128256,
+        "Toffoli": 1962375166935040,
+        "depth_bound": 388520095964
+      }
+    ],
+    "donor_compact": [
+      {
+        "storage": "history",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 1280,
+        "banks": 1281,
+        "logical_qubits": 14280368128,
+        "final_readout_bits": 10862592,
+        "X": 98931834880,
+        "CNOT": 146086029721600,
+        "Toffoli": 93734976880640,
+        "depth_bound": 18525299200
+      },
+      {
+        "storage": "budgeted",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 4993,
+        "banks": 64,
+        "logical_qubits": 1060593664,
+        "final_readout_bits": 10862592,
+        "X": 385911446528,
+        "CNOT": 569849645624960,
+        "Toffoli": 365639640285184,
+        "depth_bound": 72263139770
+      },
+      {
+        "storage": "budgeted",
+        "simulated_timesteps": 1280,
+        "one_step_applications": 26741,
+        "banks": 13,
+        "logical_qubits": 506601472,
+        "final_readout_bits": 10862592,
+        "X": 2066825153536,
+        "CNOT": 3051942594363520,
+        "Toffoli": 1958255481847808,
+        "depth_bound": 387019551490
+      }
+    ]
+  },
+  "known_basis_preparation_X": 3569418,
+  "full_readout": 10862592,
+  "flux_readout": {
+    "measured_bits": 60,
+    "additional_wires": 70,
+    "clean_ancillas": 10,
+    "word_additions": 512,
+    "CNOT": 132096,
+    "Toffoli": 61440,
+    "depth_bound": 154112
+  },
+  "clifford_T_per_Toffoli": {
+    "cx": 6,
+    "t": 4,
+    "tdg": 3,
+    "h": 2
+  },
+  "readout_scope": "Digital basis output once; phase-flux-only clean oracle adds the observable and the inverse evolution.",
+  "excludes": [
+    "hardware connectivity",
+    "error correction",
+    "arbitrary amplitude preparation",
+    "sampling resources in superposition"
+  ]
+}
