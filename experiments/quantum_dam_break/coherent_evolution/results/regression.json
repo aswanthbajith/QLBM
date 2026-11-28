@@ -1,0 +1,39 @@
+{
+  "connected_and_M38": "36 passed, 1 warning in 20.37s",
+  "upstream_unit": "594 passed, 266 warnings in 53.14s",
+  "historical_with_materialized_fixtures": "439 passed, 2 deselected, 5 warnings in 86.63s (0:01:26)",
+  "actual_historical_inputs_observed": 67,
+  "historical_optional_M2_exclusions": {
+    "test_native_born_kernel": "Upstream raises CircuitException for native D2Q9 occupancy collision.",
+    "test_single_cell_channel": "Historic isolated native density-matrix test ended with exit 137 before its assertion."
+  },
+  "versions": {
+    "numpy": "2.3.5",
+    "scipy": "1.17.0",
+    "numba": "0.63.1",
+    "qiskit": "2.1.0",
+    "qiskit-aer": "0.18.4",
+    "qulacs": "0.6.14",
+    "scikit-image": "0.26.0",
+    "pytest": "9.2.0"
+  },
+  "python": "3.12.14",
+  "installed_wheel": {
+    "status": "completed",
+    "wheel_sha256": "ca685b5f976b36c7185eda96483bd12c63b2154c1f3bd39206dc9b7b29d46c18",
+    "module": "qlbm/multiphase/__init__.py",
+    "outside_checkout": true,
+    "shape": [
+      2,
+      2,
+      4
+    ],
+    "steps": 3,
+    "population_words": 416,
+    "integer_disagreements": 0,
+    "independent_floating_max_abs": 5.359655474968493e-09,
+    "regional_ticks": 4358548747,
+    "net_flux_ticks": 15305,
+    "experiments_imported": false
+  }
+}

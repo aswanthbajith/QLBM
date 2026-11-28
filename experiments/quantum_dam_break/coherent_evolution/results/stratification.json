@@ -1,0 +1,446 @@
+{
+  "status": "completed",
+  "shape": [
+    16,
+    4,
+    16
+  ],
+  "cases": [
+    {
+      "status": "completed",
+      "ratio": 831.6666666666667,
+      "heavy_above": true,
+      "gravity": 6.25e-05,
+      "initial_pressure": "column",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.39474008891905293,
+          "min_phase": 2.3863749632288703e-05,
+          "max_phase": 0.9999812687535161
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.33462028331493393,
+          "min_phase": 1.4989630745187666e-05,
+          "max_phase": 0.9997635513510256
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.1752289295562572,
+          "min_phase": 8.940883080904912e-06,
+          "max_phase": 1.0
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.03364362748774064,
+          "min_phase": 0.0004790410583109682,
+          "max_phase": 1.0000000000000002
+        },
+        {
+          "n": 192,
+          "column_mode_lu": -1.2578035659823477,
+          "min_phase": 0.009048525841284304,
+          "max_phase": 0.9966313649546271
+        },
+        {
+          "n": 256,
+          "column_mode_lu": -2.1220147464593277,
+          "min_phase": 0.048521226993865664,
+          "max_phase": 0.9961900889330381
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 831.6666666666667,
+      "heavy_above": true,
+      "gravity": 6.25e-05,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.3948923521052374,
+          "min_phase": 2.1972290629121943e-05,
+          "max_phase": 0.9999803289044761
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.3334789864924453,
+          "min_phase": 1.4584879130971638e-05,
+          "max_phase": 0.9997576791549734
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.175465961342429,
+          "min_phase": 9.022033217643904e-06,
+          "max_phase": 1.0
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.043761486266538134,
+          "min_phase": 0.0005433317296311962,
+          "max_phase": 1.0000000000000002
+        },
+        {
+          "n": 192,
+          "column_mode_lu": -1.3736644250530856,
+          "min_phase": 0.010075261343014985,
+          "max_phase": 0.9975100057039323
+        },
+        {
+          "n": 256,
+          "column_mode_lu": -2.703043610184563,
+          "min_phase": 0.039401963517093845,
+          "max_phase": 0.9970746756209165
+        }
+      ],
+      "execution": "gate and independent reference",
+      "maximum_gate_reference_errors": [
+        8.04911423624155e-09,
+        4.3334118654536624e-09
+      ]
+    },
+    {
+      "status": "completed",
+      "ratio": 831.6666666666667,
+      "heavy_above": false,
+      "gravity": 6.25e-05,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.3999785799670665,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.3970072562566641,
+          "min_phase": 2.1855822583622643e-05,
+          "max_phase": 0.9999791893986492
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.3919807871524799,
+          "min_phase": 1.7528322776399598e-05,
+          "max_phase": 0.9999784752325684
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.3801237638184716,
+          "min_phase": 1.163606579427111e-05,
+          "max_phase": 0.9999920357027883
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.34151804555122905,
+          "min_phase": 7.944445544776134e-06,
+          "max_phase": 0.9999995026920785
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.28833811117502445,
+          "min_phase": 7.840498984895444e-06,
+          "max_phase": 0.9999990715175547
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.22576640466631873,
+          "min_phase": 8.356867835716043e-06,
+          "max_phase": 0.9999997277084423
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 831.6666666666667,
+      "heavy_above": true,
+      "gravity": 0.0,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.3970855580427654,
+          "min_phase": 2.1846384731848024e-05,
+          "max_phase": 0.9999781552789717
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.3949615520229676,
+          "min_phase": 1.7489990318961054e-05,
+          "max_phase": 0.9999824784279354
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.39164541475089193,
+          "min_phase": 1.1513849010267326e-05,
+          "max_phase": 0.999988494432634
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.3841664657565483,
+          "min_phase": 7.528908794393064e-06,
+          "max_phase": 0.9999924844048517
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.37639504128131757,
+          "min_phase": 6.991619472887033e-06,
+          "max_phase": 0.9999930105602579
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.3686242403420974,
+          "min_phase": 6.953057332375482e-06,
+          "max_phase": 0.9999930634360505
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 3.0,
+      "heavy_above": true,
+      "gravity": 6.25e-05,
+      "initial_pressure": "column",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.39704472197440327,
+          "min_phase": 2.185059683403338e-05,
+          "max_phase": 0.9999791979129021
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.39645994063638673,
+          "min_phase": 1.7488733094172518e-05,
+          "max_phase": 0.999992751791277
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.397468070300876,
+          "min_phase": 1.1501870372088723e-05,
+          "max_phase": 1.0000000000000002
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.4062253248345831,
+          "min_phase": 7.45286844936385e-06,
+          "max_phase": 0.9999984836869839
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.4241530423996429,
+          "min_phase": 6.7835874935238314e-06,
+          "max_phase": 0.9999989366675461
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.4510262790048645,
+          "min_phase": 6.549441108669588e-06,
+          "max_phase": 0.999999908974081
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 3.0,
+      "heavy_above": true,
+      "gravity": 6.25e-05,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.3971311232517689,
+          "min_phase": 2.1845761935026518e-05,
+          "max_phase": 0.9999786015040322
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.3964357219448012,
+          "min_phase": 1.7487389678030617e-05,
+          "max_phase": 0.9999784710830056
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.39742696560011126,
+          "min_phase": 1.1500010311370608e-05,
+          "max_phase": 0.9999923623771847
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.4062727160650386,
+          "min_phase": 7.451907681034196e-06,
+          "max_phase": 0.9999999220684507
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.4242225103184954,
+          "min_phase": 6.783192842572759e-06,
+          "max_phase": 0.9999955050203828
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.4510720751683846,
+          "min_phase": 6.549237805939663e-06,
+          "max_phase": 0.9999942112030102
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 3.0,
+      "heavy_above": false,
+      "gravity": 6.25e-05,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.3999785799670665,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.39706647198841244,
+          "min_phase": 2.1846780941452846e-05,
+          "max_phase": 0.9999790581606511
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.39398706583519233,
+          "min_phase": 1.7492483713691387e-05,
+          "max_phase": 0.9999790097848149
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.3878430558122203,
+          "min_phase": 1.1523936193898249e-05,
+          "max_phase": 0.9999918794506144
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.3698378605788674,
+          "min_phase": 7.579989007856469e-06,
+          "max_phase": 0.9999943551297935
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.3460229104466893,
+          "min_phase": 7.129143990161824e-06,
+          "max_phase": 0.9999950233143483
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.3177517627993147,
+          "min_phase": 7.223534822484685e-06,
+          "max_phase": 0.9999983901987148
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    },
+    {
+      "status": "completed",
+      "ratio": 3.0,
+      "heavy_above": true,
+      "gravity": 0.0,
+      "initial_pressure": "planar",
+      "steps": 256,
+      "history": [
+        {
+          "n": 0,
+          "column_mode_lu": 0.39997857996706637,
+          "min_phase": 2.690731458798723e-05,
+          "max_phase": 0.999973092685412
+        },
+        {
+          "n": 8,
+          "column_mode_lu": 0.3970857124296761,
+          "min_phase": 2.1846384473763648e-05,
+          "max_phase": 0.999978155314354
+        },
+        {
+          "n": 32,
+          "column_mode_lu": 0.394968846047069,
+          "min_phase": 1.7489954112576795e-05,
+          "max_phase": 0.9999825364532655
+        },
+        {
+          "n": 64,
+          "column_mode_lu": 0.3916738130258881,
+          "min_phase": 1.1513606145911495e-05,
+          "max_phase": 0.9999885127340992
+        },
+        {
+          "n": 128,
+          "column_mode_lu": 0.3842722127521762,
+          "min_phase": 7.527932192716412e-06,
+          "max_phase": 0.9999924834660939
+        },
+        {
+          "n": 192,
+          "column_mode_lu": 0.3766176319878812,
+          "min_phase": 6.989589929462873e-06,
+          "max_phase": 0.9999930146256969
+        },
+        {
+          "n": 256,
+          "column_mode_lu": 0.36899561545733267,
+          "min_phase": 6.949761864656542e-06,
+          "max_phase": 0.9999930582720906
+        }
+      ],
+      "execution": "independent reference only",
+      "maximum_gate_reference_errors": null
+    }
+  ],
+  "purpose": "Sensitivity to hydrostatic initialization and density ratio in the inherited closed box; no experimental amplitude threshold imposed."
+}

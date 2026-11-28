@@ -1,0 +1,104 @@
+{
+  "status": "completed",
+  "cases": [
+    {
+      "case": "moving",
+      "shape_zyx": [
+        4,
+        4,
+        4
+      ],
+      "steps": 8,
+      "cuts_per_step": 9,
+      "flux_evaluations": 72,
+      "exact_balance_disagreements": 0,
+      "positive": 41,
+      "negative": 31,
+      "zero": 0,
+      "limiter_active_steps": 0,
+      "max_absolute_error_against_float": 1.5298873279334657e-13,
+      "inverse_cleared_all_flux_wires": true
+    },
+    {
+      "case": "random",
+      "shape_zyx": [
+        4,
+        4,
+        4
+      ],
+      "steps": 8,
+      "cuts_per_step": 9,
+      "flux_evaluations": 72,
+      "exact_balance_disagreements": 0,
+      "positive": 42,
+      "negative": 30,
+      "zero": 0,
+      "limiter_active_steps": 0,
+      "max_absolute_error_against_float": 1.7072454561173345e-13,
+      "inverse_cleared_all_flux_wires": true
+    },
+    {
+      "case": "limiter",
+      "shape_zyx": [
+        4,
+        4,
+        4
+      ],
+      "steps": 4,
+      "cuts_per_step": 9,
+      "flux_evaluations": 36,
+      "exact_balance_disagreements": 0,
+      "positive": 15,
+      "negative": 13,
+      "zero": 8,
+      "limiter_active_steps": 2,
+      "max_absolute_error_against_float": 5.598223707520278e-14,
+      "inverse_cleared_all_flux_wires": true
+    }
+  ],
+  "production_first_step": [
+    {
+      "axis": "x",
+      "cut": 11,
+      "ticks": 226626755013362,
+      "cost": {
+        "measured_bits": 60,
+        "additional_wires": 70,
+        "clean_ancillas": 10,
+        "word_additions": 512,
+        "CNOT": 132096,
+        "Toffoli": 61440,
+        "depth_bound": 154112
+      }
+    },
+    {
+      "axis": "y",
+      "cut": 6,
+      "ticks": -7986967972116,
+      "cost": {
+        "measured_bits": 61,
+        "additional_wires": 72,
+        "clean_ancillas": 11,
+        "word_additions": 1024,
+        "CNOT": 270336,
+        "Toffoli": 124928,
+        "depth_bound": 313344
+      }
+    },
+    {
+      "axis": "z",
+      "cut": 5,
+      "ticks": -857793250668,
+      "cost": {
+        "measured_bits": 61,
+        "additional_wires": 72,
+        "clean_ancillas": 11,
+        "word_additions": 1024,
+        "CNOT": 270336,
+        "Toffoli": 124928,
+        "depth_bound": 313344
+      }
+    }
+  ],
+  "interpretation": "Measured signed flux of the final streaming interval. Flux diagnostics preserve the input, fluid dynamics and the limiter. Momentum flux requires a constitutive choice."
+}

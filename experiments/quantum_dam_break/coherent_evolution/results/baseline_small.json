@@ -1,0 +1,279 @@
+{
+  "numerical_pass": true,
+  "shape_zyx": [
+    4,
+    4,
+    4
+  ],
+  "config": {
+    "ratio": 831.6666666666667,
+    "mu_ratio": 55.55555555555556,
+    "nu_liquid": 0.00125,
+    "sigma": 2.5e-06,
+    "xi": 3.0,
+    "tau_phase": 0.725,
+    "gravity": 0.0
+  },
+  "cases": [
+    {
+      "case": "air",
+      "steps": 2,
+      "max_f_error": 0.0,
+      "max_h_error": 0.0,
+      "max_independent_vs_legacy_error": 0.0,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "water",
+      "steps": 2,
+      "max_f_error": 0.0,
+      "max_h_error": 0.0,
+      "max_independent_vs_legacy_error": 5.551115123125783e-17,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "flat",
+      "steps": 2,
+      "max_f_error": 0.0,
+      "max_h_error": 0.0,
+      "max_independent_vs_legacy_error": 2.7755575615628914e-17,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "curved",
+      "steps": 5,
+      "max_f_error": 1.1125941218368231e-13,
+      "max_h_error": 4.8253068207770866e-14,
+      "max_independent_vs_legacy_error": 1.942890293094024e-16,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "moving",
+      "steps": 5,
+      "max_f_error": 1.2802345988882635e-13,
+      "max_h_error": 5.047351425702118e-14,
+      "max_independent_vs_legacy_error": 1.8041124150158794e-16,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "random",
+      "steps": 8,
+      "max_f_error": 1.2739050266052931e-13,
+      "max_h_error": 5.2513549064769904e-14,
+      "max_independent_vs_legacy_error": 3.0531133177191805e-16,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "limiter",
+      "steps": 3,
+      "max_f_error": 5.881101374194142e-14,
+      "max_h_error": 1.4847660861211365e-14,
+      "max_independent_vs_legacy_error": 4.575333167888829e-17,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 2,
+      "circuit_limiter_flags_on_verified_steps": [
+        true,
+        true
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "gas_shear",
+      "steps": 2,
+      "max_f_error": 1.1423154089307275e-15,
+      "max_h_error": 0.0,
+      "max_independent_vs_legacy_error": 2.075230720773036e-18,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    },
+    {
+      "case": "liquid_shear",
+      "steps": 2,
+      "max_f_error": 8.543513119185775e-16,
+      "max_h_error": 0.0,
+      "max_independent_vs_legacy_error": 5.551115123125783e-17,
+      "exact_output_words": 3328,
+      "integer_disagreements": 0,
+      "limited_reference_steps": 0,
+      "circuit_limiter_flags_on_verified_steps": [
+        false,
+        false
+      ],
+      "phase_drift_ticks": 0,
+      "inverse_restored_all_banks": true,
+      "clean_workspace": true
+    }
+  ],
+  "max_abs_causal_changes": {
+    "curvature_to_f": 3.4796037695628e-07,
+    "curvature_to_f_with_sigma_zero": 0.0,
+    "velocity_to_h": 0.006727232298661789,
+    "material_to_shear_f": 0.00012466345969031067,
+    "material_to_shear_f_with_equal_properties": 0.0
+  },
+  "precision": [
+    {
+      "bits": 32,
+      "max_f_error": 2.755538683379055e-09,
+      "max_h_error": 9.232939413017505e-10
+    },
+    {
+      "bits": 40,
+      "max_f_error": 1.3964166818312626e-11,
+      "max_h_error": 4.422032184869806e-12
+    },
+    {
+      "bits": 48,
+      "max_f_error": 5.4991073001643687e-14,
+      "max_h_error": 1.7763568394002505e-14
+    }
+  ],
+  "resources_for_four_steps": {
+    "cells": 64,
+    "fractional_bits": 48,
+    "steps": 4,
+    "population_word_bits": 51,
+    "one_bank_qubits": 84864,
+    "work_qubits": 2577408,
+    "logical_qubits": 3001728,
+    "full_output_bits": 84864,
+    "timestep_word_swaps_decomposed": 64872,
+    "per_step": {
+      "X": 521856,
+      "CNOT": 897640056,
+      "Toffoli": 577509760,
+      "depth_bound": 14604867
+    },
+    "total": {
+      "X": 2087424,
+      "CNOT": 3590560224,
+      "Toffoli": 2310039040,
+      "depth_bound": 58419468
+    },
+    "per_step_by_stage": {
+      "moments and material coupling": {
+        "X": 38656,
+        "CNOT": 32525312,
+        "Toffoli": 16741376,
+        "depth_bound": 527932
+      },
+      "phase stencil and capillary force": {
+        "CNOT": 44924544,
+        "depth_bound": 758384,
+        "X": 17408,
+        "Toffoli": 32401920
+      },
+      "face pressure and relative density gradient": {
+        "CNOT": 275302784,
+        "depth_bound": 4605074,
+        "X": 268800,
+        "Toffoli": 191993856
+      },
+      "velocity predictor and viscous stress": {
+        "X": 11776,
+        "CNOT": 152406272,
+        "Toffoli": 90666240,
+        "depth_bound": 2377108
+      },
+      "interface normal and directional phase source": {
+        "X": 114944,
+        "CNOT": 82361728,
+        "Toffoli": 62558208,
+        "depth_bound": 1504214
+      },
+      "D3Q19 equilibrium and MRT collision": {
+        "X": 24704,
+        "CNOT": 215686656,
+        "Toffoli": 120792320,
+        "depth_bound": 3296842
+      },
+      "D3Q7 equilibrium and phase collision": {
+        "X": 6400,
+        "CNOT": 54360320,
+        "Toffoli": 34353152,
+        "depth_bound": 869034
+      },
+      "bounded conservative transport": {
+        "X": 39168,
+        "depth_bound": 666244,
+        "CNOT": 39792960,
+        "Toffoli": 28002688
+      },
+      "output copy": {
+        "CNOT": 84864,
+        "depth_bound": 26
+      },
+      "population streaming": {
+        "CNOT": 194616,
+        "depth_bound": 9
+      }
+    }
+  },
+  "duration_seconds": 14.855943082999943,
+  "status": "completed"
+}

@@ -1,0 +1,18 @@
+{
+  "status": "completed",
+  "wheel_sha256": "ca685b5f976b36c7185eda96483bd12c63b2154c1f3bd39206dc9b7b29d46c18",
+  "module": "qlbm/multiphase/__init__.py",
+  "outside_checkout": true,
+  "shape": [
+    2,
+    2,
+    4
+  ],
+  "steps": 3,
+  "population_words": 416,
+  "integer_disagreements": 0,
+  "independent_floating_max_abs": 5.359655474968493e-09,
+  "regional_ticks": 4358548747,
+  "net_flux_ticks": 15305,
+  "experiments_imported": false
+}

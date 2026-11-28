@@ -1,0 +1,405 @@
+{
+  "status": "completed",
+  "cases": {
+    "stationary_interface": {
+      "shape": [
+        16,
+        4,
+        16
+      ],
+      "steps": 32,
+      "phase_min_max": [
+        2.9953424018458463e-05,
+        0.9999700355388725
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 8.427276263788978e-13,
+      "max_h_error": 3.2910479896841593e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "phase_drift": 1.7763568394002505e-15,
+          "max_speed": 1.1462895627804083e-14
+        },
+        {
+          "step": 1,
+          "phase_drift": 0.007036303939466082,
+          "max_speed": 1.5759100537376765e-07
+        },
+        {
+          "step": 4,
+          "phase_drift": 0.008855428756291472,
+          "max_speed": 3.468651703248656e-07
+        },
+        {
+          "step": 8,
+          "phase_drift": 0.009622804611009228,
+          "max_speed": 4.877883535254138e-07
+        },
+        {
+          "step": 16,
+          "phase_drift": 0.010252479903019918,
+          "max_speed": 3.347580255583946e-07
+        },
+        {
+          "step": 32,
+          "phase_drift": 0.010296029734789158,
+          "max_speed": 5.281222539064272e-07
+        }
+      ]
+    },
+    "hydrostatic_liquid": {
+      "shape": [
+        16,
+        4,
+        16
+      ],
+      "steps": 16,
+      "phase_min_max": [
+        0.9999999999999503,
+        1.0000000000000462
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 3.3542470829952403e-14,
+      "max_h_error": 2.856048730848215e-14,
+      "measurements": [
+        {
+          "step": 0,
+          "pressure_max_error": 5.494845030373785e-15,
+          "max_speed": 1.139710613211331e-14
+        },
+        {
+          "step": 1,
+          "pressure_max_error": 5.192623674793451e-15,
+          "max_speed": 1.4376732850014298e-14
+        },
+        {
+          "step": 4,
+          "pressure_max_error": 6.66026749810561e-15,
+          "max_speed": 3.3664445354003546e-14
+        },
+        {
+          "step": 8,
+          "pressure_max_error": 1.4950043427611887e-14,
+          "max_speed": 4.719229506242602e-14
+        },
+        {
+          "step": 16,
+          "pressure_max_error": 3.508197692850962e-14,
+          "max_speed": 5.698572949731741e-14
+        }
+      ]
+    },
+    "RT_heavy_above": {
+      "shape": [
+        16,
+        4,
+        16
+      ],
+      "steps": 32,
+      "phase_min_max": [
+        1.4989630734874027e-05,
+        0.9999993818282391
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 3.0083713298267867e-12,
+      "max_h_error": 6.009637232295972e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "column_mode_lu": 0.39997857996706637
+        },
+        {
+          "step": 1,
+          "column_mode_lu": 0.3968747525236244
+        },
+        {
+          "step": 4,
+          "column_mode_lu": 0.39697885711723807
+        },
+        {
+          "step": 8,
+          "column_mode_lu": 0.3947400889191635
+        },
+        {
+          "step": 16,
+          "column_mode_lu": 0.38358526179326397
+        },
+        {
+          "step": 32,
+          "column_mode_lu": 0.3346202833153925
+        }
+      ]
+    },
+    "RT_heavy_below": {
+      "shape": [
+        16,
+        4,
+        16
+      ],
+      "steps": 32,
+      "phase_min_max": [
+        1.7516316802357323e-05,
+        1.0000000000000036
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 8.141946454065865e-13,
+      "max_h_error": 2.4683033394978793e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "column_mode_lu": 0.3999785799670665
+        },
+        {
+          "step": 1,
+          "column_mode_lu": 0.3968747525236731
+        },
+        {
+          "step": 4,
+          "column_mode_lu": 0.39726093951054076
+        },
+        {
+          "step": 8,
+          "column_mode_lu": 0.3965034861775731
+        },
+        {
+          "step": 16,
+          "column_mode_lu": 0.395094990214601
+        },
+        {
+          "step": 32,
+          "column_mode_lu": 0.3918010749705912
+        }
+      ]
+    },
+    "RT_zero_g": {
+      "shape": [
+        16,
+        4,
+        16
+      ],
+      "steps": 32,
+      "phase_min_max": [
+        1.7489990316477133e-05,
+        0.9999824784283007
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 8.634501506376533e-13,
+      "max_h_error": 3.294586825575152e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "column_mode_lu": 0.39997857996706637
+        },
+        {
+          "step": 1,
+          "column_mode_lu": 0.3968747525236775
+        },
+        {
+          "step": 4,
+          "column_mode_lu": 0.3974265268686478
+        },
+        {
+          "step": 8,
+          "column_mode_lu": 0.3970855580427171
+        },
+        {
+          "step": 16,
+          "column_mode_lu": 0.3964122008195124
+        },
+        {
+          "step": 32,
+          "column_mode_lu": 0.39496155202274424
+        }
+      ]
+    },
+    "advection_-0.01": {
+      "shape": [
+        8,
+        8,
+        16
+      ],
+      "steps": 8,
+      "phase_min_max": [
+        -3.552713678800501e-15,
+        0.9483259087795979
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 1.7424516690622838e-13,
+      "max_h_error": 6.511458039426543e-14,
+      "measurements": [
+        {
+          "step": 0,
+          "centre_x": 8.0
+        },
+        {
+          "step": 1,
+          "centre_x": 7.9862070189219
+        },
+        {
+          "step": 4,
+          "centre_x": 7.957868745371194
+        },
+        {
+          "step": 8,
+          "centre_x": 7.918108811839937
+        }
+      ]
+    },
+    "advection_0": {
+      "shape": [
+        8,
+        8,
+        16
+      ],
+      "steps": 8,
+      "phase_min_max": [
+        8.192477096713446e-08,
+        0.9417419459537264
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 1.874064097334119e-13,
+      "max_h_error": 7.112366251504909e-14,
+      "measurements": [
+        {
+          "step": 0,
+          "centre_x": 8.0
+        },
+        {
+          "step": 1,
+          "centre_x": 8.000000000000005
+        },
+        {
+          "step": 4,
+          "centre_x": 8.00000000000002
+        },
+        {
+          "step": 8,
+          "centre_x": 8.000000000000046
+        }
+      ]
+    },
+    "advection_0.01": {
+      "shape": [
+        8,
+        8,
+        16
+      ],
+      "steps": 8,
+      "phase_min_max": [
+        -7.105427357601002e-15,
+        0.9483259087795837
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 1.7424690162970435e-13,
+      "max_h_error": 7.936706847289088e-14,
+      "measurements": [
+        {
+          "step": 0,
+          "centre_x": 8.0
+        },
+        {
+          "step": 1,
+          "centre_x": 8.013792981078108
+        },
+        {
+          "step": 4,
+          "centre_x": 8.042131254628853
+        },
+        {
+          "step": 8,
+          "centre_x": 8.08189118816018
+        }
+      ]
+    },
+    "early_droplet_16": {
+      "shape": [
+        16,
+        16,
+        16
+      ],
+      "steps": 8,
+      "phase_min_max": [
+        1.1027704971411367e-08,
+        0.9990555560292123
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 1.4664730331966406e-13,
+      "max_h_error": 1.430244811473358e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "pressure_jump": 0.0,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.0
+        },
+        {
+          "step": 1,
+          "pressure_jump": 2.1333384329680162e-08,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.017066707463744127
+        },
+        {
+          "step": 4,
+          "pressure_jump": 7.603292311777466e-07,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.6082633849421972
+        },
+        {
+          "step": 8,
+          "pressure_jump": 3.090744867507925e-06,
+          "laplace_target": 1.25e-06,
+          "ratio": 2.4725958940063397
+        }
+      ]
+    },
+    "early_droplet_32": {
+      "shape": [
+        32,
+        32,
+        32
+      ],
+      "steps": 16,
+      "phase_min_max": [
+        5.506699096713419e-09,
+        0.9992712146514826
+      ],
+      "phase_mass_drift_ticks": 0,
+      "max_f_error": 2.887093470923304e-13,
+      "max_h_error": 2.0750068330244176e-13,
+      "measurements": [
+        {
+          "step": 0,
+          "pressure_jump": 0.0,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.0
+        },
+        {
+          "step": 1,
+          "pressure_jump": 1.5845973385134386e-09,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.0012676778708107508
+        },
+        {
+          "step": 4,
+          "pressure_jump": 7.119072199784008e-08,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.05695257759827206
+        },
+        {
+          "step": 8,
+          "pressure_jump": 8.82355928049727e-07,
+          "laplace_target": 1.25e-06,
+          "ratio": 0.7058847424397815
+        },
+        {
+          "step": 16,
+          "pressure_jump": 3.3667225972497536e-06,
+          "laplace_target": 1.25e-06,
+          "ratio": 2.6933780777998027
+        }
+      ]
+    }
+  },
+  "scope": "Numerical comparison across all evolved populations; RT onset, translation and early droplet pressures are diagnostics. Finite-time pressure is not an equilibrium benchmark."
+}

@@ -1,0 +1,72 @@
+{
+  "status": "completed",
+  "phase_kinetic_perturbation": 0.00390625,
+  "changed_directions": [
+    "rest",
+    "+z"
+  ],
+  "primary": {
+    "ratio": 831.6666666666667,
+    "initial_shear": true,
+    "initial_alpha_and_f_identical": true,
+    "identical_final_f": true,
+    "limiter_flags": [
+      false,
+      false
+    ],
+    "changed_phase_cells": 2,
+    "phase_sum_difference_ticks": 0,
+    "peak_phase_difference": 0.0029633620689679674,
+    "integer_cross_term": "-586895366237432911224360",
+    "raw_momentum_difference_exact_scaled": -7.398753950917232e-06,
+    "corrected_momentum_difference": -7.398748303133473e-06,
+    "classical_momentum_differences": [
+      -7.398753950893511e-06,
+      -7.398748303133473e-06
+    ],
+    "maximum_population_error": 5.444188394369831e-14
+  },
+  "uniform_velocity_control": {
+    "ratio": 831.6666666666667,
+    "initial_shear": false,
+    "initial_alpha_and_f_identical": true,
+    "identical_final_f": true,
+    "limiter_flags": [
+      false,
+      false
+    ],
+    "changed_phase_cells": 2,
+    "phase_sum_difference_ticks": 0,
+    "peak_phase_difference": 0.0029633620689679674,
+    "integer_cross_term": "0",
+    "raw_momentum_difference_exact_scaled": 0.0,
+    "corrected_momentum_difference": 7.837730464643755e-12,
+    "classical_momentum_differences": [
+      -2.220446049250313e-16,
+      7.837730464643755e-12
+    ],
+    "maximum_population_error": 1.0907941216942163e-14
+  },
+  "equal_density_control": {
+    "ratio": 1,
+    "initial_shear": true,
+    "initial_alpha_and_f_identical": true,
+    "identical_final_f": true,
+    "limiter_flags": [
+      false,
+      false
+    ],
+    "changed_phase_cells": 2,
+    "phase_sum_difference_ticks": 0,
+    "peak_phase_difference": 0.0029633620689679674,
+    "integer_cross_term": "-586954328971467979482048",
+    "raw_momentum_difference_exact_scaled": -0.0,
+    "corrected_momentum_difference": 0.0,
+    "classical_momentum_differences": [
+      0.0,
+      0.0
+    ],
+    "maximum_population_error": 1.1018963519404679e-14
+  },
+  "interpretation": "The current first hydro collision cannot respond to a change only in the nonconserved phase flux. The counterexample concerns these kinetic initial conditions."
+}

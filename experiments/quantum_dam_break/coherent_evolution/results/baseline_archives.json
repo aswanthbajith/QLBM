@@ -1,0 +1,140 @@
+{
+  "status": "completed",
+  "numerical_pass": true,
+  "comparisons": {
+    "M30_classical": {
+      "numerical_pass": true,
+      "checks": {
+        "phase_rmse": true,
+        "velocity_max_abs": true,
+        "pressure_max_abs": true,
+        "final_f_max_abs": true,
+        "final_h_max_abs": true,
+        "wet_cells": true,
+        "geometry": true
+      },
+      "limits": {
+        "phase_rmse": 1e-08,
+        "velocity_max_abs": 1e-07,
+        "pressure_max_abs": 1e-08,
+        "final_f_max_abs": 1e-07,
+        "final_h_max_abs": 1e-07
+      },
+      "values": {
+        "phase_rmse": 4.97610821306286e-11,
+        "velocity_max_abs": 4.2589022586358993e-10,
+        "pressure_max_abs": 6.098690346137414e-13,
+        "final_f_max_abs": 1.0094076529493234e-10,
+        "final_h_max_abs": 1.3892495487333179e-10
+      },
+      "wet_classification_disagreements": 0,
+      "geometry_mismatches": {
+        "front": 0,
+        "width": 0,
+        "height": 0
+      },
+      "diagnostics": {
+        "material_field_max_abs": {
+          "density": 1.1102230246251565e-16,
+          "dynamic_viscosity": 4.235164736271502e-22
+        },
+        "initial_vertical_center_of_mass": 5.5783517229229975,
+        "final_vertical_center_of_mass": 1.4711100111616617,
+        "max_saved_center_z_disagreement": 8.686740216035105e-11,
+        "largest_saved_spanwise_speed": 0.04751964472672042
+      },
+      "geometry_rows": 1281,
+      "snapshots": 21,
+      "fields": {
+        "alpha": {
+          "max_abs": 6.212284575646265e-10,
+          "max_frame_rmse": 4.97610821306286e-11,
+          "worst_rmse_step": 1280
+        },
+        "pressure": {
+          "max_abs": 6.098690346137414e-13,
+          "max_frame_rmse": 6.739174116960554e-14,
+          "worst_rmse_step": 1280
+        },
+        "velocity": {
+          "max_abs": 4.2589022586358993e-10,
+          "max_frame_rmse": 4.01902497953735e-11,
+          "worst_rmse_step": 1280
+        }
+      },
+      "input_sha256": {
+        "fields.npz": "a21a46c8687ebd3d6b87c377fddece27370f2f68eb33d2a0194953941a8ef377",
+        "final_populations.npz": "a2d272646743ee20be7df6944d5f7e2f1b8b447f00235b5367488135453f49f2",
+        "report.json": "c02c48c2b6aae02554cfb45450438ac34db8ef350ce23505be4f4cc97ac905d7",
+        "history.csv": "1fe3e1e24bc6dbee719e84a9cec8b3625a647b2de38458c0415f6ac2833b7870"
+      }
+    },
+    "M37_hybrid": {
+      "numerical_pass": true,
+      "checks": {
+        "phase_rmse": true,
+        "velocity_max_abs": true,
+        "pressure_max_abs": true,
+        "final_f_max_abs": true,
+        "final_h_max_abs": true,
+        "wet_cells": true,
+        "geometry": true
+      },
+      "limits": {
+        "phase_rmse": 1e-08,
+        "velocity_max_abs": 1e-07,
+        "pressure_max_abs": 1e-08,
+        "final_f_max_abs": 1e-07,
+        "final_h_max_abs": 1e-07
+      },
+      "values": {
+        "phase_rmse": 2.0957903460560657e-09,
+        "velocity_max_abs": 3.332688030058262e-08,
+        "pressure_max_abs": 3.58362797444646e-11,
+        "final_f_max_abs": 8.567421726918267e-09,
+        "final_h_max_abs": 6.126489898727883e-09
+      },
+      "wet_classification_disagreements": 0,
+      "geometry_mismatches": {
+        "front": 0,
+        "width": 0,
+        "height": 0
+      },
+      "diagnostics": {
+        "material_field_max_abs": {
+          "density": 8.821550261106648e-13,
+          "dynamic_viscosity": 7.106882229861535e-13
+        },
+        "initial_vertical_center_of_mass": 5.5783517229229975,
+        "final_vertical_center_of_mass": 1.4711100111616617,
+        "max_saved_center_z_disagreement": 4.1723122734538265e-09,
+        "largest_saved_spanwise_speed": 0.04751964472672042
+      },
+      "geometry_rows": 1281,
+      "snapshots": 21,
+      "fields": {
+        "alpha": {
+          "max_abs": 2.455793080002877e-08,
+          "max_frame_rmse": 2.0957903460560657e-09,
+          "worst_rmse_step": 1280
+        },
+        "pressure": {
+          "max_abs": 3.58362797444646e-11,
+          "max_frame_rmse": 4.053806729429508e-12,
+          "worst_rmse_step": 1280
+        },
+        "velocity": {
+          "max_abs": 3.332688030058262e-08,
+          "max_frame_rmse": 3.1349101510141014e-09,
+          "worst_rmse_step": 1280
+        }
+      },
+      "input_sha256": {
+        "fields.npz": "e106be3bcfc76861be70d1da85fae6264e0f23043ad3e64e862c6a92c9b7900f",
+        "final_populations.npz": "ff25f2033a643c420b5e9438d4c448646056f1e60e7d8257e802ba4a9fe56eb2",
+        "report.json": "4af100aa3647257a4114ab7a3bda0951229023ffe6a4dcb78fc947787214afcb",
+        "history.csv": "b8432dfbbfe17ac33dee241076cbf00730992b73df0aa4b106bebe96c4a3b9f1"
+      }
+    }
+  }
+}

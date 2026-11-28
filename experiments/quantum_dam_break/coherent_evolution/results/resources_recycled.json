@@ -1,0 +1,432 @@
+{
+  "status": "completed",
+  "recycle_workspace": true,
+  "architecture": {
+    "directed_faces": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 295862272,
+      "logical_qubits": 317587456,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 74669056,
+        "CNOT": 115249127552,
+        "Toffoli": 73991749632,
+        "depth_bound": 14628070
+      },
+      "total": {
+        "X": 74669056,
+        "CNOT": 115249127552,
+        "Toffoli": 73991749632,
+        "depth_bound": 14628070
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 125672960,
+          "depth_bound": 1486,
+          "X": 4189696
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 35238756352,
+          "depth_bound": 4605074,
+          "X": 34406400,
+          "Toffoli": 24575213568
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2555904,
+          "CNOT": 19508002816,
+          "Toffoli": 11605278720,
+          "depth_bound": 2377108
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5959168,
+          "CNOT": 27820818432,
+          "Toffoli": 15532392448,
+          "depth_bound": 3318674
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 819200,
+          "CNOT": 6958120960,
+          "Toffoli": 4397203456,
+          "depth_bound": 869034
+        },
+        "bounded conservative transport": {
+          "X": 5013504,
+          "depth_bound": 666300,
+          "CNOT": 5097169920,
+          "Toffoli": 3584458752
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      }
+    },
+    "shared_faces": {
+      "cells": 8192,
+      "fractional_bits": 48,
+      "steps": 1,
+      "population_word_bits": 51,
+      "one_bank_qubits": 10862592,
+      "work_qubits": 294092800,
+      "logical_qubits": 315817984,
+      "full_output_bits": 10862592,
+      "timestep_word_swaps_decomposed": 9641856,
+      "per_step": {
+        "X": 71719936,
+        "CNOT": 98982767744,
+        "Toffoli": 62153244672,
+        "depth_bound": 12462838
+      },
+      "total": {
+        "X": 71719936,
+        "CNOT": 98982767744,
+        "Toffoli": 62153244672,
+        "depth_bound": 12462838
+      },
+      "per_step_by_stage": {
+        "moments and material coupling": {
+          "X": 4784128,
+          "CNOT": 4169924608,
+          "Toffoli": 2142896128,
+          "depth_bound": 527932
+        },
+        "eager routing uncomputation": {
+          "CNOT": 128628224,
+          "depth_bound": 2380,
+          "X": 4189696
+        },
+        "phase stencil and capillary force": {
+          "CNOT": 5748572160,
+          "depth_bound": 758204,
+          "X": 2228224,
+          "Toffoli": 4146855936
+        },
+        "face pressure and relative density gradient": {
+          "CNOT": 18969441280,
+          "depth_bound": 2438948,
+          "X": 31457280,
+          "Toffoli": 12736708608
+        },
+        "velocity predictor and viscous stress": {
+          "X": 2555904,
+          "CNOT": 19508002816,
+          "Toffoli": 11605278720,
+          "depth_bound": 2377108
+        },
+        "interface normal and directional phase source": {
+          "X": 14712832,
+          "CNOT": 10542301184,
+          "Toffoli": 8007450624,
+          "depth_bound": 1504214
+        },
+        "D3Q19 equilibrium and MRT collision": {
+          "X": 5959168,
+          "CNOT": 27820818432,
+          "Toffoli": 15532392448,
+          "depth_bound": 3318674
+        },
+        "D3Q7 equilibrium and phase collision": {
+          "X": 819200,
+          "CNOT": 6958120960,
+          "Toffoli": 4397203456,
+          "depth_bound": 869034
+        },
+        "bounded conservative transport": {
+          "X": 5013504,
+          "depth_bound": 666300,
+          "CNOT": 5097169920,
+          "Toffoli": 3584458752
+        },
+        "output copy": {
+          "CNOT": 10862592,
+          "depth_bound": 26
+        },
+        "population streaming": {
+          "CNOT": 28925568,
+          "depth_bound": 18
+        }
+      }
+    }
+  },
+  "full_scale": [
+    {
+      "storage": "history",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 1280,
+      "banks": 1281,
+      "logical_qubits": 14209073152,
+      "final_readout_bits": 10862592,
+      "X": 91801518080,
+      "CNOT": 126697942712320,
+      "Toffoli": 79556153180160,
+      "depth_bound": 15952432640,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 206345897410560,
+      "T_and_Tdg": 556893072261120
+    },
+    {
+      "storage": "pebbled",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 72171,
+      "banks": 13,
+      "logical_qubits": 435306496,
+      "final_readout_bits": 10862592,
+      "X": 5176099501056,
+      "CNOT": 7143685330852224,
+      "Toffoli": 4485661821222912,
+      "depth_bound": 899455481298,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 11634523251576192,
+      "T_and_Tdg": 31399632748560384
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 26741,
+      "banks": 13,
+      "logical_qubits": 435306496,
+      "final_readout_bits": 10862592,
+      "X": 1917862808576,
+      "CNOT": 2646898192242304,
+      "Toffoli": 1662039915773952,
+      "depth_bound": 333268750958,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 4310855970824832,
+      "T_and_Tdg": 11634279410417664
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 20511,
+      "banks": 14,
+      "logical_qubits": 446169088,
+      "final_readout_bits": 10862592,
+      "X": 1471047607296,
+      "CNOT": 2030235549197184,
+      "Toffoli": 1274825201467392,
+      "depth_bound": 255625270218,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 3306531798271872,
+      "T_and_Tdg": 8923776410271744
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 15583,
+      "banks": 16,
+      "logical_qubits": 467894272,
+      "final_readout_bits": 10862592,
+      "X": 1117611762688,
+      "CNOT": 1542448469754752,
+      "Toffoli": 968534011723776,
+      "depth_bound": 194208404554,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 2512100093241216,
+      "T_and_Tdg": 6779738082066432
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 10671,
+      "banks": 20,
+      "logical_qubits": 511344640,
+      "final_readout_bits": 10862592,
+      "X": 765323437056,
+      "CNOT": 1056245114596224,
+      "Toffoli": 663237273894912,
+      "depth_bound": 132990944298,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 1720247711928192,
+      "T_and_Tdg": 4642660917264384
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 8257,
+      "banks": 32,
+      "logical_qubits": 641695744,
+      "final_readout_bits": 10862592,
+      "X": 592191511552,
+      "CNOT": 817300713262208,
+      "Toffoli": 513199341256704,
+      "depth_bound": 102905653366,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 1331092246030464,
+      "T_and_Tdg": 3592395388796928
+    },
+    {
+      "storage": "budgeted",
+      "simulated_timesteps": 1280,
+      "one_step_applications": 4993,
+      "banks": 64,
+      "logical_qubits": 989298688,
+      "final_readout_bits": 10862592,
+      "X": 358097640448,
+      "CNOT": 494220959345792,
+      "Toffoli": 310331150647296,
+      "depth_bound": 62226950134,
+      "input_X": 3569418,
+      "total_X_CNOT_Toffoli": 804910207633536,
+      "T_and_Tdg": 2172318054531072
+    }
+  ],
+  "spatial_and_precision_scaling": [
+    {
+      "shape_zyx": [
+        2,
+        2,
+        2
+      ],
+      "fractional_bits": 32,
+      "bank": 7280,
+      "work": 207728,
+      "elementary": 81263788,
+      "depth_bound": 6448070
+    },
+    {
+      "shape_zyx": [
+        2,
+        2,
+        2
+      ],
+      "fractional_bits": 48,
+      "bank": 10608,
+      "work": 289408,
+      "elementary": 157389132,
+      "depth_bound": 12462726
+    },
+    {
+      "shape_zyx": [
+        4,
+        4,
+        4
+      ],
+      "fractional_bits": 32,
+      "bank": 58240,
+      "work": 1651200,
+      "elementary": 650247896,
+      "depth_bound": 6448103
+    },
+    {
+      "shape_zyx": [
+        4,
+        4,
+        4
+      ],
+      "fractional_bits": 48,
+      "bank": 84864,
+      "work": 2300032,
+      "elementary": 1259307224,
+      "depth_bound": 12462759
+    },
+    {
+      "shape_zyx": [
+        8,
+        8,
+        8
+      ],
+      "fractional_bits": 32,
+      "bank": 465920,
+      "work": 13197824,
+      "elementary": 5202440112,
+      "depth_bound": 6448136
+    },
+    {
+      "shape_zyx": [
+        8,
+        8,
+        8
+      ],
+      "fractional_bits": 48,
+      "bank": 678912,
+      "work": 18378752,
+      "elementary": 10075087408,
+      "depth_bound": 12462792
+    },
+    {
+      "shape_zyx": [
+        16,
+        16,
+        32
+      ],
+      "fractional_bits": 32,
+      "bank": 7454720,
+      "work": 211124224,
+      "elementary": 83243789440,
+      "depth_bound": 6448182
+    },
+    {
+      "shape_zyx": [
+        16,
+        16,
+        32
+      ],
+      "fractional_bits": 48,
+      "bank": 10862592,
+      "work": 294092800,
+      "elementary": 161207732352,
+      "depth_bound": 12462838
+    }
+  ],
+  "regional_mass_clean_oracle": {
+    "steps": 1280,
+    "banks": 13,
+    "time_oracle_calls": 53482,
+    "logical_qubits": 435306568,
+    "measured_bits": 61,
+    "input_X": 3569418,
+    "X": 3835725617152,
+    "CNOT": 5293796392054016,
+    "Toffoli": 3324079835045888,
+    "depth_bound": 666546275548,
+    "T_and_Tdg": 23268558845321216
+  },
+  "regional_adder": {
+    "measured_bits": 61,
+    "additional_wires": 72,
+    "clean_ancillas": 11,
+    "word_additions": 28672,
+    "CNOT": 7569408,
+    "Toffoli": 3497984,
+    "depth_bound": 8773632
+  },
+  "CCX_decomposition": {
+    "cx": 6,
+    "t": 4,
+    "tdg": 3,
+    "h": 2
+  },
+  "excludes": [
+    "hardware connectivity and fault tolerance",
+    "general quantum state preparation",
+    "state-dependent sampling costs for arbitrary observables"
+  ],
+  "interpretation": "Register size counts all sites. Depth is a logical upper bound. Budgeted full-size schedules are cost projections."
+}

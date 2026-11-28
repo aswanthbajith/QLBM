@@ -1,0 +1,38 @@
+{
+  "status": "completed",
+  "steps": 1280,
+  "shape": [
+    2,
+    2,
+    2
+  ],
+  "fractional_bits": 48,
+  "max_float_error_through_horizon": {
+    "f": 9.571659910918801e-12,
+    "h": 1.0978717934762017e-13
+  },
+  "float_comparison_within_1e_minus_8": true,
+  "final_float_max_error": 9.52855310223751e-12,
+  "phase_mass_drift_ticks": 0,
+  "phase_min": 0.13381456598024144,
+  "phase_max": 0.621513439704156,
+  "endpoint_integer_disagreements": 0,
+  "endpoint_sha256": "76563aed8f2cf8d948fb014f450631467752ac564b3e6d01e23c5b8aebeb84e3",
+  "bit_count": 10608,
+  "clean_temporaries": true,
+  "adjoint_restored_all_bits": true,
+  "forward_simulator_seconds": 495.312590341,
+  "reference_words": 266240,
+  "resources": {
+    "storage": "budgeted",
+    "simulated_timesteps": 1280,
+    "one_step_applications": 4993,
+    "banks": 64,
+    "logical_qubits": 1001040,
+    "final_readout_bits": 10608,
+    "X": 311323536,
+    "CNOT": 480817451844,
+    "Toffoli": 302713766576,
+    "depth_bound": 62106499002
+  }
+}

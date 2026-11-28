@@ -1,0 +1,45 @@
+{
+  "status": "completed",
+  "steps": 32,
+  "shape": [
+    2,
+    2,
+    2
+  ],
+  "known_inputs": [
+    {
+      "input": "air",
+      "expected": 0,
+      "result_ticks": 0
+    },
+    {
+      "input": "moving",
+      "expected": 7029480380,
+      "result_ticks": 7029480380
+    }
+  ],
+  "final_population_and_work_banks_zero": true,
+  "readout": {
+    "measured_bits": 35,
+    "additional_wires": 36,
+    "clean_ancillas": 1,
+    "word_additions": 28,
+    "CNOT": 3920,
+    "Toffoli": 1960,
+    "depth_bound": 4928
+  },
+  "full_population_readout_bits": 7280,
+  "time_oracle_calls": 386,
+  "standard_simulators": {
+    "qubits": 9,
+    "elementary": 26,
+    "compiled_qcfd_counts": {
+      "cx": 18,
+      "ccx": 8,
+      "u2": 1,
+      "x": 1
+    },
+    "qiskit_aer_pass": true,
+    "qulacs_pass": true
+  }
+}

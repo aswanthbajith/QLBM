@@ -1,0 +1,49 @@
+{
+  "numerical_pass": true,
+  "case": "manufactured planar equilibrium and constant-traction shear",
+  "interior_z": [
+    0.125,
+    0.875
+  ],
+  "dimensionless_width": 0.25,
+  "records": [
+    {
+      "normal_cells": 8,
+      "interface_width_in_cells": 2.0,
+      "measured_interior_points": 6,
+      "gate_vs_discrete_capillary_max_abs": 4.149047425919749e-15,
+      "gate_vs_discrete_viscous_max_abs": 2.9582015819134416e-15,
+      "forbidden_transverse_max_abs": 0.0,
+      "planar_capillary_scaled_rms": 13.651839692350045,
+      "viscous_correction_relative_l2": 0.27366150733535843,
+      "analytical_constant_traction": 1.707352095237254e-06
+    },
+    {
+      "normal_cells": 16,
+      "interface_width_in_cells": 4.0,
+      "measured_interior_points": 12,
+      "gate_vs_discrete_capillary_max_abs": 2.7116364054868028e-15,
+      "gate_vs_discrete_viscous_max_abs": 1.7364737752378689e-15,
+      "forbidden_transverse_max_abs": 0.0,
+      "planar_capillary_scaled_rms": 3.387679382731818,
+      "viscous_correction_relative_l2": 0.08258041409037631,
+      "analytical_constant_traction": 1.707352095237254e-06,
+      "planar_capillary_scaled_rms_observed_order": 2.010726132225163,
+      "viscous_correction_relative_l2_observed_order": 1.728520964576633
+    },
+    {
+      "normal_cells": 32,
+      "interface_width_in_cells": 8.0,
+      "measured_interior_points": 24,
+      "gate_vs_discrete_capillary_max_abs": 2.3783681209791298e-15,
+      "gate_vs_discrete_viscous_max_abs": 1.67638339682912e-15,
+      "forbidden_transverse_max_abs": 0.0,
+      "planar_capillary_scaled_rms": 0.9056144761011301,
+      "viscous_correction_relative_l2": 0.021559761114122073,
+      "analytical_constant_traction": 1.707352095237254e-06,
+      "planar_capillary_scaled_rms_observed_order": 1.903328416653127,
+      "viscous_correction_relative_l2_observed_order": 1.9374584598986775
+    }
+  ],
+  "scope": "spatial consistency of two force terms on prepared fields; evolving stress transmission and dam-break grid convergence remain open"
+}

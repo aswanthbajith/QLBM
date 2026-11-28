@@ -1,0 +1,34 @@
+{
+  "status": "completed",
+  "physical": {
+    "velocity_to_h": {
+      "gate": 0.004249771143420844,
+      "reference": 0.004249771143379155,
+      "response_field_error": 6.07708328104195e-14
+    },
+    "curvature_to_f": {
+      "gate": 1.8689501217750148e-06,
+      "reference": 1.868950214914288e-06,
+      "response_field_error": 1.270255055756456e-13
+    },
+    "material_to_f": {
+      "gate": 0.0004815202648238426,
+      "reference": 0.00048152026482599396,
+      "response_field_error": 2.1513823708629864e-15
+    }
+  },
+  "zero_sigma": {
+    "curvature_to_f": {
+      "gate": 0.0,
+      "reference": 0.0,
+      "response_field_error": 0.0
+    }
+  },
+  "equal_material": {
+    "material_to_f": {
+      "gate": 0.0,
+      "reference": 0.0,
+      "response_field_error": 0.0
+    }
+  }
+}

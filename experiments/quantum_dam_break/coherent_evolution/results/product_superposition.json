@@ -1,0 +1,31 @@
+{
+  "status": "completed",
+  "qubits": 17,
+  "one_product_gate_count": 119,
+  "coherent_basis_components": 16,
+  "midway_branches": 4,
+  "all_amplitudes_compared": 131072,
+  "errors": {
+    "output": {
+      "qiskit_aer_L2": 1.8619006149354548e-16,
+      "qulacs_L2": 0.0
+    },
+    "inverse": {
+      "qiskit_aer_L2": 1.8619006149354548e-16,
+      "qulacs_L2": 0.0
+    }
+  },
+  "compiled_counts": {
+    "cx": 118,
+    "ccx": 112,
+    "x": 8,
+    "h": 4,
+    "save_statevector": 2,
+    "s": 1,
+    "cz": 1
+  },
+  "simulators": [
+    "Qiskit Aer dense statevector",
+    "Qulacs dense statevector"
+  ]
+}
