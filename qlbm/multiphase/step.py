@@ -281,12 +281,15 @@ def build(
     *,
     share_faces=False,
     recycle_workspace=False,
+    phase_momentum="baseline",
 ):
     """Compile for a fixed closed lattice. Geometry and physical constants are public.
 
     Optional background_offset is P^{-1}(f_background) - collision_background
     in population units, supplied once when compiling a hydrostatically balanced run.
     """
+    if phase_momentum not in ("baseline", "centered", "donor"):
+        raise ValueError("unknown phase momentum scheme")
     t = Tape(shape, k)
     shape, k = t.shape, t.k
     config.check(k)
@@ -316,6 +319,10 @@ def build(
     t.stage = "bounded conservative transport"
     hh, active = flux_limiter(t, hh, alpha)
     t.limiter_flag = active
+    if phase_momentum != "baseline" and config.ratio != 1:
+        from .phase_momentum import couple
+
+        ff = couple(t, config, ff, hh, alpha, u, phase_momentum)
     for src, dst in zip(ff + hh, t.outputs, strict=True):
         t.post.append(
             Route(np.asarray(t.fit(src, t.pw), np.int32), np.asarray(dst, np.int32))

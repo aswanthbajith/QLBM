@@ -15,9 +15,9 @@ from milestone38.integer_check import block_reference
 from milestone38.validation import fixture
 
 
-def witness(n=8):
+def witness(n=8, phase_momentum="baseline"):
     t = build(
-        (2, 2, 2), Physics(gravity=0), 32, share_faces=True, recycle_workspace=True
+        (2, 2, 2), Physics(gravity=0), 32, share_faces=True, recycle_workspace=True, phase_momentum=phase_momentum
     )
     region = PhaseRegionMass(t.shape, t.k, np.flatnonzero(t.positions[:, 2] == 1))
     schedule = plan(n)
@@ -103,6 +103,7 @@ def witness(n=8):
 
     return dict(
         status="completed",
+        phase_momentum=phase_momentum,
         steps=n,
         shape=t.shape,
         bank_move_calls=2 * schedule.calls,
@@ -128,10 +129,11 @@ def witness(n=8):
 if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("report", type=Path)
+    p.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
     a = p.parse_args()
     write_status(a.report, dict(status="running"))
     try:
-        out = witness()
+        out = witness(phase_momentum=a.phase_momentum)
     except BaseException as e:
         write_status(a.report, dict(status="failed", error=str(e)))
         raise

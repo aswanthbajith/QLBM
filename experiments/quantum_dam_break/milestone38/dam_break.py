@@ -79,6 +79,7 @@ def benchmark(
     checkpoint_every=64,
     share_faces=False,
     recycle_workspace=False,
+    phase_momentum="baseline",
     on_ready=None,
 ):
     if steps < 1 or checkpoint_every < 1:
@@ -93,6 +94,7 @@ def benchmark(
         offset,
         share_faces=share_faces,
         recycle_workspace=recycle_workspace,
+        phase_momentum=phase_momentum,
     )
     compile_seconds = perf_counter() - compile_start
     ticks = quantize(populations, k)
@@ -121,6 +123,8 @@ def benchmark(
     start_step = 0
     if checkpoint_dir is not None:
         spec = dict(format=1, shape=list(shape), steps=steps, k=k, config=asdict(cfg))
+        if phase_momentum != "baseline":
+            spec["phase_momentum"] = phase_momentum
         if share_faces:
             spec["face_compiler"] = "undirected-tie-v1"
         if recycle_workspace:
@@ -144,13 +148,19 @@ def benchmark(
         on_ready(start_step)
     if resume and progress:
         progress(start_step, worst.tolist(), gate_secs)
+    reference_step = float_step
+    if phase_momentum != "baseline":
+        from functools import partial
+        from phase_flux_momentum.reference import advance
+
+        reference_step = partial(advance, scheme=phase_momentum)
     for i in range(start_step, steps):
         start = perf_counter()
         program.advance(banks, i)
         gate_secs += perf_counter() - start
         raw = program.read(banks, i + 1)
         out = raw / program.S
-        ref, hits = float_step(ref, cfg, offset)
+        ref, hits = reference_step(ref, cfg, offset)
         limited_faces += hits
         alpha, ref_alpha = out[19:].sum(axis=0), ref[19:].sum(axis=0)
         bound = max(0.0, -float(alpha.min()), float(alpha.max()) - 1)
@@ -225,6 +235,7 @@ def benchmark(
         shape_zyx=list(shape),
         cells=program.n,
         fractional_bits=k,
+        phase_momentum=phase_momentum,
         config=asdict(cfg),
         max_f_error=worst[0],
         max_h_error=worst[1],
@@ -321,6 +332,7 @@ def main():
         action="store_true",
         help="reuse physical wires after their final stencil or constant use",
     )
+    parser.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
     args = parser.parse_args()
     if not args.resume:
         args.output.mkdir(parents=True, exist_ok=False)
@@ -336,6 +348,8 @@ def run(args):
         bits=args.bits,
         share_faces=getattr(args, "share_faces", False),
     )
+    if getattr(args, "phase_momentum", "baseline") != "baseline":
+        parameters["phase_momentum"] = args.phase_momentum
     if getattr(args, "recycle_workspace", False):
         parameters["recycle_workspace"] = True
     status = {
@@ -386,6 +400,7 @@ def run(args):
             checkpoint_every=args.checkpoint_every,
             share_faces=getattr(args, "share_faces", False),
             recycle_workspace=getattr(args, "recycle_workspace", False),
+            phase_momentum=getattr(args, "phase_momentum", "baseline"),
             on_ready=ready,
         )
     except BaseException as exc:

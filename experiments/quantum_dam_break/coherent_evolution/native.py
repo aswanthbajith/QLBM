@@ -80,13 +80,14 @@ def bit_array(ticks, pw):
     return bits.astype(np.uint8).ravel()
 
 
-def verify(path, steps, recycle_workspace=False):
+def verify(path, steps, recycle_workspace=False, phase_momentum="baseline"):
     t = build(
         (2, 2, 2),
         Physics(gravity=0),
         32,
         share_faces=True,
         recycle_workspace=recycle_workspace,
+        phase_momentum=phase_momentum,
     )
     export_template(t, path)
     with np.load(path, allow_pickle=False) as data:
@@ -128,6 +129,7 @@ def verify(path, steps, recycle_workspace=False):
     assert n * move_plan.calls == sum(cost[k] for k in ("X", "CNOT", "Toffoli"))
     return dict(
         status="completed",
+        phase_momentum=phase_momentum,
         recycle_workspace=recycle_workspace,
         shape=t.shape,
         fractional_bits=t.k,
@@ -150,10 +152,11 @@ if __name__ == "__main__":
     cli.add_argument("report", type=Path)
     cli.add_argument("--steps", type=int, default=32)
     cli.add_argument("--recycle-workspace", action="store_true")
+    cli.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
     a = cli.parse_args()
     write_status(a.report, dict(status="running"))
     try:
-        result = verify(a.template, a.steps, a.recycle_workspace)
+        result = verify(a.template, a.steps, a.recycle_workspace, a.phase_momentum)
     except BaseException as exc:
         write_status(a.report, dict(status="failed", error=str(exc)))
         raise

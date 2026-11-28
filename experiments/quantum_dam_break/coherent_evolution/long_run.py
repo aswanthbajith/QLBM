@@ -33,12 +33,18 @@ def save_state(file, key, **arrays):
     durable_replace(Path(tmp.name), file)
 
 
-def run(n, bank_limit, resume_dir=None, recycle_workspace=False):
+def run(n, bank_limit, resume_dir=None, recycle_workspace=False, phase_momentum="baseline"):
     cfg = Physics(gravity=0)
-    t = build((2, 2, 2), cfg, 48, share_faces=True, recycle_workspace=recycle_workspace)
+    t = build((2, 2, 2), cfg, 48, share_faces=True, recycle_workspace=recycle_workspace, phase_momentum=phase_momentum)
     initial = quantize(fixture("moving", t.shape), t.k)
     ref = initial / t.S
-    original = build(t.shape, cfg, t.k)
+    original = build(t.shape, cfg, t.k, phase_momentum=phase_momentum)
+    reference_step = step
+    if phase_momentum != "baseline":
+        from functools import partial
+        from phase_flux_momentum.reference import advance
+
+        reference_step = partial(advance, scheme=phase_momentum)
     exact = initial.copy()
     max_error = np.zeros(2)
     phase_min, phase_max = 1.0, 0.0
@@ -51,6 +57,7 @@ def run(n, bank_limit, resume_dir=None, recycle_workspace=False):
                 n,
                 bank_limit,
                 "48bit-shared-face-v1" + ("-recycled-v1" if recycle_workspace else ""),
+                *([phase_momentum] if phase_momentum != "baseline" else []),
                 list(p.moves()),
             ]
         ).encode()
@@ -68,7 +75,7 @@ def run(n, bank_limit, resume_dir=None, recycle_workspace=False):
     else:
         for i in range(n):
             exact, _ = block_reference(original, exact)
-            ref, _ = step(ref, cfg)
+            ref, _ = reference_step(ref, cfg)
             diff = abs(exact / t.S - ref)
             max_error = np.maximum(max_error, (diff[:19].max(), diff[19:].max()))
             alpha = exact[19:].sum(axis=0)
@@ -143,6 +150,7 @@ def run(n, bank_limit, resume_dir=None, recycle_workspace=False):
         raise AssertionError("adjoint failed to clear registers")
     return dict(
         status="completed",
+        phase_momentum=phase_momentum,
         recycle_workspace=recycle_workspace,
         steps=n,
         shape=t.shape,
@@ -175,6 +183,7 @@ if __name__ == "__main__":
         "--resume-dir", type=Path, help="durable simulator register checkpoints"
     )
     p.add_argument("--recycle-workspace", action="store_true")
+    p.add_argument("--phase-momentum", choices=("baseline", "centered", "donor"), default="baseline")
     a = p.parse_args()
     if a.resume_dir is not None:
         a.resume_dir.mkdir(exist_ok=True, parents=True)
@@ -182,7 +191,7 @@ if __name__ == "__main__":
     with lock:
         write_status(a.output, dict(status="running"))
         try:
-            d = run(a.steps, a.banks, a.resume_dir, a.recycle_workspace)
+            d = run(a.steps, a.banks, a.resume_dir, a.recycle_workspace, a.phase_momentum)
         except BaseException as e:
             write_status(a.output, dict(status="failed", error=str(e)))
             raise

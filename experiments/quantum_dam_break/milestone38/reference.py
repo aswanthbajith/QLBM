@@ -136,7 +136,7 @@ def pull(values, directions):
     return out
 
 
-def step(populations, cfg, background_offset=None):
+def collide(populations, cfg, background_offset=None):
     f, h = populations[:19], populations[19:]
     a, p = h.sum(axis=0), f.sum(axis=0)
     j = np.einsum("id,i...->d...", C, f)
@@ -188,4 +188,9 @@ def step(populations, cfg, background_offset=None):
     )
     hh = h + (eqh - h) / cfg.tau_phase + (1 - 0.5 / cfg.tau_phase) * src
     hh, hits = conservative(hh)
+    return ff, hh, u, hits
+
+
+def step(populations, cfg, background_offset=None):
+    ff, hh, _, hits = collide(populations, cfg, background_offset)
     return np.concatenate((pull(ff, C), pull(hh, C[:7]))), hits
