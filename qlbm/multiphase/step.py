@@ -280,6 +280,7 @@ def build(
     background_offset=None,
     *,
     share_faces=False,
+    recycle_workspace=False,
 ):
     """Compile for a fixed closed lattice. Geometry and physical constants are public.
 
@@ -319,4 +320,8 @@ def build(
         t.post.append(
             Route(np.asarray(t.fit(src, t.pw), np.int32), np.asarray(dst, np.int32))
         )
+    if recycle_workspace:
+        from .workspace import recycle_routes
+
+        return recycle_routes(t)
     return t

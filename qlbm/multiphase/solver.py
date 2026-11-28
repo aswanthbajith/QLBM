@@ -39,29 +39,45 @@ def evolve(
     banks=None,
     share_faces=False,
     region_sites=None,
+    recycle_workspace=False,
+    flux_plane=None,
 ):
-    """Load once and decode the final bank, or return exact regional phase-mass ticks.
+    """Load once and decode the final bank, regional phase mass or last-step flux.
 
     region_sites contains flattened C-order site indices in (z,y,x) geometry.
-    A region result retains just the input and the sum after reversing evolution.
-    Divide the returned integer by 2**k to obtain its value in cell units.
+    flux_plane=(axis, cut) selects net transfer in the positive axis direction
+    from cut to cut+1. Either observable retains just the input and the signed
+    or unsigned sum after reversing evolution. One tick is 2**-k cell units.
     """
     ticks = quantize(populations, k)
+    if region_sites is not None and flux_plane is not None:
+        raise ValueError("select a single endpoint observable per execution")
+    from .observable import PhaseRegionMass, PhasePlaneFlux
+
+    observable = None
+    if region_sites is not None:
+        observable = PhaseRegionMass(ticks.shape[1:], k, region_sites)
+    elif flux_plane is not None:
+        if not isinstance(flux_plane, (tuple, list)) or len(flux_plane) != 2:
+            raise ValueError("flux_plane requires (axis, cut)")
+        observable = PhasePlaneFlux(ticks.shape[1:], k, *flux_plane)
     program = build(
-        ticks.shape[1:], config, k, background_offset, share_faces=share_faces
+        ticks.shape[1:],
+        config,
+        k,
+        background_offset,
+        share_faces=share_faces,
+        recycle_workspace=recycle_workspace,
     )
     registers = program.bits(bank_count(steps, storage, banks) - 1)
     program.initialize(registers, ticks)
     for source, target, inverse in schedule(steps, storage, banks=banks):
         program.apply_pair(registers, source, target, inverse)
     end = steps if storage == "history" else 1
-    if region_sites is None:
+    if observable is None:
         return program.read(registers, end) / program.S
-    from .observable import PhaseRegionMass
-
-    region = PhaseRegionMass(program.shape, k, region_sites)
-    output = np.zeros(region.extra, np.uint8)
-    region.apply(registers[end * program.bank : (end + 1) * program.bank], output)
+    output = np.zeros(observable.extra, np.uint8)
+    observable.apply(registers[end * program.bank : (end + 1) * program.bank], output)
     for source, target, inverse in schedule(steps, storage, True, banks=banks):
         program.apply_pair(registers, source, target, inverse)
-    return sum(int(bit) << i for i, bit in enumerate(output[: region.width]))
+    return observable.decode(output)

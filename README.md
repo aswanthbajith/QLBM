@@ -166,3 +166,7 @@ author = {C\u{{a}}lin A. Georgescu and Merel A. Schalkers and Matthias M\"{o}lle
 ## Contact
 
 In addition to opening issues, you can contact the developers of `qlbm` at `qcfd-EWI@tudelft.nl`.
+
+## Two-phase population evolution
+
+The research extension, source map, validation records and release reproduction commands are in the [two-phase QLBM guide](TWO_PHASE_QLBM.md).

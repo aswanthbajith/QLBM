@@ -78,6 +78,7 @@ def benchmark(
     resume=False,
     checkpoint_every=64,
     share_faces=False,
+    recycle_workspace=False,
     on_ready=None,
 ):
     if steps < 1 or checkpoint_every < 1:
@@ -85,7 +86,14 @@ def benchmark(
     cfg = Physics(nu_liquid=2.682408846068862e-06, sigma=4.971410711330917e-06)
     populations, offset, host = initial_conditions(shape, cfg)
     compile_start = perf_counter()
-    program = build(shape, cfg, k, offset, share_faces=share_faces)
+    program = build(
+        shape,
+        cfg,
+        k,
+        offset,
+        share_faces=share_faces,
+        recycle_workspace=recycle_workspace,
+    )
     compile_seconds = perf_counter() - compile_start
     ticks = quantize(populations, k)
     banks = program.bits(steps)
@@ -115,6 +123,8 @@ def benchmark(
         spec = dict(format=1, shape=list(shape), steps=steps, k=k, config=asdict(cfg))
         if share_faces:
             spec["face_compiler"] = "undirected-tie-v1"
+        if recycle_workspace:
+            spec["workspace_compiler"] = "last-use-routes-v1"
         checkpoint = Checkpoint(Path(checkpoint_dir), spec, ticks, offset)
         if resume:
             start_step, data = checkpoint.restore(banks, program.bank, steps)
@@ -306,6 +316,11 @@ def main():
         action="store_true",
         help="share the rounded pressure products on undirected faces",
     )
+    parser.add_argument(
+        "--recycle-workspace",
+        action="store_true",
+        help="reuse physical wires after their final stencil or constant use",
+    )
     args = parser.parse_args()
     if not args.resume:
         args.output.mkdir(parents=True, exist_ok=False)
@@ -321,6 +336,8 @@ def run(args):
         bits=args.bits,
         share_faces=getattr(args, "share_faces", False),
     )
+    if getattr(args, "recycle_workspace", False):
+        parameters["recycle_workspace"] = True
     status = {
         "status": "running",
         "completed_steps": 0,
@@ -368,6 +385,7 @@ def run(args):
             resume=args.resume,
             checkpoint_every=args.checkpoint_every,
             share_faces=getattr(args, "share_faces", False),
+            recycle_workspace=getattr(args, "recycle_workspace", False),
             on_ready=ready,
         )
     except BaseException as exc:

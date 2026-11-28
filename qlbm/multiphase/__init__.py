@@ -11,6 +11,7 @@ _PUBLIC = {
     "TwoPhasePopulationStep": "qcfd",
     "PopulationEvolution": "qcfd",
     "PhaseRegionMass": "observable",
+    "PhasePlaneFlux": "observable",
 }
 __all__ = list(_PUBLIC)
 

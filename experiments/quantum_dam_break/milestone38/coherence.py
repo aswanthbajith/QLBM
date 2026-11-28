@@ -12,9 +12,14 @@ from .step import build, Physics
 from .validation import fixture
 
 
-def verify():
-    t = build((2, 2, 2), Physics(gravity=0), 32)
-    steps = 2
+def verify(*, steps=2, storage="pebbled", share_faces=False, recycle_workspace=False):
+    t = build(
+        (2, 2, 2),
+        Physics(gravity=0),
+        32,
+        share_faces=share_faces,
+        recycle_workspace=recycle_workspace,
+    )
     # H then S prepares the path qubit in (|0> + i|1>)/sqrt(2).
     path = np.array([1, 1j]) / np.sqrt(2)
     path_initial = path.copy()
@@ -22,7 +27,7 @@ def verify():
     expected = []
     prep = 0
     for branch, name in enumerate(("air", "moving")):
-        z = t.bits(bank_count(steps, "pebbled") - 1)
+        z = t.bits(bank_count(steps, storage) - 1)
         ticks = quantize(fixture(name, t.shape), t.k)
         # The first branch is vacuum. Ones in the second template each give
         # one actual path-controlled X on the corresponding input wire.
@@ -39,7 +44,7 @@ def verify():
         for _ in range(steps):
             classical, _ = block_reference(t, classical)
         expected.append((int(classical[19, 1, 1, 1]) >> (t.k - 3)) & 1)
-        for a, b, reverse in schedule(steps, "pebbled"):
+        for a, b, reverse in schedule(steps, storage):
             t.apply_pair(z, a, b, reverse)
         # A physical Z on the 1/8 bit of h0 at cell (1,1,1).
         wire = t.bank + 19 * t.pw + (t.k - 3)
@@ -47,7 +52,7 @@ def verify():
         probe.append(bit)
         if bit:
             path[branch] *= -1
-        for a, b, reverse in schedule(steps, "pebbled", True):
+        for a, b, reverse in schedule(steps, storage, True):
             t.apply_pair(z, a, b, reverse)
         if branch:
             z[: t.bank] ^= template
@@ -66,9 +71,12 @@ def verify():
     with_z, control = probabilities(path), probabilities(path_initial)
     np.testing.assert_allclose(with_z, [0, 1], atol=1e-14)
     np.testing.assert_allclose(control, [1, 0], atol=1e-14)
-    cost = resources(t, steps, "pebbled")
+    cost = resources(t, steps, storage)
     return dict(
         numerical_pass=True,
+        storage=storage,
+        share_faces=share_faces,
+        recycle_workspace=recycle_workspace,
         shape_zyx=t.shape,
         fractional_bits=t.k,
         steps=steps,

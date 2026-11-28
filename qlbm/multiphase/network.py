@@ -153,11 +153,15 @@ class Tape:
         self.post = []
 
     def allocate(self, width):
+        if getattr(self, "closed_for_allocation", False):
+            raise ValueError("cannot allocate on a finalized physical layout")
         start = self.cursor
         self.cursor += width
         return tuple(range(start, start + width))
 
     def append(self, op):
+        if getattr(self, "closed_for_allocation", False):
+            raise ValueError("cannot append to a finalized physical layout")
         self.ops.append(op)
         self.stages.append(self.stage)
 

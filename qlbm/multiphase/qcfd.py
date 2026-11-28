@@ -136,7 +136,7 @@ class PopulationOracle(Gate):
 
 
 class PopulationEvolution(QuantumComponent):
-    """Compose shared native timestep gates, optionally copying out a regional phase mass."""
+    """Compose native timesteps and an optional phase-mass or face-flux observable."""
 
     def __init__(self, program, steps, *, banks=None, region=None):
         super().__init__()
@@ -144,7 +144,7 @@ class PopulationEvolution(QuantumComponent):
 
         self.program, self.plan, self.region = program, plan(steps, banks), region
         if region is not None and (
-            region.cells != program.n or region.pw != program.pw
+            region.shape != tuple(program.shape) or region.pw != program.pw
         ):
             raise ValueError("observable and population wire layouts differ")
         self.circuit = self.create_circuit()

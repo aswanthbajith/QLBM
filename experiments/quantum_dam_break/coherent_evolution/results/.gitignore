@@ -1,0 +1,4 @@
+# The distributable ZIP carries these numerical fields and serialized gate templates.
+*.npz
+*.u64
+run.lock
