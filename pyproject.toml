@@ -49,6 +49,7 @@ Homepage = "https://qcfd-lab.github.io/qlbm/"
 
 
 [project.optional-dependencies]
+multiphase = ["numba>=0.61"]
 dev = [
     "mypy==1.16.1",
     "pytest",

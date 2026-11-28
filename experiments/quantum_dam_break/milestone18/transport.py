@@ -4,11 +4,7 @@ basis states are fixed; physical input has zero amplitude there. No measurement.
 """
 import numpy as np
 from quantum_core import gate_pairs
-C7=np.array([(0,0,0),(1,0,0),(-1,0,0),(0,1,0),(0,-1,0),(0,0,1),(0,0,-1)])
-C19=np.vstack([C7,[(1,1,0),(-1,-1,0),(1,-1,0),(-1,1,0),(1,0,1),(-1,0,-1),(1,0,-1),(-1,0,1),(0,1,1),(0,-1,-1),(0,1,-1),(0,-1,1)]])
-W7=np.array([.25]+[.125]*6); W19=np.array([1/3]+[1/18]*6+[1/36]*12)
-
-def opposites(c):return np.array([np.flatnonzero(np.all(c==-v,axis=1))[0] for v in c])
+from qlbm.multiphase.lattice import C7, C19, W7, W19, opposites
 
 class LinkTransport:
     def __init__(self,solid,c,periodic=True):

@@ -9,23 +9,11 @@ from milestone8.collision import IndexedBuilder, _execute, smul
 
 DT=1/64
 
-def pack_words(z,offset,values,width):
-    values=np.asarray(values,dtype=np.int64)
-    if values.ndim==1: values=values[:,None]
-    n=len(values)
-    for i in range(values.shape[1]):
-        for j in range(width):
-            v=((values[:,i]>>j)&1).astype(np.uint8)
-            z[offset+i*width+j]=np.packbits(np.pad(v,(0,(-n)%64)),bitorder='little').view('<u8')
+from qlbm.multiphase.kernels.basis import pack_words, read_words, signed_range, append_gates
 
-def read_words(z,offset,n,count,width):
-    bits=np.unpackbits(z[offset:offset+count*width].view(np.uint8),axis=1,bitorder='little')[:,:n].T.reshape(n,count,width).astype(np.int64)
-    weights=1<<np.arange(width,dtype=np.int64);weights[-1]*=-1
-    return bits@weights
 
 def signed_fit(b,a,w):return b.fit(a,w,True)
 
-def signed_range(x,w):return np.all((x>=-(1<<(w-1))) & (x<(1<<(w-1))))
 
 class Oracle:
     def finish(self,b,out):
@@ -60,11 +48,6 @@ class Oracle:
         append_gates(qc,self.gates)
         return qc
 
-def append_gates(qc,gates):
-    for t,a,b in gates:
-        if a<0:qc.x(int(t))
-        elif b<0:qc.cx(int(a),int(t))
-        else:qc.ccx(int(a),int(b),int(t))
 
 def decode_signed(x,w):
     return np.where(x&(1<<(w-1)),x-(1<<w),x)

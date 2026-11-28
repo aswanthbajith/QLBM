@@ -27,14 +27,7 @@ def sum_signed(b,terms,w):
         z=(b.add(z,b.fit(a,w,True),w)[0] if sgn>0 else b.sub(z,b.fit(a,w,True),w)[0])
     return z
 
-@njit(cache=True)
-def _execute(gates, wires):
-    for j in range(gates.shape[0]):
-        t,a,b=gates[j]
-        for k in range(wires.shape[1]):
-            v=np.uint64(0xffffffffffffffff) if a<0 else wires[a,k]
-            if b>=0:v &= wires[b,k]
-            wires[t,k] ^= v
+from qlbm.multiphase.kernels.basis import _execute
 
 class CollisionOracle:
     def __init__(self,scale=1024,omega_num=2):

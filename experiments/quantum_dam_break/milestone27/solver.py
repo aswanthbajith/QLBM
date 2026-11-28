@@ -5,6 +5,7 @@ from milestone21.solver import CS2,C19,W19,W7,weights,dot,hydrostatic
 from milestone18.transport import LinkTransport,C7,opposites,gate_pairs
 from milestone19.collision import M7,collide
 from milestone20.limiter import limit
+from qlbm.multiphase.lattice import closed_links
 
 class ClosedTransport(LinkTransport):
     """Closed boundary permutation on all axes. No internal solids."""
@@ -12,13 +13,8 @@ class ClosedTransport(LinkTransport):
         self.shape=tuple(shape);self.solid=np.zeros(shape,bool);self.c=np.asarray(c,int);self.q=len(c);self.opp=opposites(c)
         if any(n<2 or n&(n-1) for n in shape):raise ValueError('power-of-two grid required')
         self.n=int(np.prod(shape));self.dim=self.n*(1<<(self.q-1).bit_length());self.qubits=self.dim.bit_length()-1
-        self.periodic=False;self.links=np.arange(self.dim);self.reverse=np.arange(self.dim);self.wall=[]
-        loc=np.indices(shape).reshape(3,-1).T;pos=np.arange(self.n)
-        for i,v in enumerate(c):
-            dst=loc+v[::-1];valid=np.all((dst>=0)&(dst<shape),axis=1)
-            src=i*self.n+pos;self.reverse[src]=self.opp[i]*self.n+pos
-            self.links[src[valid]]=self.opp[i]*self.n+np.ravel_multi_index(dst[valid].T,shape)
-            self.wall.extend(src[~valid])
+        self.periodic=False
+        self.links,self.reverse,self.wall=closed_links(self.shape,self.c)
         ids=np.arange(self.dim);assert np.array_equal(self.links[self.links],ids) and np.array_equal(self.reverse[self.reverse],ids)
         self.perm=self.reverse[self.links];assert np.array_equal(np.sort(self.perm),ids)
         self.gates=tuple(gate_pairs(self.links))+tuple(gate_pairs(self.reverse));self.direct_gates=tuple(gate_pairs(self.perm));self.wall=np.array(self.wall,int)

@@ -25,6 +25,12 @@ def initial_conditions(shape, config):
         [x - shape[2] * 0.33, z - shape[0] * 0.65, abs(y - shape[1] / 2) - width / 2]
     )
     alpha = 0.5 * (1 - np.tanh(distance / 1.5))
+    return prepare_phase(alpha, config)
+
+
+def prepare_phase(alpha, config):
+    """Initialize the closed tank with an explicit density and gravity background."""
+    shape = alpha.shape
     host = ThreeDDamBreak(shape=shape, **asdict(config))
     f, h = host.initialize(
         alpha, hydrostatic(alpha, host.mat(alpha)[0], config.gravity)
@@ -71,13 +77,15 @@ def benchmark(
     checkpoint_dir=None,
     resume=False,
     checkpoint_every=64,
+    share_faces=False,
+    on_ready=None,
 ):
     if steps < 1 or checkpoint_every < 1:
         raise ValueError("positive steps and checkpoint interval required")
     cfg = Physics(nu_liquid=2.682408846068862e-06, sigma=4.971410711330917e-06)
     populations, offset, host = initial_conditions(shape, cfg)
     compile_start = perf_counter()
-    program = build(shape, cfg, k, offset)
+    program = build(shape, cfg, k, offset, share_faces=share_faces)
     compile_seconds = perf_counter() - compile_start
     ticks = quantize(populations, k)
     banks = program.bits(steps)
@@ -105,6 +113,8 @@ def benchmark(
     start_step = 0
     if checkpoint_dir is not None:
         spec = dict(format=1, shape=list(shape), steps=steps, k=k, config=asdict(cfg))
+        if share_faces:
+            spec["face_compiler"] = "undirected-tie-v1"
         checkpoint = Checkpoint(Path(checkpoint_dir), spec, ticks, offset)
         if resume:
             start_step, data = checkpoint.restore(banks, program.bank, steps)
@@ -120,8 +130,10 @@ def benchmark(
             velocity_frames = list(data["velocity"])
             pressure_frames = list(data["pressure"])
             history = data["history"].tolist()
-            if progress:
-                progress(start_step, worst.tolist(), gate_secs)
+    if on_ready:
+        on_ready(start_step)
+    if resume and progress:
+        progress(start_step, worst.tolist(), gate_secs)
     for i in range(start_step, steps):
         start = perf_counter()
         program.advance(banks, i)
@@ -289,6 +301,11 @@ def main():
         help="restore this run from its last committed checkpoint",
     )
     parser.add_argument("--checkpoint-every", type=int, default=64)
+    parser.add_argument(
+        "--share-faces",
+        action="store_true",
+        help="share the rounded pressure products on undirected faces",
+    )
     args = parser.parse_args()
     if not args.resume:
         args.output.mkdir(parents=True, exist_ok=False)
@@ -298,14 +315,36 @@ def main():
 
 def run(args):
     path = args.output / "report.json"
-    status = {"status": "running", "completed_steps": 0, "requested_steps": args.steps}
+    parameters = dict(
+        shape=list(args.shape),
+        steps=args.steps,
+        bits=args.bits,
+        share_faces=getattr(args, "share_faces", False),
+    )
+    status = {
+        "status": "running",
+        "completed_steps": 0,
+        "requested_steps": args.steps,
+        "run_parameters": parameters,
+    }
+    active = False
+    previous = {}
     if args.resume:
         previous = json.loads(path.read_text())
         if previous.get("status") == "completed":
             raise ValueError("run has already completed")
+        if previous.get("run_parameters", parameters) != parameters:
+            raise ValueError("requested settings differ from the recorded run")
         if not (args.output / "checkpoint.npz").is_file():
             raise ValueError("no committed checkpoint in this run")
-    write_status(path, status)
+    else:
+        write_status(path, status)
+
+    def ready(committed_step):
+        nonlocal active
+        active = True
+        status["completed_steps"] = committed_step
+        write_status(path, status)
 
     def progress(index, errors, seconds):
         status.update(
@@ -328,8 +367,14 @@ def run(args):
             checkpoint_dir=args.output,
             resume=args.resume,
             checkpoint_every=args.checkpoint_every,
+            share_faces=getattr(args, "share_faces", False),
+            on_ready=ready,
         )
     except BaseException as exc:
+        if args.resume and not active:
+            # Keep the last successful progress and original configuration. The
+            # committed bank file and its authentication data are never overwritten.
+            status = dict(previous)
         status.update(status="failed", failure=f"{type(exc).__name__}: {exc}")
         write_status(path, status)
         raise
@@ -338,6 +383,7 @@ def run(args):
         path,
         dict(
             result,
+            run_parameters=parameters,
             status="completed" if accepted else "failed",
             completed_steps=args.steps,
         ),

@@ -7,21 +7,7 @@ from milestone18.channel import damping_circuit
 from functools import lru_cache
 
 
-def moment_basis(c):
-    """Independent polynomial rows, first mass/momentum, then trace and deviatoric stress."""
-    x,y,z=np.asarray(c).T
-    candidates=[np.ones(len(c)),x,y,z,x*x+y*y+z*z,x*x-y*y,y*y-z*z,x*y,x*z,y*z]
-    candidates += [x**i*y**j*z**k for i in range(3) for j in range(3) for k in range(3)]
-    rows=[]
-    for v in candidates:
-        v=v.astype(float).copy()
-        for r in rows:v-=np.dot(v,r)*r
-        norm=np.linalg.norm(v)
-        if norm>1e-9:rows.append(v/norm)
-        if len(rows)==len(c):break
-    return np.stack(rows)
-
-M19=moment_basis(C19);M7=moment_basis(C7)
+from qlbm.multiphase.lattice import moment_basis, M7, M19
 
 @lru_cache(None)
 def unitary(lam):return damping_circuit(lam)

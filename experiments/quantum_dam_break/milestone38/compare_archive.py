@@ -77,6 +77,29 @@ def verify_history(report, records, columns):
     )
 
 
+def check_material_fields(archive, config, mode):
+    """Cross-check the candidate material ratios against the archived spatial fields."""
+    a = archive["alpha"]
+    rho = finite(archive["rho"], a.shape, "archived density")
+    mu = finite(archive["mu"], a.shape, "archived dynamic viscosity")
+    ratio, mu_ratio = config["ratio"], config["mu_ratio"]
+    require(
+        np.isfinite([ratio, mu_ratio]).all() and ratio >= 1 and mu_ratio > 0,
+        "invalid material ratios",
+    )
+    predicted_rho = a + (1 - a) / ratio
+    predicted_mu = config["nu_liquid"] * (a + (1 - a) / mu_ratio)
+    density_error = float(np.max(abs(predicted_rho - rho)))
+    viscosity_error = float(np.max(abs(predicted_mu - mu)))
+    # The archived hybrid material register has its own fixed-point rounding.
+    limits = (2e-12, 2e-12) if mode == "gate" else (5e-15, 1e-20)
+    require(
+        density_error <= limits[0] and viscosity_error <= limits[1],
+        "material law disagrees with archived density or viscosity",
+    )
+    return {"density": density_error, "dynamic_viscosity": viscosity_error}
+
+
 def compare(candidate, baseline, mode):
     report = json.loads((candidate / "report.json").read_text())
     legacy = json.loads((baseline / "report.json").read_text())
@@ -138,7 +161,9 @@ def compare(candidate, baseline, mode):
             "geometry/report mismatch",
         )
         differences = {}
-        diagnostics = {}
+        diagnostics = {
+            "material_field_max_abs": check_material_fields(b, report["config"], mode)
+        }
         for name in ("alpha", "pressure", "velocity"):
             dims = (len(SAVED), 3, *GRID) if name == "velocity" else (len(SAVED), *GRID)
             left, right = finite(a[name], dims, name), finite(b[name], dims, name)

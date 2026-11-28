@@ -5,9 +5,7 @@ import numpy as np
 from milestone22.solver import BalancedDamBreak
 from milestone21.solver import (CS2,C19,W19,W7,weights,dot,moment,derivatives,hydrostatic,push_reference)
 
-def neighbors(a):
-    pad=np.pad(a,1,mode='edge')
-    return np.stack([pad[tuple(slice(1+d,1+d+s) for d,s in zip(v[::-1],a.shape))] for v in C19])
+from qlbm.multiphase.lattice import neighbors
 
 def face_terms(P,rho):
     rn=neighbors(rho);pn=neighbors(P)

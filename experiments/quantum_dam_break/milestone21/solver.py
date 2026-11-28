@@ -7,7 +7,7 @@ from milestone18.transport import C19,C7,W19,W7,LinkTransport
 from milestone19.collision import M19,M7,collide
 from milestone19.solver import push_reference,initial
 from milestone20.limiter import limit,scalar_reference
-CS2=1/3
+from qlbm.multiphase.lattice import CS2
 
 def weights(w):return w[:,None,None,None]
 def dot(c,u):return np.einsum('id,dzyx->izyx',c,u)

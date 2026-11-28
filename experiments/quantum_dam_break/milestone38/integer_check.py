@@ -32,9 +32,12 @@ def spec(block, v):
         a = v.astype(object).T
         if item[0] == "linear":
             out = sum(c * x for c, x in zip(item[1], a, strict=True))
-        elif item[0] == "product":
+        elif item[0] in ("product", "product_tie"):
             s = 1 << item[1]
-            out = (a[0] * a[1] + s // 2) // s
+            raw = a[0] * a[1]
+            out = (raw + s // 2) // s
+            if item[0] == "product_tie":
+                return np.column_stack((out, raw % s == s // 2))
         elif item[0] == "scale":
             s = 1 << item[1]
             out = (a[0] * item[2] + s // 2) // s
