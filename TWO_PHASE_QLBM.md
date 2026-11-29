@@ -1,5 +1,7 @@
 # Running the two-phase QLBM
 
+The new opt-in phase-current coupling and compact arithmetic are documented in the [phase flux and momentum research guide](experiments/quantum_dam_break/phase_flux_momentum/README.md).
+
 Both hydrodynamic and phase populations are represented by signed fixed-point registers. The installed module `qlbm.multiphase` composes the coupled timestep, closed-wall transport, recomputation schedule and endpoint observables. Python is used to compile and simulate gates and to check independent references.
 
 ## Install and run

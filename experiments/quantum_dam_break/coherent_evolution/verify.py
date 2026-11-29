@@ -48,10 +48,24 @@ def run_clean(t, ticks, n, budget=None):
     return out
 
 
-def gate_ladder():
+def gate_ladder(phase_momentum="baseline", compact_arithmetic=False):
     cfg = Physics(gravity=0)
-    t = build((4, 4, 4), cfg, 48, share_faces=True)
-    orig = build(t.shape, cfg, t.k)
+    t = build(
+        (4, 4, 4),
+        cfg,
+        48,
+        share_faces=True,
+        phase_momentum=phase_momentum,
+        compact_arithmetic=compact_arithmetic,
+        recycle_workspace=compact_arithmetic,
+    )
+    orig = build(t.shape, cfg, t.k, phase_momentum=phase_momentum)
+    reference_step = classical
+    if phase_momentum != "baseline":
+        from functools import partial
+        from phase_flux_momentum.reference import advance
+
+        reference_step = partial(advance, scheme=phase_momentum)
     initial = form_ticks(t, "moving")
     # These three independent checks live outside the clean execution. Only orig's
     # own connected banks feed its next step. The clean circuit sees just initial.
@@ -68,7 +82,7 @@ def gate_ladder():
         words = orig.read(history, n)
         exact, _ = block_reference(orig, exact)
         np.testing.assert_array_equal(words, exact)
-        ref, _ = classical(ref, cfg)
+        ref, _ = reference_step(ref, cfg)
         e = np.abs(words / t.S - ref)
         max_errors = np.maximum(max_errors, (e[:19].max(), e[19:].max()))
         local = exact[19:].sum(axis=0)

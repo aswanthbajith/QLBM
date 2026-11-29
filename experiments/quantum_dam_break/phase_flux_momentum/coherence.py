@@ -11,12 +11,17 @@ from qulacs import QuantumState
 from qulacs.gate import CNOT, TOFFOLI, X
 
 from qlbm import CircuitCompiler
-from qlbm.multiphase.gates import rounded_shift, split_word
+from qlbm.multiphase.gates import product, rounded_shift, split_word
 from qlbm.multiphase.kernels.basis import append_gates
 
 
 def check(name):
-    c = rounded_shift(4, 3, 1) if name == "signed_half" else split_word(3)
+    circuits = {
+        "signed_half": lambda: rounded_shift(4, 3, 1),
+        "donor_split": lambda: split_word(3),
+        "signed_product": lambda: product(2, 1, True, compact=True),
+    }
+    c = circuits[name]()
     q = QuantumCircuit(c.nqubits)
     active = c.inputs + c.outputs
     amps = np.ones(1 << active, dtype=complex)
@@ -34,6 +39,12 @@ def check(name):
     if name == "signed_half":
         signed = (address % 16 + 8) % 16 - 8
         target ^= (((signed + 1) // 2) % 16) << 4
+    elif name == "signed_product":
+        a = ((address & 3) + 2) % 4 - 2
+        b = (((address >> 2) & 3) + 2) % 4 - 2
+        raw = a * b
+        target ^= (((raw + 1) // 2) % 4) << 4
+        target ^= (raw % 2) << 6
     else:
         values = (address >> 1) & 7
         target ^= np.where(address & 1, values << 4, values << 7)
@@ -88,6 +99,8 @@ if __name__ == "__main__":
         out,
         dict(
             status="completed",
-            dense_kernels=[check(name) for name in ("signed_half", "donor_split")],
+            dense_kernels=[
+                check(name) for name in ("signed_half", "donor_split", "signed_product")
+            ],
         ),
     )

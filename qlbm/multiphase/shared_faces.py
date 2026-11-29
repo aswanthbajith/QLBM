@@ -16,7 +16,9 @@ def pressure_faces(t, directions, rho, pressure):
         other_rho = t.neighbour(rho, direction)
         q = t.div(t.sub(other_rho, rho), t.add(other_rho, rho))
         psum = t.add(pressure, t.neighbour(pressure, direction))
-        weighted, tie = t.call(product(t.width, t.k, with_tie=True), q, psum)
+        weighted, tie = t.call(
+            product(t.width, t.k, with_tie=True, compact=t.compact_arithmetic), q, psum
+        )
         positive[key] = (q, weighted)
         negative[key] = (t.scale(q, -1), t.lin((-1, weighted), (1, tie)))
 

@@ -1,0 +1,607 @@
+{
+  "status": "completed",
+  "method": "zero gravity and surface tension, uniform pressure, planar density interface in a closed tank",
+  "steps": 8,
+  "results": [
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 8.15819762006037e-11,
+      "first_raw_budget_residual": [
+        1.0598219172854127e-20,
+        8.904153278345526e-21,
+        0.0005319164359042399
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.00047487744120453733,
+          "interface_peak_speed": 9.448806239083688e-05,
+          "pressure_range": 9.658692707530186e-06,
+          "max_pressure_change": 6.795088442910094e-06
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0005770105780277023,
+          "interface_peak_speed": 0.00038636048535899316,
+          "pressure_range": 0.00013623902085351758,
+          "max_pressure_change": 0.00012659023756263058
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 8.15819762006037e-11,
+      "first_raw_budget_residual": [
+        1.0598219172854127e-20,
+        1.0598219172854127e-20,
+        0.0005094367190978235
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.00042451427048411614,
+          "interface_peak_speed": 8.976501182591825e-05,
+          "pressure_range": 9.65869270934553e-06,
+          "max_pressure_change": 6.795088444772409e-06
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0005370401542455007,
+          "interface_peak_speed": 0.000345029907145106,
+          "pressure_range": 0.00013548966659602139,
+          "max_pressure_change": 0.0001258265405594278
+        }
+      ],
+      "gate_checked": true,
+      "max_gate_float_population_error": 1.4379938212405463e-12
+    },
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 16,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 8.15819762006037e-11,
+      "first_raw_budget_residual": [
+        -3.3778244568418294e-21,
+        -2.9543079832146793e-21,
+        1.0842021724855044e-19
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0038602875598067175,
+          "interface_peak_speed": 6.679554112698114e-05,
+          "pressure_range": 9.658692707530186e-06,
+          "max_pressure_change": 6.7950884429100935e-06
+        },
+        {
+          "step": 8,
+          "max_speed": 0.03582851758427544,
+          "interface_peak_speed": 0.002282216580319175,
+          "pressure_range": 0.0007135060066403923,
+          "max_pressure_change": 0.0004890644799806586
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 1.168135596932296e-11,
+      "first_raw_budget_residual": [
+        -2.8188375147281665e-21,
+        -3.2952935475587104e-21,
+        0.0008529027753584163
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.00014389660890175198,
+          "interface_peak_speed": 2.9043739642317438e-05,
+          "pressure_range": 7.21651504422177e-07,
+          "max_pressure_change": 4.940567572807251e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 0.00013550616053818157,
+          "interface_peak_speed": 9.04754712845818e-05,
+          "pressure_range": 1.421915041127121e-05,
+          "max_pressure_change": 1.2834160764578422e-05
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 1.168135596932296e-11,
+      "first_raw_budget_residual": [
+        -4.4599638500333734e-21,
+        -2.7658979555247727e-21,
+        0.0008408545094062985
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.00013066190056518106,
+          "interface_peak_speed": 3.0529244130061536e-05,
+          "pressure_range": 7.216515077118327e-07,
+          "max_pressure_change": 4.940567572993904e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 0.00012914345215688137,
+          "interface_peak_speed": 8.976193225978682e-05,
+          "pressure_range": 1.422879751718283e-05,
+          "max_pressure_change": 1.2899474522193498e-05
+        }
+      ],
+      "gate_checked": true,
+      "max_gate_float_population_error": 1.5144942591693855e-12
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 1.168135596932296e-11,
+      "first_raw_budget_residual": [
+        1.7869041359670916e-21,
+        4.328002977729993e-21,
+        -3.5236570605778894e-19
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.001910776322977734,
+          "interface_peak_speed": 0.00012924821234575987,
+          "pressure_range": 7.21651504422177e-07,
+          "max_pressure_change": 4.940567572807251e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 0.010467358864858738,
+          "interface_peak_speed": 0.00018039061832269098,
+          "pressure_range": 3.122257327600133e-05,
+          "max_pressure_change": 2.8036581394693328e-05
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "baseline",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 3.408548942228362e-13,
+      "first_raw_budget_residual": [
+        -2.082627200955082e-21,
+        -2.076009756054658e-21,
+        0.0008885644628766263
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 2.584330427897463e-05,
+          "interface_peak_speed": 4.20665186394676e-06,
+          "pressure_range": 1.28307882621483e-07,
+          "max_pressure_change": 1.0583626447909724e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 6.399447852161369e-05,
+          "interface_peak_speed": 3.0126724782752457e-05,
+          "pressure_range": 1.1973319404519867e-06,
+          "max_pressure_change": 8.843371881473075e-07
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "donor",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 3.408548942228362e-13,
+      "first_raw_budget_residual": [
+        6.772609128280947e-22,
+        1.0945735318610972e-21,
+        0.000885130834705992
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 2.538900584457694e-05,
+          "interface_peak_speed": 4.5631318511301746e-06,
+          "pressure_range": 1.2830788136378477e-07,
+          "max_pressure_change": 1.0583626450345621e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 6.264332863633912e-05,
+          "interface_peak_speed": 3.0307924811865112e-05,
+          "pressure_range": 1.2082101362795531e-06,
+          "max_pressure_change": 8.966573141329852e-07
+        }
+      ],
+      "gate_checked": true,
+      "max_gate_float_population_error": 1.4320029537162604e-12
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 0.0,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 0.0
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 64,
+      "density_ratio": 831.6666666666667,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 3.408548942228362e-13,
+      "first_raw_budget_residual": [
+        1.9457423821781627e-21,
+        4.725069240356336e-21,
+        -1.0842021724855044e-19
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0010164976580052973,
+          "interface_peak_speed": 7.72059891903365e-05,
+          "pressure_range": 1.283078826214881e-07,
+          "max_pressure_change": 1.0583626447910232e-07
+        },
+        {
+          "step": 8,
+          "max_speed": 0.007482051602166881,
+          "interface_peak_speed": 0.00036307346588553485,
+          "pressure_range": 1.3277842150697438e-05,
+          "max_pressure_change": 1.1879454292112083e-05
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    },
+    {
+      "n": 32,
+      "density_ratio": 1.0,
+      "scheme": "donor",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 5.5426109123353495e-15
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 1.7384990406358984e-14
+        }
+      ],
+      "gate_checked": true,
+      "max_gate_float_population_error": 2.6039663867907898e-14
+    },
+    {
+      "n": 32,
+      "density_ratio": 1.0,
+      "scheme": "density_weighted",
+      "uniform_physical_pressure": 1e-05,
+      "initial_max_speed": 0.0,
+      "first_raw_budget_residual": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "records": [
+        {
+          "step": 1,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 4.358367372515534e-15
+        },
+        {
+          "step": 8,
+          "max_speed": 0.0,
+          "interface_peak_speed": 0.0,
+          "pressure_range": 0.0,
+          "max_pressure_change": 4.358379230976796e-15
+        }
+      ],
+      "gate_checked": false,
+      "max_gate_float_population_error": null
+    }
+  ]
+}

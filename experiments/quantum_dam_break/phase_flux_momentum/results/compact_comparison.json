@@ -1,0 +1,12 @@
+{
+  "status": "passed",
+  "step": 128,
+  "shape_zyx": [
+    16,
+    16,
+    32
+  ],
+  "population_words": 212992,
+  "disagreed": 0,
+  "sha256": "afb2dc7133a9c6503829b5194e85b254cd88a2ac5a068449380798135b76160a"
+}

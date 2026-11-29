@@ -37,6 +37,8 @@ def export_template(t, path):
     np.savez_compressed(
         path,
         version=1,
+        compact_arithmetic=t.compact_arithmetic,
+        phase_momentum=getattr(t, "phase_momentum", "baseline"),
         recycle_workspace=bool(getattr(t, "closed_for_allocation", False)),
         shape=t.shape,
         k=t.k,
@@ -80,7 +82,13 @@ def bit_array(ticks, pw):
     return bits.astype(np.uint8).ravel()
 
 
-def verify(path, steps, recycle_workspace=False, phase_momentum="baseline"):
+def verify(
+    path,
+    steps,
+    recycle_workspace=False,
+    phase_momentum="baseline",
+    compact_arithmetic=False,
+):
     t = build(
         (2, 2, 2),
         Physics(gravity=0),
@@ -88,6 +96,7 @@ def verify(path, steps, recycle_workspace=False, phase_momentum="baseline"):
         share_faces=True,
         recycle_workspace=recycle_workspace,
         phase_momentum=phase_momentum,
+        compact_arithmetic=compact_arithmetic,
     )
     export_template(t, path)
     with np.load(path, allow_pickle=False) as data:
@@ -130,6 +139,7 @@ def verify(path, steps, recycle_workspace=False, phase_momentum="baseline"):
     return dict(
         status="completed",
         phase_momentum=phase_momentum,
+        compact_arithmetic=compact_arithmetic,
         recycle_workspace=recycle_workspace,
         shape=t.shape,
         fractional_bits=t.k,
@@ -157,10 +167,17 @@ if __name__ == "__main__":
         choices=("baseline", "centered", "donor"),
         default="baseline",
     )
+    cli.add_argument("--compact-arithmetic", action="store_true")
     a = cli.parse_args()
     write_status(a.report, dict(status="running"))
     try:
-        result = verify(a.template, a.steps, a.recycle_workspace, a.phase_momentum)
+        result = verify(
+            a.template,
+            a.steps,
+            a.recycle_workspace,
+            a.phase_momentum,
+            a.compact_arithmetic,
+        )
     except BaseException as exc:
         write_status(a.report, dict(status="failed", error=str(exc)))
         raise

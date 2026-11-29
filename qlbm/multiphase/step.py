@@ -292,6 +292,7 @@ def build(
     if phase_momentum not in ("baseline", "centered", "donor"):
         raise ValueError("unknown phase momentum scheme")
     t = Tape(shape, k, compact_arithmetic=compact_arithmetic)
+    t.phase_momentum = phase_momentum
     shape, k = t.shape, t.k
     config.check(k)
     blocks = kernels(k, config)

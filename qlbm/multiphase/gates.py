@@ -34,24 +34,52 @@ def combination(width, coefficients):
     return c
 
 
-@lru_cache(maxsize=16)
-def product(width, k, with_tie=False):
+def _baugh_wooley(circuit, width, k):
+    """Accumulate complemented signed partial products modulo 2**(k+width)."""
+    if not 1 <= k < width:
+        raise ValueError("require 1 <= fractional bits < word width")
+    a, b = circuit.ins
+    acc = circuit.alloc(k + width)
+    temp = circuit.alloc(min(len(acc), width + 2))
+    carry = circuit.alloc(1)[0]
+    # Complement the single-sign partials. Their bias is 2**w - 2**(2*w-1).
+    # The second power vanishes modulo 2**(w+k). Include nearest rounding.
+    circuit.const((1 << width) + (1 << (k - 1)), acc)
+    for j, control in enumerate(b):
+        dst = acc[j : j + width + 2]
+        start = len(circuit.g)
+        for i, (bit, work) in enumerate(zip(a, temp[: len(dst)])):
+            circuit.ccx(bit, control, work)
+            if (i == width - 1) != (j == width - 1):
+                circuit.x(work)
+        load = circuit.g[start:].copy()
+        circuit.add(temp[: len(dst)], dst, carry)
+        circuit.g.extend(reversed(load))
+    return acc, temp
+
+
+@lru_cache(maxsize=32)
+def product(width, k, with_tie=False, *, compact=False):
+    """Signed rounded product, optionally exporting the exact halfway flag."""
     c = Circuit([width, width], [width, 2] if with_tie else [width])
     a, b = c.ins
     c.integer_spec = ("product_tie" if with_tie else "product", k)
-    acc = c.alloc(2 * width)
-    temp = c.alloc(len(acc))
-    carry = c.alloc(1)[0]
-    c.const(1 << (k - 1), acc)
-    for j, ctrl in enumerate(b):
-        dst = acc[j:]
-        src = (a + [a[-1]] * len(dst))[: len(dst)]
-        pairs = list(zip(src, temp[: len(dst)], strict=True))
-        for s, t in pairs:
-            c.ccx(s, ctrl, t)
-        c.add(temp[: len(dst)], dst, carry, subtract=j == width - 1)
-        for s, t in reversed(pairs):
-            c.ccx(s, ctrl, t)
+    if compact:
+        acc, temp = _baugh_wooley(c, width, k)
+    else:
+        acc = c.alloc(2 * width)
+        temp = c.alloc(len(acc))
+        carry = c.alloc(1)[0]
+        c.const(1 << (k - 1), acc)
+        for j, ctrl in enumerate(b):
+            dst = acc[j:]
+            src = (a + [a[-1]] * len(dst))[: len(dst)]
+            pairs = list(zip(src, temp[: len(dst)], strict=True))
+            for s, t in pairs:
+                c.ccx(s, ctrl, t)
+            c.add(temp[: len(dst)], dst, carry, subtract=j == width - 1)
+            for s, t in reversed(pairs):
+                c.ccx(s, ctrl, t)
     if not with_tie:
         return _extract(c, acc[k : k + width])
     # acc already contains a half-ulp bias. Its low k bits vanish exactly on a tie.

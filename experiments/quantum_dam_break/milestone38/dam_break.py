@@ -126,7 +126,7 @@ def benchmark(
     if checkpoint_dir is not None:
         spec = dict(format=1, shape=list(shape), steps=steps, k=k, config=asdict(cfg))
         if compact_arithmetic:
-            spec["arithmetic_compiler"] = "rounded-shifts-and-donor-split-v1"
+            spec["arithmetic_compiler"] = "baugh-wooley-and-rounded-shifts-v2"
         if phase_momentum != "baseline":
             spec["phase_momentum"] = phase_momentum
         if share_faces:
@@ -344,7 +344,7 @@ def main():
     parser.add_argument(
         "--compact-arithmetic",
         action="store_true",
-        help="use exact rounded shifts and donor routing",
+        help="use signed partial products, exact rounded shifts and donor routing",
     )
     args = parser.parse_args()
     if not args.resume:

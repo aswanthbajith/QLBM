@@ -52,6 +52,32 @@
           "Qulacs_L2": 0.0
         }
       }
+    },
+    {
+      "name": "signed_product",
+      "qubits": 15,
+      "amplitudes_each_comparison": 32768,
+      "coherent_input_output_configurations": 256,
+      "logical_kernel": {
+        "qubits": 15,
+        "input_qubits": 4,
+        "output_qubits": 4,
+        "workspace": 7,
+        "X": 14,
+        "CX": 43,
+        "CCX": 36,
+        "gates": 93
+      },
+      "errors": {
+        "forward": {
+          "Aer_L2": 2.242148180139132e-16,
+          "Qulacs_L2": 0.0
+        },
+        "backward": {
+          "Aer_L2": 2.242148180139132e-16,
+          "Qulacs_L2": 0.0
+        }
+      }
     }
   ]
 }

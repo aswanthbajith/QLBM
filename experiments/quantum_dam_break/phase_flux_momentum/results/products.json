@@ -1,0 +1,141 @@
+{
+  "status": "completed",
+  "exhaustive_cases": 25488,
+  "full_width_cases": 2043,
+  "logical_sign_and_tie_errors": 0,
+  "inverse_and_ancillas_checked": true,
+  "small": [
+    {
+      "width": 2,
+      "k": 1,
+      "inputs": 16,
+      "ties": 4
+    },
+    {
+      "width": 3,
+      "k": 1,
+      "inputs": 64,
+      "ties": 16
+    },
+    {
+      "width": 3,
+      "k": 2,
+      "inputs": 64,
+      "ties": 16
+    },
+    {
+      "width": 4,
+      "k": 1,
+      "inputs": 256,
+      "ties": 64
+    },
+    {
+      "width": 4,
+      "k": 2,
+      "inputs": 256,
+      "ties": 64
+    },
+    {
+      "width": 4,
+      "k": 3,
+      "inputs": 256,
+      "ties": 48
+    },
+    {
+      "width": 5,
+      "k": 1,
+      "inputs": 1024,
+      "ties": 256
+    },
+    {
+      "width": 5,
+      "k": 2,
+      "inputs": 1024,
+      "ties": 256
+    },
+    {
+      "width": 5,
+      "k": 3,
+      "inputs": 1024,
+      "ties": 192
+    },
+    {
+      "width": 5,
+      "k": 4,
+      "inputs": 1024,
+      "ties": 128
+    },
+    {
+      "width": 6,
+      "k": 1,
+      "inputs": 4096,
+      "ties": 1024
+    },
+    {
+      "width": 6,
+      "k": 2,
+      "inputs": 4096,
+      "ties": 1024
+    },
+    {
+      "width": 6,
+      "k": 3,
+      "inputs": 4096,
+      "ties": 768
+    },
+    {
+      "width": 6,
+      "k": 4,
+      "inputs": 4096,
+      "ties": 512
+    },
+    {
+      "width": 6,
+      "k": 5,
+      "inputs": 4096,
+      "ties": 320
+    }
+  ],
+  "full_width": [
+    {
+      "width": 41,
+      "k": 32,
+      "inputs": 681,
+      "ties": 24
+    },
+    {
+      "width": 49,
+      "k": 40,
+      "inputs": 681,
+      "ties": 24
+    },
+    {
+      "width": 57,
+      "k": 48,
+      "inputs": 681,
+      "ties": 24
+    }
+  ],
+  "one_pressure_product": {
+    "reference": {
+      "qubits": 402,
+      "input_qubits": 114,
+      "output_qubits": 59,
+      "workspace": 229,
+      "X": 98,
+      "CX": 39273,
+      "CCX": 39309,
+      "gates": 78680
+    },
+    "compact": {
+      "qubits": 338,
+      "input_qubits": 114,
+      "output_qubits": 59,
+      "workspace": 165,
+      "X": 492,
+      "CX": 26521,
+      "CCX": 26177,
+      "gates": 53190
+    }
+  }
+}

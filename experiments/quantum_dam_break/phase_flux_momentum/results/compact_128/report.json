@@ -1,0 +1,167 @@
+{
+  "steps": 128,
+  "shape_zyx": [
+    16,
+    16,
+    32
+  ],
+  "cells": 8192,
+  "fractional_bits": 48,
+  "phase_momentum": "donor",
+  "config": {
+    "ratio": 831.6666666666667,
+    "mu_ratio": 55.55555555555556,
+    "nu_liquid": 2.682408846068862e-06,
+    "sigma": 4.971410711330917e-06,
+    "xi": 3.0,
+    "tau_phase": 0.725,
+    "gravity": 6.25e-05
+  },
+  "max_f_error": 7.957114893202e-12,
+  "max_h_error": 3.4675456950239436e-12,
+  "max_phase_rmse": 2.119943884741449e-12,
+  "phase_range": [
+    9.769962616701378e-13,
+    0.9971997997109625
+  ],
+  "worst_phase_bound": 0.0,
+  "phase_mass_tick_drift": 0,
+  "reference_limited_face_count": 1108,
+  "max_speed": 0.026922536161541583,
+  "geometry_mismatches": 0,
+  "wet_cell_disagreements": 0,
+  "initial_geometry": [
+    11,
+    8,
+    10
+  ],
+  "final_geometry": [
+    11,
+    10,
+    10
+  ],
+  "gate_seconds": 205.36728016999996,
+  "classical_setup": "M37 finite-width initial condition and stationary hydrostatic offset",
+  "circuit_build_seconds": 1.0267130679999923,
+  "preparation_X": 3569418,
+  "resources": {
+    "cells": 8192,
+    "fractional_bits": 48,
+    "steps": 128,
+    "population_word_bits": 51,
+    "one_bank_qubits": 10862592,
+    "work_qubits": 365387776,
+    "logical_qubits": 1766662144,
+    "full_output_bits": 10862592,
+    "timestep_word_swaps_decomposed": 9641856,
+    "per_step": {
+      "X": 361323520,
+      "CNOT": 104936844928,
+      "Toffoli": 63763644416,
+      "depth_bound": 13070522
+    },
+    "total": {
+      "X": 46249410560,
+      "CNOT": 13431916150784,
+      "Toffoli": 8161746485248,
+      "depth_bound": 1673026816
+    },
+    "per_step_by_stage": {
+      "moments and material coupling": {
+        "X": 4784128,
+        "CNOT": 4169924608,
+        "Toffoli": 2142896128,
+        "depth_bound": 527932
+      },
+      "eager routing uncomputation": {
+        "CNOT": 155915264,
+        "depth_bound": 2472,
+        "X": 4484608
+      },
+      "phase stencil and capillary force": {
+        "CNOT": 5121785856,
+        "depth_bound": 662588,
+        "X": 21594112,
+        "Toffoli": 3501391872
+      },
+      "face pressure and relative density gradient": {
+        "CNOT": 17089082368,
+        "depth_bound": 2152100,
+        "X": 89554944,
+        "Toffoli": 10800316416
+      },
+      "velocity predictor and viscous stress": {
+        "X": 79822848,
+        "CNOT": 16935682048,
+        "Toffoli": 9010839552,
+        "depth_bound": 1989436
+      },
+      "interface normal and directional phase source": {
+        "X": 14712832,
+        "CNOT": 10542301184,
+        "Toffoli": 8007450624,
+        "depth_bound": 1504214
+      },
+      "D3Q19 equilibrium and MRT collision": {
+        "X": 37514752,
+        "CNOT": 26536607744,
+        "Toffoli": 14410186752,
+        "depth_bound": 3140146
+      },
+      "D3Q7 equilibrium and phase collision": {
+        "X": 589824,
+        "CNOT": 6879330304,
+        "Toffoli": 4381147136,
+        "depth_bound": 862622
+      },
+      "bounded conservative transport": {
+        "X": 24182784,
+        "depth_bound": 565332,
+        "CNOT": 4404028416,
+        "Toffoli": 2925821952
+      },
+      "provisional streamed D3Q19 moment": {
+        "CNOT": 184909824,
+        "depth_bound": 17292,
+        "X": 0,
+        "Toffoli": 56033280
+      },
+      "limited phase mass and momentum face flux": {
+        "CNOT": 6227420160,
+        "depth_bound": 898794,
+        "X": 77955072,
+        "Toffoli": 5458771968
+      },
+      "density division and D3Q19 moment lift": {
+        "X": 6127616,
+        "depth_bound": 747550,
+        "CNOT": 6650068992,
+        "Toffoli": 3068788736
+      },
+      "output copy": {
+        "CNOT": 10862592,
+        "depth_bound": 26
+      },
+      "population streaming": {
+        "CNOT": 28925568,
+        "depth_bound": 18
+      }
+    }
+  },
+  "numerical_pass": true,
+  "run_parameters": {
+    "shape": [
+      16,
+      16,
+      32
+    ],
+    "steps": 128,
+    "bits": 48,
+    "share_faces": true,
+    "compact_arithmetic": true,
+    "phase_momentum": "donor",
+    "recycle_workspace": true
+  },
+  "status": "completed",
+  "completed_steps": 128
+}

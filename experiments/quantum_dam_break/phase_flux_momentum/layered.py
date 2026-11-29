@@ -120,7 +120,7 @@ def run(n, kind, ratio, mu_ratio, scheme, preparation="chapman_enskog"):
     t.initialize(reg, ticks)
     t.advance(reg, 0)
     out = t.read(reg, 1) / t.S
-    ref, _ = advance(start, cfg, scheme=scheme)
+    ref, limited_faces = advance(start, cfg, scheme=scheme)
     # Read the independently evolved streamed populations on opposite sides.
     qz = ref[24, 1:, 8, 8] - ref[25, :-1, 8, 8]
     advz = 0.5 * (
@@ -159,6 +159,7 @@ def run(n, kind, ratio, mu_ratio, scheme, preparation="chapman_enskog"):
         mu_ratio=mu_ratio,
         initial_phase_preparation=preparation,
         peak_interior_excess_normal_phase_flux=q_extra,
+        globally_limited_faces=limited_faces,
         population_error=population_error,
         acceleration_normalized_l2=acceleration_error,
         stress_relative_l2=stress_error,

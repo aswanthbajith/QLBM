@@ -228,3 +228,59 @@ def test_checkpoint_modes_and_stale_validation(tmp_path):
     report.write_text(json.dumps(data))
     with pytest.raises(ValueError, match="did not complete"):
         verify(destination, expected_shape=params["shape"], expected_steps=3)
+
+
+def test_signed_partial_products_on_halfway_and_overflow():
+    from itertools import product
+
+    from phase_flux_momentum.product_study import measure
+
+    for width in (2, 4, 6):
+        v = np.array(
+            list(product(range(-(1 << (width - 1)), 1 << (width - 1)), repeat=2))
+        )
+        for k in (1, width - 1):
+            assert measure(width, k, v)["ties"] > 0
+
+
+def test_density_weighting_closes_raw_budget_but_disturbs_uniform_pressure():
+    from phase_flux_momentum.pressure_gauge import pressure_case
+
+    base = pressure_case(32, 998 / 1.2, "donor", 1e-5, 2)
+    weighted = pressure_case(32, 998 / 1.2, "density_weighted", 1e-5, 2)
+    equal = pressure_case(32, 1.0, "density_weighted", 1e-5, 2)
+    assert max(abs(x) for x in weighted["first_raw_budget_residual"]) < 1e-14
+    assert weighted["records"][0]["max_speed"] > 5 * base["records"][0]["max_speed"]
+    assert equal["records"][-1]["max_speed"] < 1e-14
+
+
+def test_long_resume_uses_observed_output_and_binds_step(tmp_path):
+    from coherent_evolution.long_run import run, save_state
+
+    first = run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")
+    second = run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")
+    assert first["endpoint_source"] == "observed gate bank"
+    assert second["endpoint_source"] == "persisted gate observation"
+    file = tmp_path / "registers.npz"
+    with np.load(file, allow_pickle=False) as f:
+        data = dict(f)
+    unchanged = {k: v.copy() for k, v in data.items()}
+    data["moves"] = data["moves"] - 1
+    np.savez(file, **data)
+    with pytest.raises(ValueError, match="integrity"):
+        run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")
+    for k in ("endpoint", "payload_sha256"):
+        unchanged.pop(k)
+    np.savez(file, **unchanged)
+    recovered = run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")
+    assert recovered["endpoint_sha256"] == first["endpoint_sha256"]
+    assert recovered["legacy_recovery_oracle_calls"] > 0
+    ref_file = tmp_path / "reference.npz"
+    with np.load(ref_file, allow_pickle=False) as f:
+        ref = dict(f)
+    key = str(ref.pop("signature"))
+    ref.pop("payload_sha256")
+    ref["max_error"][:] = 0.1
+    save_state(ref_file, key, **ref)
+    with pytest.raises(ArithmeticError, match="tolerance"):
+        run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")

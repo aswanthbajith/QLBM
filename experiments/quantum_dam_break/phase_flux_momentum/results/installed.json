@@ -1,0 +1,15 @@
+{
+  "status": "passed",
+  "package_sha256": "29b6aa992e1306f60b4937e23c955e648aaa87c8d2a8c611c21245002d99ed98",
+  "steps": 4,
+  "shape_zyx": [
+    2,
+    4,
+    4
+  ],
+  "integer_population_words": 832,
+  "integer_disagreements": 0,
+  "independent_floating_max_abs": 8.938693969035016e-14,
+  "flux_ticks": 818943699311,
+  "experiments_required_at_runtime": false
+}

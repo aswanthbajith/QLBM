@@ -21,10 +21,35 @@ from milestone38.dam_break import write_status
 from .verify import checksum
 
 
+def payload_digest(key, arrays):
+    """Bind the step, layout signature, observations and raw register checkpoint."""
+    digest = sha256(key.encode())
+    for name in sorted(arrays):
+        value = np.asarray(arrays[name])
+        digest.update(json.dumps([name, value.dtype.str, value.shape]).encode())
+        digest.update(np.ascontiguousarray(value).tobytes())
+    return digest.hexdigest()
+
+
+def checked_payload(state, key):
+    values = {
+        name: state[name]
+        for name in state.files
+        if name not in ("signature", "payload_sha256")
+    }
+    if "payload_sha256" in state.files and str(
+        state["payload_sha256"]
+    ) != payload_digest(key, values):
+        raise ValueError("checkpoint payload integrity failed")
+    return values
+
+
 def save_state(file, key, **arrays):
     with NamedTemporaryFile(dir=file.parent, delete=False) as tmp:
         try:
-            np.savez(tmp, signature=key, **arrays)
+            np.savez(
+                tmp, signature=key, payload_sha256=payload_digest(key, arrays), **arrays
+            )
             tmp.flush()
             os.fsync(tmp.fileno())
         except BaseException:
@@ -73,15 +98,19 @@ def run(
     ).hexdigest()
     reference_file = resume_dir / "reference.npz" if resume_dir is not None else None
     saved = resume_dir / "registers.npz" if resume_dir is not None else None
+    have_reference = False
     if reference_file is not None and reference_file.exists():
         with np.load(reference_file, allow_pickle=False) as state:
             if str(state["signature"]) != input_key:
                 raise ValueError("different reference run")
-            exact, ref, max_error, phase_min, phase_max = [
-                state[x]
-                for x in ("exact", "ref", "max_error", "phase_min", "phase_max")
-            ]
-    else:
+            if "payload_sha256" in state.files:
+                data = checked_payload(state, input_key)
+                exact, ref, max_error, phase_min, phase_max = (
+                    data[x]
+                    for x in ("exact", "ref", "max_error", "phase_min", "phase_max")
+                )
+                have_reference = True
+    if not have_reference:
         for i in range(n):
             exact, _ = block_reference(original, exact)
             ref, _ = reference_step(ref, cfg)
@@ -107,23 +136,60 @@ def run(
                 phase_min=phase_min,
                 phase_max=phase_max,
             )
+    final_error = float(np.max(abs(exact / t.S - ref)))
+    if (
+        not np.isfinite(max_error).all()
+        or not np.isfinite(final_error)
+        or np.max(max_error) >= 1e-8
+        or final_error >= 1e-8
+    ):
+        raise ArithmeticError("independent floating population tolerance failed")
+    if not 0 <= float(phase_min) <= float(phase_max) <= 1:
+        raise ArithmeticError("independent phase bounds failed")
     z = t.bits(p.banks - 1)
     t.initialize(z, initial)
     input_bits = z[: t.bank].copy()
     start_move = 0
     seconds = 0.0
-    result = exact.copy()
+    result = None
+    endpoint_source = "observed gate bank"
+    recovery_calls = 0
+
+    def observe(registers):
+        words = t.read(registers, 1)
+        np.testing.assert_array_equal(words, exact)
+        np.testing.assert_array_equal(registers[: t.bank], input_bits)
+        if registers[2 * t.bank :].any():
+            raise AssertionError("temporary wires remained after forward circuit")
+        return words
+
     if saved is not None and saved.exists():
         with np.load(saved, allow_pickle=False) as state:
             if str(state["signature"]) != input_key:
                 raise ValueError("different checkpoint plan or input")
-            z[:] = state["registers"]
+            data = checked_payload(state, input_key)
+            z[:] = data["registers"]
             if checksum(z) != str(state["digest"]):
                 raise ValueError("register checkpoint integrity failed")
             start_move = int(state["moves"])
             if not 0 <= start_move <= 2 * p.calls:
                 raise ValueError("invalid move index")
             seconds = float(state["forward_seconds"])
+            if start_move >= p.calls:
+                if "endpoint" in data:
+                    result = data["endpoint"]
+                    np.testing.assert_array_equal(result, exact)
+                    endpoint_source = "persisted gate observation"
+                else:
+                    # Older runs saved only the live registers. Undo their executed
+                    # adjoint prefix on a copy to recover the actual forward bank.
+                    at_end = z.copy()
+                    recovery_calls = start_move - p.calls
+                    done = list(islice(p.moves(True), recovery_calls))
+                    for a, b, inv in reversed(done):
+                        t.apply_pair(at_end, a, b, not inv)
+                    result = observe(at_end)
+                    endpoint_source = "recovered from legacy gate registers"
     for rev in (False, True):
         offset = p.calls if rev else 0
         skip = max(0, start_move - offset)
@@ -133,13 +199,7 @@ def run(
         for index, (a, b, inv) in enumerate(islice(p.moves(rev), skip, None), skip + 1):
             t.apply_pair(z, a, b, inv)
             if index == p.calls and not rev:
-                result = t.read(z, 1)
-                np.testing.assert_array_equal(result, exact)
-                np.testing.assert_array_equal(z[: t.bank], input_bits)
-                if z[2 * t.bank :].any():
-                    raise AssertionError(
-                        "temporary wires remained after forward circuit"
-                    )
+                result = observe(z)
             if saved is not None and (index % 128 == 0 or index == p.calls):
                 elapsed = seconds + (perf_counter() - start if not rev else 0)
                 save_state(
@@ -149,6 +209,7 @@ def run(
                     digest=checksum(z),
                     moves=offset + index,
                     forward_seconds=elapsed,
+                    **({"endpoint": result} if result is not None else {}),
                 )
             if index % 512 == 0:
                 print("adjoint" if rev else "forward", index, flush=True)
@@ -157,8 +218,12 @@ def run(
     np.testing.assert_array_equal(z[: t.bank], input_bits)
     if z[t.bank :].any():
         raise AssertionError("adjoint failed to clear registers")
+    if result is None:
+        raise AssertionError("missing observed forward endpoint")
     return dict(
         status="completed",
+        endpoint_source=endpoint_source,
+        legacy_recovery_oracle_calls=recovery_calls,
         phase_momentum=phase_momentum,
         recycle_workspace=recycle_workspace,
         steps=n,

@@ -314,16 +314,16 @@
       "full_output_bits": 10862592,
       "timestep_word_swaps_decomposed": 9641856,
       "per_step": {
-        "X": 77290496,
-        "CNOT": 114129710720,
-        "Toffoli": 73230450688,
-        "depth_bound": 14472890
+        "X": 361323520,
+        "CNOT": 104936844928,
+        "Toffoli": 63763644416,
+        "depth_bound": 13070522
       },
       "total": {
-        "X": 77290496,
-        "CNOT": 114129710720,
-        "Toffoli": 73230450688,
-        "depth_bound": 14472890
+        "X": 361323520,
+        "CNOT": 104936844928,
+        "Toffoli": 63763644416,
+        "depth_bound": 13070522
       },
       "per_step_by_stage": {
         "moments and material coupling": {
@@ -338,22 +338,22 @@
           "X": 4484608
         },
         "phase stencil and capillary force": {
-          "CNOT": 5748572160,
-          "depth_bound": 758204,
-          "X": 2228224,
-          "Toffoli": 4146855936
+          "CNOT": 5121785856,
+          "depth_bound": 662588,
+          "X": 21594112,
+          "Toffoli": 3501391872
         },
         "face pressure and relative density gradient": {
-          "CNOT": 18969441280,
-          "depth_bound": 2438948,
-          "X": 31457280,
-          "Toffoli": 12736708608
+          "CNOT": 17089082368,
+          "depth_bound": 2152100,
+          "X": 89554944,
+          "Toffoli": 10800316416
         },
         "velocity predictor and viscous stress": {
-          "X": 2359296,
-          "CNOT": 19442827264,
-          "Toffoli": 11592695808,
-          "depth_bound": 2371900
+          "X": 79822848,
+          "CNOT": 16935682048,
+          "Toffoli": 9010839552,
+          "depth_bound": 1989436
         },
         "interface normal and directional phase source": {
           "X": 14712832,
@@ -362,10 +362,10 @@
           "depth_bound": 1504214
         },
         "D3Q19 equilibrium and MRT collision": {
-          "X": 5238272,
-          "CNOT": 27581251584,
-          "Toffoli": 15485960192,
-          "depth_bound": 3299506
+          "X": 37514752,
+          "CNOT": 26536607744,
+          "Toffoli": 14410186752,
+          "depth_bound": 3140146
         },
         "D3Q7 equilibrium and phase collision": {
           "X": 589824,
@@ -374,10 +374,10 @@
           "depth_bound": 862622
         },
         "bounded conservative transport": {
-          "X": 4816896,
-          "depth_bound": 660948,
-          "CNOT": 5030814720,
-          "Toffoli": 3571286016
+          "X": 24182784,
+          "depth_bound": 565332,
+          "CNOT": 4404028416,
+          "Toffoli": 2925821952
         },
         "provisional streamed D3Q19 moment": {
           "CNOT": 184909824,
@@ -386,10 +386,10 @@
           "Toffoli": 56033280
         },
         "limited phase mass and momentum face flux": {
-          "CNOT": 8734565376,
-          "depth_bound": 1281258,
-          "X": 491520,
-          "Toffoli": 8040628224
+          "CNOT": 6227420160,
+          "depth_bound": 898794,
+          "X": 77955072,
+          "Toffoli": 5458771968
         },
         "density division and D3Q19 moment lift": {
           "X": 6127616,
@@ -406,7 +406,7 @@
           "depth_bound": 18
         }
       },
-      "elementary": 187437451904
+      "elementary": 169061812864
     }
   },
   "trajectory": {
@@ -456,10 +456,10 @@
         "banks": 1281,
         "logical_qubits": 14280368128,
         "final_readout_bits": 10862592,
-        "X": 98931834880,
-        "CNOT": 146086029721600,
-        "Toffoli": 93734976880640,
-        "depth_bound": 18525299200
+        "X": 462494105600,
+        "CNOT": 134319161507840,
+        "Toffoli": 81617464852480,
+        "depth_bound": 16730268160
       },
       {
         "storage": "budgeted",
@@ -468,10 +468,10 @@
         "banks": 64,
         "logical_qubits": 1060593664,
         "final_readout_bits": 10862592,
-        "X": 385911446528,
-        "CNOT": 569849645624960,
-        "Toffoli": 365639640285184,
-        "depth_bound": 72263139770
+        "X": 1804088335360,
+        "CNOT": 523949666725504,
+        "Toffoli": 318371876569088,
+        "depth_bound": 65261116346
       },
       {
         "storage": "budgeted",
@@ -480,10 +480,10 @@
         "banks": 13,
         "logical_qubits": 506601472,
         "final_readout_bits": 10862592,
-        "X": 2066825153536,
-        "CNOT": 3051942594363520,
-        "Toffoli": 1958255481847808,
-        "depth_bound": 387019551490
+        "X": 9662152248320,
+        "CNOT": 2806116170219648,
+        "Toffoli": 1705103615328256,
+        "depth_bound": 349518828802
       }
     ]
   },

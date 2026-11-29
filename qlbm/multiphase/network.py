@@ -238,7 +238,9 @@ class Tape:
         # Make controls physically distinct in a square.
         if x == y:
             y = self.route(x)
-        return self.call(gates.product(self.width, self.k), x, y)[0]
+        return self.call(
+            gates.product(self.width, self.k, compact=self.compact_arithmetic), x, y
+        )[0]
 
     def div(self, x, positive):
         return self.call(gates.divide(self.width, self.k), x, positive)[0]

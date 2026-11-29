@@ -1,0 +1,76 @@
+# Transporting momentum with the phase current
+
+Each cell holds nineteen signed hydrodynamic population words and seven signed phase population words. A perturbation can change the current across a face while leaving the phase fraction and every hydrodynamic input unchanged. This branch carries the limited phase current into the next hydrodynamic population bank. The preserved M28-based pressure and MRT formulation is available with `phase_momentum="baseline"`. Select `"donor"` for the corrected experiment or `"centered"` for the centered comparison.
+
+## What the new operator computes
+
+Use unit liquid density, gas density $r^{-1}$, and density contrast $b=1-r^{-1}$. For a positive coordinate link from cell $L$ to $R$, let $h^*$ be the postcollision D3Q7 populations **after** conservative flux limiting. The signed phase current, the face advection implied by the D3Q7 equilibrium and their excess mass flux are
+
+$$q=h^*_{+d,L}-h^*_{-d,R},\qquad a=\tfrac12(\alpha_L u_{d,L}+\alpha_R u_{d,R}),\qquad D=b(q-a).$$
+
+Here $u$ is the incoming force-corrected velocity. The advection term follows from the moving equilibrium weight $1/8$ and the velocity factor $4$. The remaining equilibrium density difference, collision, sharpening and any limiter adjustment enter through $q$. All exterior links carry zero normal mass current. Let $\operatorname{div}$ mean outgoing minus incoming link sums at a cell. The new density and an algebraic intermediate density are
+
+$$\rho^+=\rho^n-b\operatorname{div}q,\qquad \rho^a=\rho^n-b\operatorname{div}a.$$
+
+Let $v^B=\sum_i c_i(\Pi f^*)_i$ be the provisional raw velocity moment obtained by streaming the pressure-based MRT result through the closed tank. The new discrete condition is
+
+$$\rho^+ v^+=\rho^a v^B-\operatorname{div}(D v_f).$$
+
+The donor face velocity is $v_L^B$ for $D\geq0$ and $v_R^B$ otherwise. The centered choice takes their average. This target applies to the **raw population moment**. The physical velocity includes the usual half-force term. In the floating reference, density, the conservative target and the final populations are evaluated directly by separate array code. The circuit evaluates the algebraically equivalent link impulse $D(v_L^B-v_R^B)$. The donor assigns it to the receiving cell. The centered scheme gives half to each side. A constant $v^B$ gives zero correction, and unit density contrast ratio $r=1$ compiles out the coupling. Local division by $\rho^+$ converts the accumulated impulse to a velocity increment.
+
+The D3Q19 Hermite lift is $\delta f_i=3w_i c_i\cdot\delta v$. In integer arithmetic opposite diagonal pairs receive opposite rounded increments. Each axial pair supplies the remaining first-moment ticks, and the rest population cancels their zeroth moment. Thus the integer lift preserves the local pressure sum and reproduces the requested first moment exactly. Its off-diagonal second moments vanish and each diagonal second moment can gain at most one tick through odd-parity rounding.
+
+## What runs on the circuit
+
+| Stage | Register operation and source |
+|---|---|
+| Moments and material properties | Read 26 signed population words per cell. Derive phase, raw velocity, density, viscosity and relaxation rates in `qlbm/multiphase/step.py`. |
+| Interface and collision | Stencil, normalized gradient, chemical potential, force, MRT and D3Q7 collision operate on the same wires. The limiter exposes the actual outgoing phase populations. |
+| New momentum transfer | `qlbm/multiphase/phase_momentum.py` routes neighbors and wall reflections, forms phase and momentum fluxes, divides by density and lifts the result into the hydrodynamic output. |
+| Time evolution | `network.py`, `transport.py`, `evolution.py` and `checkpoints.py` compose the corrected output bank with the next time oracle. The non-injective dissipative update retains its predecessor reversibly. |
+| Framework and observable | `qcfd.py` exposes the QCFD-Lab component to Qiskit. Explicit population wires and the framework's swap schedules supply spatial access. `observable.py` can extract regional phase mass or signed plane flux before reversing the evolution. |
+| Classical support | Initial geometry, constants, initial encoding, gate compilation, gate simulation, independent float/integer validation and final decoding. Saved simulator checkpoints contain raw simulated wires. Quantum checkpointing trades gates for logical population memory inside the circuit. |
+
+For the full baseline architecture and historical provenance, see [the parent architecture](../coherent_evolution/ARCHITECTURE.md) and [the source history](../../../../GIT-HISTORY.txt). The inherited signed-population solver, interface calculations and clean time composition were in the recovered release before this branch.
+
+## Why this is a partial physical correction
+
+The face construction solves the excess-current part of momentum transfer. Independent link enumeration exposes the rest. If $i$ streams from $s$ to $t$ with arrival velocity $c'_i$ (reversed for a bounced link), the remaining term in the raw total budget is
+
+$$R=\sum_{s,i} c'_i f_i^*(s)\,[\rho^a(t)-\rho^n(s)].$$
+
+The collision contribution is $\sum_s \rho^n(s)(j^*(s)-j^n(s))$. Closed-wall bounce contributes $-2\sum_{\mathrm{blocked}}\rho^n(s)c_i f_i^*(s)$. The new equation closes against these two terms **plus** $R$. A pressure-bearing kinetic equilibrium and its force quadrature must be considered together to interpret the absolute momentum balance. The independent pressure-offset test also evaluates a direct source-density-weighted streamer. Its quantitative behavior is in [pressure_gauge.json](results/pressure_gauge.json).
+
+Zhan, Chai and Shi derived consistent continuum mass and momentum fluxes, a density-weighted hydrodynamic moment, moment constraints on forcing and a pressure reconstruction. Their equations 22 and 34 require more than multiplying existing populations by density. Yang and Zhang use a regularized two-distribution collision with an auxiliary force. Mirjalili and Mani motivate carrying the phase-equation mass flux in convective momentum transport. Our closed-face fixed-point correction is an adaptation for the existing pressure-based MRT solver. [Zhan et al.](https://doi.org/10.1103/PhysRevE.106.025319) · [Yang and Zhang](https://doi.org/10.4208/aamm.OA-2024-0021) · [Mirjalili and Mani](https://doi.org/10.1016/j.jcp.2020.109918)
+
+Fakhari and colleagues supply the phase-field physical foundation and public two-dimensional periodic Fortran source. The packaged parent includes sampled comparisons to their kernels. The closed three-dimensional trajectory uses the independently coded dense classical implementation in this release. Lu and colleagues' 2026 pressure formulation identifies density/viscosity-dependent pressure deviations as a separate design issue. Its pressure closure and recursive regularization remain candidates for the next physical model comparison. [Fakhari et al.](https://doi.org/10.1103/PhysRevE.96.053301) · [Author's Fortran](https://github.com/AbbasHub/Improved_Phase-Field_LBM_2D) · [Lu et al.](https://doi.org/10.1016/j.ijmultiphaseflow.2025.105500)
+
+## Smaller signed arithmetic
+
+With `compact_arithmetic=True` the compiled step uses a reversible Baugh–Wooley signed partial-product sum wherever the generic rounded product is called, including shared pressure-face products and their halfway flags. The specialized inherited interface and equilibrium circuits retain their own gate definitions. For $w$ input bits and $k<w$ fractional bits, the output depends only on the low $w+k$ accumulator bits after adding $2^{k-1}$. Complementing partial products with exactly one sign bit adds a compensating constant $2^w-2^{2w-1}$, equivalent to $2^w$ modulo $2^{w+k}$. After row $j$, the positive partial sum plus both biases is less than $2^{w+j+2}$. Thus a ripple carry through at most $w+2$ bits per row suffices. The low $k$ biased bits also give the exact halfway flag. Every borrowed wire is uncomputed.
+
+Positive power-of-two scales use a signed arithmetic shift plus the upper discarded bit as a conditional increment. A donor impulse is split onto its two possible destination words by controlled XOR. These transformations preserve the full fixed-point truth table, including negative values, ties and pre-existing output bits. The packed simulator executes X, CNOT and Toffoli operations. Independent conventional statevector tests exercise reduced widths, and the Qiskit export can be inspected independently. [Baugh and Wooley](https://doi.org/10.1109/T-C.1973.223648) · [Cuccaro et al.](https://arxiv.org/abs/quant-ph/0410184) · [Häner et al.](https://arxiv.org/abs/1805.12445)
+
+## Reproduce the work
+
+Install `.[cpu,multiphase]` from the extracted `qlbm-main` or use the packaged wheel with those dependencies. The installed solver has no dependency on the experiments directory. For the research executables run the following from `qlbm-main` using Python 3.12.
+
+```bash
+export PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break"
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1
+mkdir -p my-results
+python -m phase_flux_momentum.interventions my-results/interventions.json
+python -m phase_flux_momentum.refinement my-results/refinement.json
+python -m phase_flux_momentum.layered my-results/layered.json
+python -m phase_flux_momentum.pressure_gauge my-results/pressure.json
+python -m phase_flux_momentum.product_study my-results/products.json
+python -m phase_flux_momentum.coherence my-results/dense.json
+python -m phase_flux_momentum.ladder my-results/ladder.json
+python -m coherent_evolution.long_run my-results/long.json --phase-momentum donor --recycle-workspace --resume-dir my-results/long-work
+python -m milestone38.dam_break --shape 16 16 32 --steps 1280 --bits 48 --share-faces --recycle-workspace --phase-momentum donor --output my-results/full
+python -m phase_flux_momentum.acceptance my-results/full my-results/acceptance.json
+python -m phase_flux_momentum.accounting my-results/resources.json
+python -m pytest -q experiments/quantum_dam_break/{phase_flux_momentum,coherent_evolution,milestone38}/tests
+```
+
+Use a new directory for each benchmark. To resume a stopped full-grid run, repeat its command with `--resume`. A change to the flux or compiler selection invalidates that checkpoint. For the compact test add `--compact-arithmetic` to the benchmark command. `coherent_evolution.native` accepts a template file and report file followed by `--steps 32 --phase-momentum donor --recycle-workspace --compact-arithmetic`. The large circuits use classical simulation of reversible logical gates. Resource totals cover a basis input, field routing and declared observables. Hardware routing, error correction and general state preparation require additional resources.
