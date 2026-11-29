@@ -74,3 +74,18 @@ python -m pytest -q experiments/quantum_dam_break/{phase_flux_momentum,coherent_
 ```
 
 Use a new directory for each benchmark. To resume a stopped full-grid run, repeat its command with `--resume`. A change to the flux or compiler selection invalidates that checkpoint. For the compact test add `--compact-arithmetic` to the benchmark command. `coherent_evolution.native` accepts a template file and report file followed by `--steps 32 --phase-momentum donor --recycle-workspace --compact-arithmetic`. The large circuits use classical simulation of reversible logical gates. Resource totals cover a basis input, field routing and declared observables. Hardware routing, error correction and general state preparation require additional resources.
+
+## Observable-specific checkpointing
+
+A regional phase mass or plane flux can be added to an external register as soon as the final population bank exists. The inverse of that exact visiting sequence then restores every fluid register, including the intermediate checkpoints that were occupied at readout. For input configuration x and a digital observable O this gives the circuit action |x,0,y⟩ → |x,0,y + O(Fᵀ(x))⟩, with modular addition at the selected output width. Linearity extends the same construction to superposed inputs.
+
+The public budgeted readout and native QCFD/Qiskit component use this schedule. Full-population evolution still uses the clean endpoint oracle. Let C(n,b) be the inherited cost of a clean bridge over n timesteps using b banks including input and output. The visiting cost within our split family is V(n,b) = min over k of C(k,b) + V(n−k,b−1). A retained left checkpoint supplies the right interval. Feasible subdivisions satisfy 1 ≤ k ≤ 2^(b−2) and 1 ≤ n−k ≤ 2^(b−2)−1. Direct streaming through n fresh destinations costs n when n < b. The complete readout applies 2V timestep oracles and one reversible observable accumulator. Small graphs are also searched independently by breadth-first search. [Bennett](https://doi.org/10.1137/0218053) · [Královič](https://doi.org/10.1051/ita:2004008)
+
+```bash
+python -m phase_flux_momentum.two_way my-results/two_way.json
+python -m phase_flux_momentum.visiting resources my-results/visiting_resources.json
+python -m phase_flux_momentum.visiting run my-results/visiting_long.json --steps 1280 --banks 64
+python -m coherent_evolution.path_witness my-results/visiting_interference.json --phase-momentum donor --visiting
+```
+
+To compare compiled trajectories, run the full-grid command twice with `--keep-history` and distinct output directories. Add `--compact-arithmetic` to the second run. Then run `python -m phase_flux_momentum.orbit_check reference_dir compact_dir my-results/orbit.json`. The checker compares every packed population bank, detects an interior bit flip even when the endpoint matches and verifies both endpoint archives.

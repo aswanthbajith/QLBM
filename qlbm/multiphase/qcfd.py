@@ -140,9 +140,10 @@ class PopulationEvolution(QuantumComponent):
 
     def __init__(self, program, steps, *, banks=None, region=None):
         super().__init__()
-        from .checkpoints import plan
+        from .checkpoints import plan, readout_plan
 
-        self.program, self.plan, self.region = program, plan(steps, banks), region
+        make_plan = readout_plan if region is not None else plan
+        self.program, self.plan, self.region = program, make_plan(steps, banks), region
         if region is not None and (
             region.shape != tuple(program.shape) or region.pw != program.pw
         ):

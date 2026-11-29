@@ -1,0 +1,306 @@
+{
+  "status": "passed",
+  "short_chain_exhaustive": [
+    {
+      "steps": 1,
+      "banks": 2,
+      "visited_calls": 1,
+      "bfs_optimum": 1
+    },
+    {
+      "steps": 2,
+      "banks": 3,
+      "visited_calls": 2,
+      "bfs_optimum": 2
+    },
+    {
+      "steps": 3,
+      "banks": 3,
+      "visited_calls": 4,
+      "bfs_optimum": 4
+    },
+    {
+      "steps": 3,
+      "banks": 4,
+      "visited_calls": 3,
+      "bfs_optimum": 3
+    },
+    {
+      "steps": 4,
+      "banks": 4,
+      "visited_calls": 5,
+      "bfs_optimum": 5
+    },
+    {
+      "steps": 4,
+      "banks": 5,
+      "visited_calls": 4,
+      "bfs_optimum": 4
+    },
+    {
+      "steps": 5,
+      "banks": 4,
+      "visited_calls": 7,
+      "bfs_optimum": 7
+    },
+    {
+      "steps": 5,
+      "banks": 5,
+      "visited_calls": 6,
+      "bfs_optimum": 6
+    },
+    {
+      "steps": 5,
+      "banks": 6,
+      "visited_calls": 5,
+      "bfs_optimum": 5
+    },
+    {
+      "steps": 6,
+      "banks": 4,
+      "visited_calls": 9,
+      "bfs_optimum": 9
+    },
+    {
+      "steps": 6,
+      "banks": 5,
+      "visited_calls": 8,
+      "bfs_optimum": 8
+    },
+    {
+      "steps": 6,
+      "banks": 6,
+      "visited_calls": 7,
+      "bfs_optimum": 7
+    },
+    {
+      "steps": 7,
+      "banks": 4,
+      "visited_calls": 13,
+      "bfs_optimum": 13
+    },
+    {
+      "steps": 7,
+      "banks": 5,
+      "visited_calls": 10,
+      "bfs_optimum": 10
+    },
+    {
+      "steps": 7,
+      "banks": 6,
+      "visited_calls": 9,
+      "bfs_optimum": 9
+    },
+    {
+      "steps": 8,
+      "banks": 5,
+      "visited_calls": 12,
+      "bfs_optimum": 12
+    },
+    {
+      "steps": 8,
+      "banks": 6,
+      "visited_calls": 11,
+      "bfs_optimum": 11
+    },
+    {
+      "steps": 9,
+      "banks": 5,
+      "visited_calls": 14,
+      "bfs_optimum": 14
+    },
+    {
+      "steps": 9,
+      "banks": 6,
+      "visited_calls": 13,
+      "bfs_optimum": 13
+    },
+    {
+      "steps": 10,
+      "banks": 5,
+      "visited_calls": 16,
+      "bfs_optimum": 16
+    },
+    {
+      "steps": 10,
+      "banks": 6,
+      "visited_calls": 15,
+      "bfs_optimum": 15
+    },
+    {
+      "steps": 11,
+      "banks": 5,
+      "visited_calls": 20,
+      "bfs_optimum": 20
+    },
+    {
+      "steps": 11,
+      "banks": 6,
+      "visited_calls": 17,
+      "bfs_optimum": 17
+    },
+    {
+      "steps": 12,
+      "banks": 5,
+      "visited_calls": 24,
+      "bfs_optimum": 24
+    },
+    {
+      "steps": 12,
+      "banks": 6,
+      "visited_calls": 19,
+      "bfs_optimum": 19
+    },
+    {
+      "steps": 13,
+      "banks": 5,
+      "visited_calls": 28,
+      "bfs_optimum": 28
+    },
+    {
+      "steps": 13,
+      "banks": 6,
+      "visited_calls": 21,
+      "bfs_optimum": 21
+    },
+    {
+      "steps": 14,
+      "banks": 5,
+      "visited_calls": 32,
+      "bfs_optimum": 32
+    },
+    {
+      "steps": 14,
+      "banks": 6,
+      "visited_calls": 23,
+      "bfs_optimum": 23
+    },
+    {
+      "steps": 15,
+      "banks": 5,
+      "visited_calls": 38,
+      "bfs_optimum": 38
+    },
+    {
+      "steps": 15,
+      "banks": 6,
+      "visited_calls": 25,
+      "bfs_optimum": 25
+    }
+  ],
+  "optimal_matches": 31,
+  "full_grid_projections": [
+    {
+      "steps": 1280,
+      "banks": 12,
+      "forward_calls": 14795,
+      "timestep_oracle_applications": 29590,
+      "measured_bits": 60,
+      "logical_qubits": 482664518,
+      "population_qubits": 130351104,
+      "temporary_qubits": 352313354,
+      "gates": {
+        "X": 10526033182720,
+        "CNOT": 3098780747481856,
+        "Toffoli": 1884666073640960,
+        "depth_bound": 386110299412
+      },
+      "observable": {
+        "measured_bits": 60,
+        "additional_wires": 70,
+        "clean_ancillas": 10,
+        "word_additions": 512,
+        "CNOT": 132096,
+        "Toffoli": 61440,
+        "depth_bound": 154112
+      },
+      "preparation_included": false,
+      "previous_clean_calls_each_way": null,
+      "assumed_exact_Toffoli_T_count": 13192662515486720
+    },
+    {
+      "steps": 1280,
+      "banks": 13,
+      "forward_calls": 11406,
+      "timestep_oracle_applications": 22812,
+      "measured_bits": 60,
+      "logical_qubits": 493527110,
+      "population_qubits": 141213696,
+      "temporary_qubits": 352313354,
+      "gates": {
+        "X": 8114899255296,
+        "CNOT": 2388962028132864,
+        "Toffoli": 1452957163646976,
+        "depth_bound": 297666414152
+      },
+      "observable": {
+        "measured_bits": 60,
+        "additional_wires": 70,
+        "clean_ancillas": 10,
+        "word_additions": 512,
+        "CNOT": 132096,
+        "Toffoli": 61440,
+        "depth_bound": 154112
+      },
+      "preparation_included": false,
+      "previous_clean_calls_each_way": 26741,
+      "assumed_exact_Toffoli_T_count": 10170700145528832
+    },
+    {
+      "steps": 1280,
+      "banks": 64,
+      "forward_calls": 2497,
+      "timestep_oracle_applications": 4994,
+      "measured_bits": 60,
+      "logical_qubits": 1047519302,
+      "population_qubits": 695205888,
+      "temporary_qubits": 352313354,
+      "gates": {
+        "X": 1776512663552,
+        "CNOT": 522991248941312,
+        "Toffoli": 318081188687872,
+        "depth_bound": 65165212092
+      },
+      "observable": {
+        "measured_bits": 60,
+        "additional_wires": 70,
+        "clean_ancillas": 10,
+        "word_additions": 512,
+        "CNOT": 132096,
+        "Toffoli": 61440,
+        "depth_bound": 154112
+      },
+      "preparation_included": false,
+      "previous_clean_calls_each_way": 4993,
+      "assumed_exact_Toffoli_T_count": 2226568320815104
+    },
+    {
+      "steps": 1280,
+      "banks": 1281,
+      "forward_calls": 1280,
+      "timestep_oracle_applications": 2560,
+      "measured_bits": 60,
+      "logical_qubits": 14267293766,
+      "population_qubits": 13914980352,
+      "temporary_qubits": 352313354,
+      "gates": {
+        "X": 910667284480,
+        "CNOT": 268093231399936,
+        "Toffoli": 163053232517120,
+        "depth_bound": 33404749312
+      },
+      "observable": {
+        "measured_bits": 60,
+        "additional_wires": 70,
+        "clean_ancillas": 10,
+        "word_additions": 512,
+        "CNOT": 132096,
+        "Toffoli": 61440,
+        "depth_bound": 154112
+      },
+      "preparation_included": false,
+      "previous_clean_calls_each_way": 2559,
+      "assumed_exact_Toffoli_T_count": 1141372627619840
+    }
+  ]
+}

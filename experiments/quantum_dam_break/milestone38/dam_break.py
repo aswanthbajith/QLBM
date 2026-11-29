@@ -327,6 +327,11 @@ def main():
     )
     parser.add_argument("--checkpoint-every", type=int, default=64)
     parser.add_argument(
+        "--keep-history",
+        action="store_true",
+        help="retain packed gate banks for independent population comparison",
+    )
+    parser.add_argument(
         "--share-faces",
         action="store_true",
         help="share the rounded pressure products on undirected faces",
@@ -440,8 +445,9 @@ def run(args):
     if not accepted:
         raise SystemExit(1)
     # A completed archive and report have been published before reclaiming scratch space.
-    for name in ("history.u64", "checkpoint.npz"):
-        (args.output / name).unlink(missing_ok=True)
+    if not getattr(args, "keep_history", False):
+        for name in ("history.u64", "checkpoint.npz"):
+            (args.output / name).unlink(missing_ok=True)
 
 
 if __name__ == "__main__":

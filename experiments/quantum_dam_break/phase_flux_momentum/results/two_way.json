@@ -1,0 +1,199 @@
+{
+  "status": "passed",
+  "shape_zyx": [
+    4,
+    4,
+    4
+  ],
+  "fractional_bits": 48,
+  "input_changes": "At (z,y,x)=(2,1,1), move 1/256 from h0 to h(+z) or 1/512 from f(-x) to f(+x). Each has a separate unperturbed comparison. Both retain local zeroth moments.",
+  "setup": "Closed walls, diffuse interface, shear, zero gravity and zero surface tension.",
+  "unequal_material": {
+    "density_ratio": 831.6666666666667,
+    "viscosity_ratio": 55.55555555555556,
+    "observations": [
+      {
+        "step": 1,
+        "phase_current_to_f": {
+          "changed_words": 34,
+          "max_abs_response": 5.553284694315153e-07,
+          "max_response_reference_error": 6.378254866339105e-15
+        },
+        "velocity_to_h": {
+          "changed_words": 31,
+          "max_abs_response": 0.001606826027099828,
+          "max_response_reference_error": 7.105427357601002e-15
+        }
+      },
+      {
+        "step": 2,
+        "phase_current_to_f": {
+          "changed_words": 1074,
+          "max_abs_response": 4.203330483676382e-07,
+          "max_response_reference_error": 5.528208641726595e-14
+        },
+        "velocity_to_h": {
+          "changed_words": 433,
+          "max_abs_response": 0.0005540779403894192,
+          "max_response_reference_error": 4.879430193227563e-14
+        }
+      },
+      {
+        "step": 4,
+        "phase_current_to_f": {
+          "changed_words": 1216,
+          "max_abs_response": 3.2454448728458374e-07,
+          "max_response_reference_error": 1.1093491576741332e-13
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.0003062161816735909,
+          "max_response_reference_error": 6.752931547282515e-14
+        }
+      },
+      {
+        "step": 8,
+        "phase_current_to_f": {
+          "changed_words": 1216,
+          "max_abs_response": 1.3500826412382594e-07,
+          "max_response_reference_error": 1.2590284175460764e-13
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00015940235198996788,
+          "max_response_reference_error": 6.804279362171428e-14
+        }
+      },
+      {
+        "step": 16,
+        "phase_current_to_f": {
+          "changed_words": 1216,
+          "max_abs_response": 1.1146330436417884e-07,
+          "max_response_reference_error": 1.1990170141473744e-13
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00016436460496649374,
+          "max_response_reference_error": 8.626432901337466e-14
+        }
+      },
+      {
+        "step": 32,
+        "phase_current_to_f": {
+          "changed_words": 1216,
+          "max_abs_response": 8.315670285696797e-08,
+          "max_response_reference_error": 1.1616785821049608e-13
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00015870467878897898,
+          "max_response_reference_error": 1.2330414467243145e-13
+        }
+      }
+    ],
+    "compared_integer_words": 159744,
+    "maximum_float_population_error": 3.8446115323449714e-13,
+    "inverses_and_clean_workspace": 3,
+    "logical_qubits": 5548864,
+    "forward_gates": {
+      "X": 88702976,
+      "CNOT": 26128537344,
+      "Toffoli": 15908163584,
+      "depth_bound": 416967392
+    }
+  },
+  "equal_material_control": {
+    "density_ratio": 1,
+    "viscosity_ratio": 1,
+    "observations": [
+      {
+        "step": 1,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 2,
+          "max_abs_response": 0.001606826027099828,
+          "max_response_reference_error": 1.1102230246251565e-16
+        }
+      },
+      {
+        "step": 2,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 175,
+          "max_abs_response": 0.0005540779403858664,
+          "max_response_reference_error": 7.702172233337023e-15
+        }
+      },
+      {
+        "step": 4,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.0003101926334494465,
+          "max_response_reference_error": 5.447031714567174e-14
+        }
+      },
+      {
+        "step": 8,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00016308153277933002,
+          "max_response_reference_error": 8.118505867571457e-14
+        }
+      },
+      {
+        "step": 16,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00016662460287975023,
+          "max_response_reference_error": 9.84906600720592e-14
+        }
+      },
+      {
+        "step": 32,
+        "phase_current_to_f": {
+          "changed_words": 0,
+          "max_abs_response": 0.0,
+          "max_response_reference_error": 0.0
+        },
+        "velocity_to_h": {
+          "changed_words": 448,
+          "max_abs_response": 0.00016049011044927397,
+          "max_response_reference_error": 9.779677068166848e-14
+        }
+      }
+    ],
+    "compared_integer_words": 159744,
+    "maximum_float_population_error": 1.2570376868321215e-13,
+    "inverses_and_clean_workspace": 3,
+    "logical_qubits": 4991872,
+    "forward_gates": {
+      "X": 67493888,
+      "CNOT": 22822546176,
+      "Toffoli": 13762265088,
+      "depth_bound": 363728096
+    }
+  }
+}

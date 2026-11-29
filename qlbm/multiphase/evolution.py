@@ -1,14 +1,15 @@
 """Reversible timestep schedules, independent of lattice fields."""
 
 from functools import lru_cache
-from qlbm.multiphase.checkpoints import plan
+from qlbm.multiphase.checkpoints import plan, readout_plan
 
 
-def bank_count(steps, storage, banks=None):
+def bank_count(steps, storage, banks=None, *, for_observable=False):
     if not isinstance(steps, int) or steps < 1:
         raise ValueError("positive integer timestep count required")
     if storage == "budgeted":
-        return plan(steps, banks).banks
+        make_plan = readout_plan if for_observable else plan
+        return make_plan(steps, banks).banks
     if banks is not None:
         raise ValueError("explicit bank budget requires budgeted storage")
     if storage == "history":
@@ -26,11 +27,14 @@ def calls(steps):
     return 2 * calls(left) + calls(steps - left)
 
 
-def schedule(steps, storage="history", inverse=False, *, banks=None):
+def schedule(
+    steps, storage="history", inverse=False, *, banks=None, for_observable=False
+):
     """Yield input bank, target bank and direction for each actual timestep call."""
-    count = bank_count(steps, storage, banks)
+    count = bank_count(steps, storage, banks, for_observable=for_observable)
     if storage == "budgeted":
-        yield from plan(steps, banks).moves(inverse)
+        make_plan = readout_plan if for_observable else plan
+        yield from make_plan(steps, banks).moves(inverse)
         return
     if storage == "history":
         for i in reversed(range(steps)) if inverse else range(steps):
@@ -50,13 +54,14 @@ def schedule(steps, storage="history", inverse=False, *, banks=None):
     yield from bridge(steps, 0, 1, range(2, count), inverse)
 
 
-def resources(program, steps, storage="history", *, banks=None):
-    banks = bank_count(steps, storage, banks)
+def resources(program, steps, storage="history", *, banks=None, for_observable=False):
+    banks = bank_count(steps, storage, banks, for_observable=for_observable)
+    make_plan = readout_plan if for_observable else plan
     base = program.resources(1)
     evaluations = (
         steps
         if storage == "history"
-        else (plan(steps, banks).calls if storage == "budgeted" else calls(steps))
+        else (make_plan(steps, banks).calls if storage == "budgeted" else calls(steps))
     )
     return dict(
         storage=storage,
@@ -66,4 +71,32 @@ def resources(program, steps, storage="history", *, banks=None):
         logical_qubits=banks * base["one_bank_qubits"] + base["work_qubits"],
         final_readout_bits=base["full_output_bits"],
         **{k: v * evaluations for k, v in base["per_step"].items()},
+    )
+
+
+def readout_resources(program, steps, observable, *, banks=None):
+    """Count the forward visit, observable addition and inverse on the actual logical layout."""
+    if tuple(program.shape) != observable.shape or program.pw != observable.pw:
+        raise ValueError("observable and population wire layouts differ")
+    schedule = readout_plan(steps, banks)
+    step = program.resources(1)
+    out = observable.resources()
+    calls = 2 * schedule.calls
+    return dict(
+        steps=steps,
+        banks=schedule.banks,
+        forward_calls=schedule.calls,
+        timestep_oracle_applications=calls,
+        measured_bits=out["measured_bits"],
+        logical_qubits=schedule.banks * step["one_bank_qubits"]
+        + step["work_qubits"]
+        + out["additional_wires"],
+        population_qubits=schedule.banks * step["one_bank_qubits"],
+        temporary_qubits=step["work_qubits"] + out["clean_ancillas"],
+        gates={
+            key: calls * step["per_step"][key] + out.get(key, 0)
+            for key in ("X", "CNOT", "Toffoli", "depth_bound")
+        },
+        observable=out,
+        preparation_included=False,
     )

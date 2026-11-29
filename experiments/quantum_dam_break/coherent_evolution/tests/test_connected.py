@@ -92,14 +92,14 @@ def test_native_top_level_wires_and_adjoint():
     t = build((2, 2, 2), Physics(gravity=0), 32, share_faces=True)
     reg = PhaseRegionMass(t.shape, t.k, [0])
     q = PopulationEvolution(t, 2, region=reg)
-    assert q.plan.calls == 3 and len(q.circuit.data) == 2 * 3 + 7
+    assert q.plan.calls == 2 and len(q.circuit.data) == 2 * 2 + 7
     # Check every native source, destination and workspace mapping independently.
     size = (t.cursor + t.scratch + t.bank) * t.n
     bank = t.bank * t.n
     assert q.circuit.num_qubits == size + reg.extra
     native = q.circuit.data
     paired = list(q.plan.moves()) + list(q.plan.moves(True))
-    for ix, (a, b, rev) in zip([0, 1, 2, 10, 11, 12], paired, strict=True):
+    for ix, (a, b, rev) in zip([0, 1, 9, 10], paired, strict=True):
         ci = native[ix]
         qq = ci.qubits
         assert ci.operation.backward == rev

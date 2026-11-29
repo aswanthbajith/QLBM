@@ -284,3 +284,89 @@ def test_long_resume_uses_observed_output_and_binds_step(tmp_path):
     save_state(ref_file, key, **ref)
     with pytest.raises(ArithmeticError, match="tolerance"):
         run(2, 3, tmp_path, recycle_workspace=True, phase_momentum="donor")
+
+
+def test_packed_orbit_detects_interior_corruption(tmp_path):
+    from phase_flux_momentum.orbit_check import compare
+
+    runs = [tmp_path / "reference", tmp_path / "compact"]
+    for directory, compact in zip(runs, (False, True), strict=True):
+        directory.mkdir()
+        run(
+            SimpleNamespace(
+                shape=(2, 2, 4),
+                steps=3,
+                bits=48,
+                share_faces=True,
+                recycle_workspace=True,
+                phase_momentum="donor",
+                compact_arithmetic=compact,
+                output=directory,
+                checkpoint_every=1,
+                keep_history=True,
+                resume=False,
+            )
+        )
+    result = compare(*runs)
+    assert result["packed_banks_compared"] == 4
+    assert result["evolved_population_words"] == 3 * 16 * 26
+    with (runs[1] / "history.u64").open("r+b") as journal:
+        journal.seek(result["bytes_per_journal"] // 4)
+        value = journal.read(1)[0]
+        journal.seek(-1, 1)
+        journal.write(bytes([value ^ 1]))
+    with pytest.raises(ValueError, match="at step 1"):
+        compare(*runs)
+
+
+def test_readout_checkpoints_and_budget():
+    from phase_flux_momentum.visiting import schedule_checks
+    from qlbm.multiphase.checkpoints import plan, readout_plan
+
+    rows = schedule_checks()
+    assert all(r["visited_calls"] == r["bfs_optimum"] for r in rows)
+    assert readout_plan(32, 7).calls == 80
+    assert plan(32, 7).calls == 193
+    assert readout_plan(3, 3).calls == 4
+    with pytest.raises(ValueError, match="bank count"):
+        plan(3, 3)
+    for n, b in [(0, None), (False, None), (1, 1), (3, 2), (3, 5)]:
+        with pytest.raises(ValueError):
+            readout_plan(n, b)
+
+
+def test_observable_only_minimum_budget_and_control():
+    from qlbm.multiphase import PhasePlaneFlux
+    from qlbm.multiphase.evolution import readout_resources
+
+    cfg = Physics(gravity=0)
+    initial = fixture("moving", (2, 2, 2))
+    kw = dict(
+        config=cfg,
+        k=32,
+        share_faces=True,
+        recycle_workspace=True,
+        phase_momentum="donor",
+        compact_arithmetic=True,
+    )
+    full = evolve(initial, 3, storage="history", **kw)
+    ticks = np.rint(full * (1 << 32)).astype(np.int64)
+    expected = int(ticks[20, :, :, 1].sum() - ticks[21, :, :, 0].sum())
+    assert (
+        evolve(initial, 3, storage="budgeted", banks=3, flux_plane=("x", 0), **kw)
+        == expected
+    )
+    with pytest.raises(ValueError, match="bank count"):
+        evolve(initial, 3, storage="budgeted", banks=3, **kw)
+    t = build((2, 2, 2), cfg, 32, phase_momentum="donor", compact_arithmetic=True)
+    flux = PhasePlaneFlux(t.shape, 32, "x", 0)
+    cost = readout_resources(t, 3, flux, banks=3)
+    each = t.resources(1)
+    assert (
+        cost["gates"]["Toffoli"]
+        == 8 * each["per_step"]["Toffoli"] + flux.resources()["Toffoli"]
+    )
+    assert (
+        cost["logical_qubits"]
+        == 3 * each["one_bank_qubits"] + each["work_qubits"] + flux.extra
+    )

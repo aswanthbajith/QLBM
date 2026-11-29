@@ -73,15 +73,16 @@ def evolve(
         phase_momentum=phase_momentum,
         compact_arithmetic=compact_arithmetic,
     )
-    registers = program.bits(bank_count(steps, storage, banks) - 1)
+    opts = dict(banks=banks, for_observable=observable is not None)
+    registers = program.bits(bank_count(steps, storage, **opts) - 1)
     program.initialize(registers, ticks)
-    for source, target, inverse in schedule(steps, storage, banks=banks):
+    for source, target, inverse in schedule(steps, storage, **opts):
         program.apply_pair(registers, source, target, inverse)
     end = steps if storage == "history" else 1
     if observable is None:
         return program.read(registers, end) / program.S
     output = np.zeros(observable.extra, np.uint8)
     observable.apply(registers[end * program.bank : (end + 1) * program.bank], output)
-    for source, target, inverse in schedule(steps, storage, True, banks=banks):
+    for source, target, inverse in schedule(steps, storage, True, **opts):
         program.apply_pair(registers, source, target, inverse)
     return observable.decode(output)

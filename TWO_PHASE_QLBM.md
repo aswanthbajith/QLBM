@@ -78,3 +78,7 @@ git -C qlbm-history diff snapshot-m38..HEAD -- qlbm/multiphase
 The recovered M28–M37 tags are source snapshots. Their IDs can differ from the original historical commit IDs. The release includes the original-to-recovered mapping and the M38 parent commit. The upstream QCFD-Lab repository has its own history. This research branch is distributed in the bundle.
 
 For the signed phase transport during the last timestep, pass `flux_plane=("x", 1)` to `evolve` in place of `region_sites`. Divide the returned integer by `2**k`. A positive value means transfer from x=1 to x=2. The physical flux and the regional mass can each be extracted while uncomputing the endpoint registers.
+
+### Lower-cost endpoint measurements
+
+For `storage="budgeted"`, the regional mass and plane-flux paths use a visiting checkpoint schedule. They retain useful intermediate banks until the observable has been accumulated and then reverse the entire visit. The complete input is restored. The Qiskit component uses the same schedule when an observable is supplied. The full-population result has its own clean-endpoint bank requirement. [Equations, resources and verification](experiments/quantum_dam_break/phase_flux_momentum/README.md)

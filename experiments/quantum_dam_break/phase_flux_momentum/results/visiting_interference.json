@@ -1,0 +1,88 @@
+{
+  "status": "completed",
+  "phase_momentum": "donor",
+  "steps": 8,
+  "shape": [
+    2,
+    2,
+    2
+  ],
+  "bank_move_calls": 24,
+  "visiting_readout": true,
+  "regional_volume_ticks": [
+    8589934592,
+    10549671299,
+    7001885781,
+    7019942804
+  ],
+  "selected_bit": 30,
+  "expected_phase_bits": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "observed_phase_bits": [
+    0,
+    1,
+    0,
+    0
+  ],
+  "zero_remaining_data_on_all_branches": true,
+  "measured_path_probabilities": [
+    0.2499999999999999,
+    0.2499999999999999,
+    0.2499999999999999,
+    0.2499999999999999
+  ],
+  "unmarked_control": [
+    1,
+    0,
+    0,
+    0
+  ],
+  "complex_path_amplitudes_after_inverse_H": [
+    [
+      0.4999999999999999,
+      0.0
+    ],
+    [
+      0.4999999999999999,
+      0.0
+    ],
+    [
+      -0.4999999999999999,
+      0.0
+    ],
+    [
+      0.4999999999999999,
+      0.0
+    ]
+  ],
+  "preparation_each_way": {
+    "X": 56,
+    "CNOT": 2247
+  },
+  "regional_additions_each_way": {
+    "measured_bits": 35,
+    "additional_wires": 36,
+    "clean_ancillas": 1,
+    "word_additions": 28,
+    "CNOT": 3920,
+    "Toffoli": 1960,
+    "depth_bound": 4928
+  },
+  "evolution_each_way": {
+    "storage": "budgeted",
+    "simulated_timesteps": 8,
+    "one_step_applications": 12,
+    "banks": 5,
+    "logical_qubits": 284400,
+    "final_readout_bits": 7280,
+    "X": 608640,
+    "CNOT": 696159024,
+    "Toffoli": 441240000,
+    "depth_bound": 90149904
+  },
+  "execution": "Exact custom sparse simulation of four fluid configurations. Qiskit checks the separate two-qubit reference interferometer."
+}

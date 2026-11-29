@@ -8,14 +8,14 @@ from qiskit.circuit.library import DiagonalGate
 from qiskit.quantum_info import Statevector
 
 from qlbm.multiphase import PhaseRegionMass, Physics, build, quantize
-from qlbm.multiphase.checkpoints import plan
+from qlbm.multiphase.checkpoints import plan, readout_plan
 from qlbm.multiphase.evolution import resources
 from milestone38.dam_break import write_status
 from milestone38.integer_check import block_reference
 from milestone38.validation import fixture
 
 
-def witness(n=8, phase_momentum="baseline"):
+def witness(n=8, phase_momentum="baseline", use_visiting=False):
     t = build(
         (2, 2, 2),
         Physics(gravity=0),
@@ -25,7 +25,7 @@ def witness(n=8, phase_momentum="baseline"):
         phase_momentum=phase_momentum,
     )
     region = PhaseRegionMass(t.shape, t.k, np.flatnonzero(t.positions[:, 2] == 1))
-    schedule = plan(n)
+    schedule = readout_plan(n) if use_visiting else plan(n)
     base = fixture("flat", t.shape)
     moving = fixture("moving", t.shape)
     cases = []
@@ -112,6 +112,7 @@ def witness(n=8, phase_momentum="baseline"):
         steps=n,
         shape=t.shape,
         bank_move_calls=2 * schedule.calls,
+        visiting_readout=use_visiting,
         regional_volume_ticks=expected,
         selected_bit=bit,
         expected_phase_bits=target.tolist(),
@@ -126,7 +127,7 @@ def witness(n=8, phase_momentum="baseline"):
             X=ones(patterns[0]), CNOT=ones(delta_f) + ones(delta_h)
         ),
         regional_additions_each_way=region.resources(),
-        evolution_each_way=resources(t, n, "budgeted"),
+        evolution_each_way=resources(t, n, "budgeted", for_observable=use_visiting),
         execution="Exact custom sparse simulation of four fluid configurations. Qiskit checks the separate two-qubit reference interferometer.",
     )
 
@@ -139,10 +140,11 @@ if __name__ == "__main__":
         choices=("baseline", "centered", "donor"),
         default="baseline",
     )
+    p.add_argument("--visiting", action="store_true")
     a = p.parse_args()
     write_status(a.report, dict(status="running"))
     try:
-        out = witness(phase_momentum=a.phase_momentum)
+        out = witness(phase_momentum=a.phase_momentum, use_visiting=a.visiting)
     except BaseException as e:
         write_status(a.report, dict(status="failed", error=str(e)))
         raise
