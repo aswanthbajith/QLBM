@@ -16,7 +16,10 @@ from qlbm.multiphase.evolution import schedule
 from .reference import advance as classical_advance
 
 
-def run(shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None):
+def run(
+    shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None,
+    field_output=None,
+):
     """Run a connected population-register trajectory and compare independent paths.
 
     The quantum-gate simulator prepares the populations once, applies the
@@ -68,6 +71,7 @@ def run(shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None):
         raise AssertionError("initial population bank was modified")
 
     alpha = endpoint[19:].sum(axis=0) / program.S
+    alpha_initial = ticks[19:].sum(axis=0) / program.S
     alpha_reference = floating[19:].sum(axis=0)
     if alpha.min() < 0 or alpha.max() > 1:
         raise AssertionError("phase fraction left [0,1]")
@@ -83,6 +87,17 @@ def run(shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None):
     phase_difference = alpha - alpha_reference
     velocity_difference = gate_macros[5] - reference_macros[5]
     pressure_difference = gate_macros[4] - reference_macros[4]
+    if field_output is not None:
+        field_path = Path(field_output)
+        field_path.parent.mkdir(parents=True, exist_ok=True)
+        np.savez_compressed(
+            field_path,
+            initial_phase=alpha_initial.astype(np.float32),
+            final_phase=alpha.astype(np.float32),
+            shape_zyx=np.asarray(shape, dtype=np.int32),
+            fractional_bits=np.asarray(k, dtype=np.int32),
+            steps=np.asarray(steps, dtype=np.int32),
+        )
     cost = evolution_resources(program, steps, storage, banks=banks)
     cost["one_step_oracle_by_stage"] = program.resources(1)["per_step_by_stage"]
     for source, target, inverse in schedule(
@@ -104,6 +119,7 @@ def run(shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None):
         "endpoint_integer_disagreements": 0,
         "adjoint_restored_initial_registers": True,
         "endpoint_sha256": hashlib.sha256(endpoint.tobytes()).hexdigest(),
+        "field_output": str(field_output) if field_output is not None else None,
         "max_population_error_vs_float_reference": float(error.max()),
         "phase_fraction_rmse_vs_float_reference": float(
             np.sqrt(np.mean(phase_difference**2))
@@ -141,10 +157,11 @@ if __name__ == "__main__":
     )
     cli.add_argument("--banks", type=int)
     cli.add_argument("--output", type=Path)
+    cli.add_argument("--field-output", type=Path)
     args = cli.parse_args()
     result = run(
         tuple(args.shape), steps=args.steps, k=args.bits,
-        storage=args.storage, banks=args.banks
+        storage=args.storage, banks=args.banks, field_output=args.field_output
     )
     encoded = json.dumps(result, indent=2, allow_nan=False)
     if args.output:

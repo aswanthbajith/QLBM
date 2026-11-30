@@ -1,0 +1,149 @@
+{
+  "status": "passed",
+  "physics": {
+    "ratio": 4.0,
+    "mu_ratio": 1.0,
+    "nu_liquid": 0.01,
+    "sigma": 0.0,
+    "xi": 3.0,
+    "tau_phase": 0.725,
+    "gravity": 6.25e-05
+  },
+  "shape_zyx": [
+    4,
+    8,
+    16
+  ],
+  "cells": 512,
+  "fractional_bits": 40,
+  "connected_gate_timesteps": 128,
+  "storage_schedule": "history",
+  "checkpoint_banks": 129,
+  "intermediate_population_readouts": 0,
+  "endpoint_integer_disagreements": 0,
+  "adjoint_restored_initial_registers": true,
+  "endpoint_sha256": "be3ef39c235489a1a447bbf545c69730a3ce8b44790ed98d60790391a4c02671",
+  "field_output": "experiments/quantum_dam_break/phase_flux_momentum/results/reduced_scope_4x8x16_128_fields.npz",
+  "max_population_error_vs_float_reference": 2.3802828903464164e-10,
+  "phase_fraction_rmse_vs_float_reference": 8.476581167646666e-11,
+  "max_phase_fraction_difference_vs_float_reference": 3.674081039406474e-10,
+  "max_velocity_component_difference_vs_float_reference": 5.303516084414692e-11,
+  "max_pressure_difference_vs_float_reference": 6.545946023997582e-11,
+  "phase_fraction_range": [
+    2.139277057722211e-07,
+    0.9416981995946117
+  ],
+  "phase_mass_drift_ticks": 0,
+  "initial_geometry": [
+    5,
+    4,
+    3
+  ],
+  "final_geometry": [
+    6,
+    6,
+    3
+  ],
+  "resources": {
+    "storage": "history",
+    "simulated_timesteps": 128,
+    "one_step_applications": 128,
+    "banks": 129,
+    "logical_qubits": 95311872,
+    "final_readout_bits": 572416,
+    "X": 2339274752,
+    "CNOT": 621217299456,
+    "Toffoli": 368439459840,
+    "depth_bound": 1228978816,
+    "one_step_oracle_by_stage": {
+      "moments and material coupling": {
+        "X": 243712,
+        "CNOT": 188571648,
+        "Toffoli": 99131392,
+        "depth_bound": 391540
+      },
+      "eager routing uncomputation": {
+        "CNOT": 9253664,
+        "depth_bound": 2790,
+        "X": 199296
+      },
+      "face pressure and relative density gradient": {
+        "CNOT": 754233152,
+        "depth_bound": 1535756,
+        "X": 4706304,
+        "Toffoli": 486865920
+      },
+      "velocity predictor and viscous stress": {
+        "X": 4186112,
+        "CNOT": 769318912,
+        "Toffoli": 411199488,
+        "depth_bound": 1449408
+      },
+      "interface normal and directional phase source": {
+        "X": 792576,
+        "CNOT": 493792256,
+        "Toffoli": 371220480,
+        "depth_bound": 1125394
+      },
+      "D3Q19 equilibrium and MRT collision": {
+        "X": 2012800,
+        "CNOT": 1217906688,
+        "Toffoli": 655974400,
+        "depth_bound": 2301378
+      },
+      "D3Q7 equilibrium and phase collision": {
+        "X": 36864,
+        "CNOT": 308487168,
+        "Toffoli": 195948544,
+        "depth_bound": 618734
+      },
+      "bounded conservative transport": {
+        "X": 1216512,
+        "depth_bound": 439128,
+        "CNOT": 215527808,
+        "Toffoli": 139661312
+      },
+      "closed-link pressure transport": {
+        "CNOT": 307218784,
+        "depth_bound": 533400,
+        "X": 482304,
+        "Toffoli": 127940608
+      },
+      "provisional streamed D3Q19 moment": {
+        "CNOT": 21374976,
+        "depth_bound": 33664,
+        "X": 0,
+        "Toffoli": 6823936
+      },
+      "limited phase mass and momentum face flux": {
+        "CNOT": 258730816,
+        "depth_bound": 617340,
+        "X": 4085760,
+        "Toffoli": 242009088
+      },
+      "density division and D3Q19 moment lift": {
+        "X": 313344,
+        "CNOT": 306852864,
+        "Toffoli": 141658112,
+        "depth_bound": 552824
+      },
+      "output copy": {
+        "CNOT": 572416,
+        "depth_bound": 26
+      },
+      "population streaming": {
+        "CNOT": 1419000,
+        "depth_bound": 15
+      }
+    }
+  },
+  "workspace_allocation": {
+    "original_planes": 51032,
+    "final_planes": 43008,
+    "candidate_planes": 10071,
+    "pool_peak": 2047,
+    "released_loads": 302,
+    "saved_logical_wires": 4108288
+  },
+  "execution": "custom packed reversible-gate simulator; no physical QPU"
+}

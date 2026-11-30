@@ -25,6 +25,20 @@ At 40 fractional bits, this 128-cell, 1,280-step gate-level run had zero fixed-p
 
 The 40-bit run estimates 188,684,160 logical qubits, 1,552,869,294,080 CNOTs, and 921,097,994,240 Toffoli gates for the stored-history evolution. These are custom reversible-gate simulator resource counts, not physical-QPU execution or quantum advantage.
 
+The larger-grid demonstration uses 512 cells and 128 connected steps:
+
+```bash
+python -m phase_flux_momentum.reduced_scope --shape 4 8 16 --steps 128 --bits 40 \
+  --output my-results/reduced-512x128.json \
+  --field-output my-results/reduced-512x128-fields.npz
+python -m phase_flux_momentum.visualize_reduced \
+  my-results/reduced-512x128-fields.npz my-results/reduced-512x128.png
+```
+
+This run advances the front diagnostic from 5 to 6 cells and widens the wetted floor from 4 to 6 cells. It has zero intermediate reads, zero integer-reference disagreements, zero phase-mass drift, phase bounds `[0,1]`, and full register restoration. Its maximum population difference from the independent floating reference is $2.38\times10^{-10}$. The saved [acceptance record](results/reduced_scope_4x8x16_128_40.json), [endpoint fields](results/reduced_scope_4x8x16_128_fields.npz), and [initial/final visualization](results/reduced_scope_4x8x16_128.png) are reproducible artifacts. The visualization is endpoint-only; it does not claim intermediate readouts or a full trajectory animation.
+
+Resource optimization is now at a documented stopping point without changing the timestep algorithm. On the 128-cell, 1,280-step case, the existing minimum 13-bank budgeted schedule estimates 7,228,288 logical qubits versus 188,684,160 for history (96.2% fewer), but requires 26,741 rather than 1,280 clean timestep-oracle applications (20.9× more gates). The packed state simulator has not executed this costly schedule at full duration. The history schedule remains the delivered-run default; checkpointing is available when memory is the limiting resource and recomputation is acceptable.
+
 The runner also accepts `--storage pebbled`. In the earlier 32-bit four-step comparison, checkpointed and history schedules produced the same endpoint hash and zero intermediate readouts. Pebbling reduced the bank count from 5 to 4 and total logical qubits from 5,072,256 to 4,955,776 (2.3%), but increased timestep-oracle calls from 4 to 9 and CNOT/Toffoli totals by 2.25×. Here the per-step reversible workspace dominates memory, so checkpointing alone is not yet an effective resource solution.
 
 The workspace allocator now permits a temporary route to depend on another recyclable route. It extends parent lifetimes and orders same-time cleanup child-first, so the inverse re-creates parents before children. On the reduced case this lowers the total estimate by 71,424 logical qubits (1.39%) versus the previous allocator, with 466,432 additional CNOTs and no Toffoli increase across four steps. The saved run checks the same endpoint and full register restoration after reversing both history and pebbled schedules.
