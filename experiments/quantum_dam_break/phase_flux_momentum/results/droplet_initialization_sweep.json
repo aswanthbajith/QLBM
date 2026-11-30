@@ -1,0 +1,245 @@
+{
+  "status": "completed",
+  "cases": [
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "zero",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 1.5689370083413214,
+      "late_jump_relative_mean_error": 0.5689370083413214,
+      "late_jump_over_laplace_range": 10.587475650312289,
+      "late_peak_speed": 3.169429694418757e-05,
+      "final_jump_over_laplace": 2.915473386320501,
+      "paired_capillary": false
+    },
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "zero",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 1.5086857222342278,
+      "late_jump_relative_mean_error": 0.5086857222342278,
+      "late_jump_over_laplace_range": 9.762425597748127,
+      "late_peak_speed": 1.3456023650163824e-05,
+      "final_jump_over_laplace": 2.8202576875150878,
+      "paired_capillary": true
+    },
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "laplace_step",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 1.0230717595834167,
+      "late_jump_relative_mean_error": 0.023071759583416673,
+      "late_jump_over_laplace_range": 2.785013528790758,
+      "late_peak_speed": 2.6367301152328047e-05,
+      "final_jump_over_laplace": 1.1005205780004135,
+      "paired_capillary": false
+    },
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "laplace_step",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 0.9628701846084589,
+      "late_jump_relative_mean_error": -0.03712981539154114,
+      "late_jump_over_laplace_range": 3.132434360167643,
+      "late_peak_speed": 8.734120694730833e-06,
+      "final_jump_over_laplace": 1.005530833255043,
+      "paired_capillary": true
+    },
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "diffuse_phase",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 0.6564995149357292,
+      "late_jump_relative_mean_error": -0.3435004850642708,
+      "late_jump_over_laplace_range": 3.1446936726619557,
+      "late_peak_speed": 2.7082606707016948e-05,
+      "final_jump_over_laplace": -0.3028481031109907,
+      "paired_capillary": false
+    },
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "pressure_initialization": "diffuse_phase",
+      "inside_pressure_cells": 32,
+      "outside_pressure_cells": 600,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 0.5962769125361821,
+      "late_jump_relative_mean_error": -0.4037230874638179,
+      "late_jump_over_laplace_range": 3.3785562706428145,
+      "late_peak_speed": 1.4440978802207661e-05,
+      "final_jump_over_laplace": -0.3982545370281414,
+      "paired_capillary": true
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "zero",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.2637532400319549,
+      "late_jump_relative_mean_error": 0.2637532400319549,
+      "late_jump_over_laplace_range": 3.873452182141688,
+      "late_peak_speed": 7.607913101787048e-06,
+      "final_jump_over_laplace": 1.6242638072914466,
+      "paired_capillary": false
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "zero",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.2701575744559224,
+      "late_jump_relative_mean_error": 0.27015757445592237,
+      "late_jump_over_laplace_range": 3.812583363765061,
+      "late_peak_speed": 6.781700052595127e-06,
+      "final_jump_over_laplace": 1.6285002905945127,
+      "paired_capillary": true
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "laplace_step",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.0058894625643606,
+      "late_jump_relative_mean_error": 0.005889462564360626,
+      "late_jump_over_laplace_range": 0.552075714251427,
+      "late_peak_speed": 4.18018075028589e-06,
+      "final_jump_over_laplace": 0.9052465461095143,
+      "paired_capillary": false
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "laplace_step",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.0122946017006602,
+      "late_jump_relative_mean_error": 0.012294601700660213,
+      "late_jump_over_laplace_range": 0.5115404652692247,
+      "late_peak_speed": 3.591608737527562e-06,
+      "final_jump_over_laplace": 0.9094727522945535,
+      "paired_capillary": true
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "diffuse_phase",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 0.897383654311731,
+      "late_jump_relative_mean_error": -0.10261634568826905,
+      "late_jump_over_laplace_range": 1.0419879370856036,
+      "late_peak_speed": 1.0367398995220834e-05,
+      "final_jump_over_laplace": 1.017376615489375,
+      "paired_capillary": false
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "pressure_initialization": "diffuse_phase",
+      "inside_pressure_cells": 280,
+      "outside_pressure_cells": 4736,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 0.9037883636049853,
+      "late_jump_relative_mean_error": -0.09621163639501473,
+      "late_jump_over_laplace_range": 1.1107469926116131,
+      "late_peak_speed": 1.0793065686210546e-05,
+      "final_jump_over_laplace": 1.0215888133428923,
+      "paired_capillary": true
+    }
+  ]
+}
