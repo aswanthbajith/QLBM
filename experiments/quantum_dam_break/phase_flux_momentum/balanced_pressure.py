@@ -189,8 +189,17 @@ def impulse():
     )
 
 
-def droplet(n, steps, *, paired_capillary=False):
-    """Measure the transient pressure jump starting from zero imposed jump."""
+def droplet(n, steps, *, paired_capillary=False, pressure_initialization="zero"):
+    """Measure Laplace pressure and spurious motion for a spherical interface.
+
+    The initialization is explicit because a zero-pressure start measures a
+    startup transient, not a stationary Laplace equilibrium. ``laplace_step``
+    initializes a sharp pressure jump, while ``diffuse_phase`` scales it with
+    the phase fraction. This remains a classical diagnostic of the physical
+    reference operator.
+    """
+    if not isinstance(n, int) or n < 16 or steps < 1:
+        raise ValueError("droplet diagnostics require grid n >= 16 and positive steps")
     cfg = Physics(
         sigma=2.5e-6 * n / 16, gravity=0, xi=n / 8, nu_liquid=0.00125 * n / 16
     )
@@ -198,10 +207,20 @@ def droplet(n, steps, *, paired_capillary=False):
     radius = n / 4
     r = np.sqrt(np.sum((np.indices(shape) + 0.5 - n / 2) ** 2, axis=0))
     a = (1 - np.tanh(2 * (r - radius) / cfg.xi)) / 2
-    values = initial(a, 0.0, cfg, paired_capillary=paired_capillary)
+    if pressure_initialization == "zero":
+        pressure = np.zeros_like(a)
+    elif pressure_initialization == "laplace_step":
+        pressure = np.where(r < radius, 2 * cfg.sigma / radius, 0.0)
+    elif pressure_initialization == "diffuse_phase":
+        pressure = 2 * cfg.sigma / radius * a
+    else:
+        raise ValueError("unknown droplet pressure initialization")
+    values = initial(a, pressure, cfg, paired_capillary=paired_capillary)
     inside = r <= radius / 2
     outside = (r >= radius + 2 * cfg.xi) & (r <= n * 0.55)
     target = 2 * cfg.sigma / radius
+    if inside.sum() < 8 or outside.sum() < 8:
+        raise ValueError("droplet pressure sampling masks must both contain cells")
     ratios = []
     speeds = []
     for _ in range(steps):
@@ -226,9 +245,13 @@ def droplet(n, steps, *, paired_capillary=False):
         steps=steps,
         radius=radius,
         xi=cfg.xi,
+        pressure_initialization=pressure_initialization,
+        inside_pressure_cells=int(inside.sum()),
+        outside_pressure_cells=int(outside.sum()),
         target=target,
         relative_time_window=[start + 1, steps],
         late_jump_over_laplace_mean=float(np.mean(ratios[start:])),
+        late_jump_relative_mean_error=float(np.mean(ratios[start:]) - 1),
         late_jump_over_laplace_range=float(np.ptp(ratios[start:])),
         late_peak_speed=max(speeds[start:]),
         final_jump_over_laplace=ratios[-1],

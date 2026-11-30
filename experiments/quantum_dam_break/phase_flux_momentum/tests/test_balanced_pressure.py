@@ -100,3 +100,20 @@ def test_frozen_capillary_operator_and_force_candidate():
     assert (
         0.5 < droplet(16, 96, paired_capillary=True)["late_jump_over_laplace_mean"] < 2
     )
+
+
+def test_droplet_pressure_masks_and_initialization_are_explicit():
+    """Keep the droplet Laplace diagnostic valid and label its startup state."""
+    from phase_flux_momentum.balanced_pressure import droplet
+
+    base = droplet(16, 2)
+    initialized = droplet(16, 2, pressure_initialization="laplace_step")
+    assert base["inside_pressure_cells"] > 0
+    assert base["outside_pressure_cells"] > 0
+    assert base["pressure_initialization"] == "zero"
+    assert initialized["pressure_initialization"] == "laplace_step"
+    assert np.isfinite(initialized["late_jump_relative_mean_error"])
+    with pytest.raises(ValueError, match="initialization"):
+        droplet(16, 1, pressure_initialization="unknown")
+    with pytest.raises(ValueError, match="grid n >= 16"):
+        droplet(8, 1, pressure_initialization="zero")
