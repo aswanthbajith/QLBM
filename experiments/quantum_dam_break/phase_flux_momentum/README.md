@@ -6,6 +6,20 @@
 
 `Physics.primary_validation()` defines the reduced primary experiment: density ratio 4:1, constant dynamic viscosity (`mu_ratio=1`), gravity on, and surface tension off. The historical default and advanced capillary operators remain available. With zero surface tension, compilation omits the phase-gradient/Laplacian and chemical-potential force circuit; the phase stencil, conservative phase source, pressure, gravity, collision, boundaries, and donor phase-current momentum coupling remain active.
 
+## Install and reproduce
+
+From the project root, create a Python 3.12 environment and install the framework, CPU simulator, multiphase dependency, and development tools:
+
+```bash
+python3.12 -m venv .venv
+source .venv/bin/activate
+python -m pip install --upgrade pip
+python -m pip install -e ".[cpu,multiphase,dev]"
+export PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break"
+```
+
+Run the short acceptance check with `python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 4 --bits 40`. Run the larger 512-cell demonstration and save its final fields using the command below. The focused regression command is `python -m pytest -q experiments/quantum_dam_break/{phase_flux_momentum,coherent_evolution,milestone38}/tests`; it passed **64 tests** in the finalization environment.
+
 Run a quick four-step check with:
 
 ```bash
@@ -18,7 +32,7 @@ The runner prepares the population bank once, applies connected reversible times
 The complete reduced-grid trajectory command is:
 
 ```bash
-python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 1280 --bits 40
+PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break" python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 1280 --bits 40
 ```
 
 At 40 fractional bits, this 128-cell, 1,280-step gate-level run had zero fixed-point disagreements against the independent integer evaluator, zero phase-mass drift, phase fractions in `[0.0001806, 0.9123531]`, and complete register restoration after reversal. Against the independent floating reference, maximum population difference was $1.14\times10^{-7}$, phase RMSE was $8.47\times10^{-8}$, maximum phase difference was $4.58\times10^{-7}$, maximum velocity-component difference was $2.48\times10^{-10}$, and maximum pressure difference was $5.87\times10^{-10}$. See [the complete 40-bit record](results/reduced_scope_4x4x8_1280_40.json) and [the 32-bit comparison](results/reduced_scope_4x4x8_1280.json). This completes the duration on a deliberately small grid; it does not establish grid convergence or agreement with laboratory dam-break data.
@@ -28,10 +42,10 @@ The 40-bit run estimates 188,684,160 logical qubits, 1,552,869,294,080 CNOTs, an
 The larger-grid demonstration uses 512 cells and 128 connected steps:
 
 ```bash
-python -m phase_flux_momentum.reduced_scope --shape 4 8 16 --steps 128 --bits 40 \
+PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break" python -m phase_flux_momentum.reduced_scope --shape 4 8 16 --steps 128 --bits 40 \
   --output my-results/reduced-512x128.json \
   --field-output my-results/reduced-512x128-fields.npz
-python -m phase_flux_momentum.visualize_reduced \
+PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break" python -m phase_flux_momentum.visualize_reduced \
   my-results/reduced-512x128-fields.npz my-results/reduced-512x128.png
 ```
 
