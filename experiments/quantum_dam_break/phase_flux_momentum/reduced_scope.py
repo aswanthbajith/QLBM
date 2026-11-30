@@ -1,0 +1,108 @@
+"""Small, connected gate-level dam-break check for the frozen primary physics."""
+
+from dataclasses import asdict
+import json
+from pathlib import Path
+
+import numpy as np
+
+from milestone38.dam_break import geometry, initial_conditions
+from milestone38.integer_check import block_reference
+from qlbm.multiphase import Physics, build, quantize
+
+from .reference import advance as classical_advance
+
+
+def run(shape=(4, 4, 8), steps=2, k=32):
+    """Run a connected population-register trajectory and compare independent paths.
+
+    The quantum-gate simulator prepares the populations once, applies the
+    timestep oracle repeatedly without reading intermediate population banks,
+    and decodes only the endpoint. The integer and floating references are
+    evaluated separately for verification.
+    """
+    if not isinstance(steps, int) or steps < 1:
+        raise ValueError("steps must be a positive integer")
+    cfg = Physics.primary_validation()
+    populations, background, _ = initial_conditions(tuple(shape), cfg)
+    ticks = quantize(populations, k)
+    program = build(
+        tuple(shape),
+        cfg,
+        k,
+        background,
+        share_faces=True,
+        recycle_workspace=True,
+        phase_momentum="donor",
+        compact_arithmetic=True,
+        pressure_transport="balanced",
+    )
+
+    # The independent references run outside the connected gate execution.
+    integer = ticks
+    floating = ticks / program.S
+    for _ in range(steps):
+        integer, _ = block_reference(program, integer)
+        floating, _ = classical_advance(
+            floating,
+            cfg,
+            background,
+            scheme="donor",
+            pressure_transport="balanced",
+        )
+
+    registers = program.bits(steps)
+    program.initialize(registers, ticks)
+    for step in range(steps):
+        program.advance(registers, step)
+    endpoint = program.read(registers, steps)
+    if not np.array_equal(endpoint, integer):
+        raise AssertionError("gate endpoint differs from independent integer reference")
+    if not np.array_equal(program.read(registers, 0), ticks):
+        raise AssertionError("initial population bank was modified")
+
+    alpha = endpoint[19:].sum(axis=0) / program.S
+    if alpha.min() < 0 or alpha.max() > 1:
+        raise AssertionError("phase fraction left [0,1]")
+    phase_mass_drift = int(endpoint[19:].sum(dtype=object)) - int(
+        ticks[19:].sum(dtype=object)
+    )
+    if phase_mass_drift:
+        raise AssertionError("global phase mass changed")
+
+    error = np.abs(endpoint / program.S - floating)
+    return {
+        "status": "passed",
+        "physics": asdict(cfg),
+        "shape_zyx": list(shape),
+        "cells": int(np.prod(shape)),
+        "connected_gate_timesteps": steps,
+        "intermediate_population_readouts": 0,
+        "endpoint_integer_disagreements": 0,
+        "max_population_error_vs_float_reference": float(error.max()),
+        "phase_fraction_range": [float(alpha.min()), float(alpha.max())],
+        "phase_mass_drift_ticks": phase_mass_drift,
+        "initial_geometry": geometry(ticks[19:].sum(axis=0) / program.S),
+        "final_geometry": geometry(alpha),
+        "resources": program.resources(steps),
+        "execution": "custom packed reversible-gate simulator; no physical QPU",
+    }
+
+
+if __name__ == "__main__":
+    import argparse
+
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument(
+        "--shape", type=int, nargs=3, default=(4, 4, 8), metavar=("Z", "Y", "X")
+    )
+    cli.add_argument("--steps", type=int, default=2)
+    cli.add_argument("--bits", type=int, default=32)
+    cli.add_argument("--output", type=Path)
+    args = cli.parse_args()
+    result = run(tuple(args.shape), steps=args.steps, k=args.bits)
+    encoded = json.dumps(result, indent=2, allow_nan=False)
+    if args.output:
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(encoded + "\n")
+    print(encoded)

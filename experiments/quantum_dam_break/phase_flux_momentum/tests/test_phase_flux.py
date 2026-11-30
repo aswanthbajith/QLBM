@@ -115,6 +115,60 @@ def test_zero_density_contrast_and_default():
         build(old.shape, cfg, 40, phase_momentum="invalid")
 
 
+def test_frozen_primary_physics_omits_inactive_capillary_circuit():
+    from qlbm.multiphase.step import kernels
+
+    cfg = Physics.primary_validation()
+    assert (cfg.ratio, cfg.mu_ratio, cfg.sigma) == (4.0, 1.0, 0.0)
+    blocks = kernels(32, cfg)
+    assert blocks[1] is None and blocks[3] is None
+    viscosity_bounds = blocks[0].materials.coefficients[1]
+    assert viscosity_bounds[0] == viscosity_bounds[1]
+
+    t = build(
+        (2, 2, 2),
+        cfg,
+        32,
+        share_faces=True,
+        phase_momentum="donor",
+        pressure_transport="balanced",
+        compact_arithmetic=True,
+    )
+    assert "phase stencil and capillary force" not in t.stages
+    assert all(word == t.capillary_acceleration[0] for word in t.capillary_acceleration)
+
+    values = np.zeros((26, 2, 2, 2))
+    alpha = np.array(
+        [[[0.9, 0.9], [0.9, 0.9]], [[0.9, 0.3], [0.3, 0.3]]], dtype=float
+    )
+    values[0] = cfg.ratio**-1 + alpha * (1 - cfg.ratio**-1)
+    values[19] = alpha
+    ticks = quantize(values, 32)
+    expected, _ = block_reference(t, ticks)
+    expected, _ = block_reference(t, expected)
+    registers = t.bits(2)
+    t.initialize(registers, ticks)
+    t.advance(registers, 0)
+    t.advance(registers, 1)
+    actual = t.read(registers, 2)
+    np.testing.assert_array_equal(actual, expected)
+    np.testing.assert_array_equal(t.read(registers, 0), ticks)
+    assert int(actual[19:].sum(dtype=object)) == int(ticks[19:].sum(dtype=object))
+    phase = actual[19:].sum(axis=0)
+    assert np.all((phase >= 0) & (phase <= t.S))
+
+
+def test_reduced_scope_finite_width_dam_break_four_connected_steps():
+    from phase_flux_momentum.reduced_scope import run
+
+    record = run((4, 4, 8), 4, 32)
+    assert record["status"] == "passed"
+    assert record["intermediate_population_readouts"] == 0
+    assert record["endpoint_integer_disagreements"] == 0
+    assert record["phase_mass_drift_ticks"] == 0
+    assert record["max_population_error_vs_float_reference"] < 1e-8
+
+
 def test_public_readout_continuity():
     shape = (2, 4, 4)
     cfg = Physics(gravity=0)

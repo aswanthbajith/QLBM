@@ -1,5 +1,13 @@
 # Recovered research checkpoint
 
+## Frozen-scope primary evolution check (2026-11-30)
+
+The primary experiment is now explicitly scoped by `Physics.primary_validation()`: 4:1 density ratio, constant dynamic viscosity (`mu_ratio=1`), gravity retained, and zero surface tension. When `sigma=0`, `qlbm.multiphase.step.kernels` does not instantiate the chemical-potential stencil/polynomial, and `forces` omits their inactive capillary arithmetic. Existing nonzero-surface-tension configurations continue to take the original path.
+
+`python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 4 --bits 32` runs a four-step finite-width dam-break initialization through connected population banks. It has zero intermediate population readouts; all final 26 population fields match the independent fixed-point evaluator exactly. Global phase-mass drift is zero ticks, phase fraction remains in `[0.00141766, 0.67332234]`, and maximum population error against the independent donor-flux/balanced-pressure floating reference is `8.7623e-9`. The front/width/height diagnostic changes from `[3,2,3]` to `[3,2,2]` on this tiny grid. The result and resource accounting are saved in `results/reduced_scope_4x4x8_4.json`.
+
+For a same-geometry, same-precision one-step compilation with surface tension on versus off, the zero-surface-tension specialization removes `2,513,104` CNOTs, `1,710,080` Toffoli gates, and `4,840` logical work qubits (8-cell, 32-fractional-bit circuit). In the four-step, 128-cell run, the current resource estimate is still `5,143,680` logical qubits and about `3.41e9` CNOT plus `2.01e9` Toffoli gates. Therefore this is a correctness-first integration checkpoint, not a feasible hardware-size demonstration or full dam-break validation. Standard `pytest` was unavailable in the recovered runtime; the direct connected trajectory, independent references, exact population checks, source compilation, phase bounds and conservation checks were executed.
+
 The preserved fixed-point D3Q19/D3Q7 algorithm is available through `qlbm.multiphase.build` and `evolve`. The research branch is `research/phase-flux-momentum`. Its saved parent `e07d4f1292b0c082a8ce39c4f7feb75a9ff1ac29` was recovered from a verified Git bundle. The later pressure work was reconstructed from the session record following a workspace restart and verified again. Earlier M28–M37 snapshot tags identify recovered source trees. Historical author commit identifiers that appear only in provenance are not substitutes for Git objects.
 
 ## Pressure and phase bounds

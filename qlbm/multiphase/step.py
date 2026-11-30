@@ -27,6 +27,24 @@ class Physics:
     tau_phase: float = 0.725
     gravity: float = 6.25e-5
 
+    @classmethod
+    def primary_validation(cls):
+        """Frozen minimal two-phase benchmark physics.
+
+        This preset keeps a moderate 4:1 density contrast and constant dynamic
+        viscosity while disabling surface tension. Defaults remain unchanged
+        for compatibility with historical experiments.
+        """
+        return cls(
+            ratio=4.0,
+            mu_ratio=1.0,
+            nu_liquid=0.01,
+            sigma=0.0,
+            xi=3.0,
+            tau_phase=0.725,
+            gravity=6.25e-5,
+        )
+
     def check(self, k):
         if not np.isfinite(list(vars(self).values())).all():
             raise ValueError("finite material and solver parameters required")
@@ -54,9 +72,11 @@ class Physics:
 def kernels(k, config):
     return (
         JointMacros(k, config.ratio, config.mu_ratio, config.nu_liquid),
-        Stencil(k),
+        Stencil(k) if config.sigma else None,
         Stencil(k, False),
-        InterfacePolynomial(k, config.xi, compact=None, lap_den=6),
+        InterfacePolynomial(k, config.xi, compact=None, lap_den=6)
+        if config.sigma
+        else None,
         ConnectedInterface(k),
         Force(k, config.gravity),
         Force(k),
@@ -113,14 +133,21 @@ def forces(t, cfg, blocks, f, h, *, share_faces=False, link_pressure=False):
     nu = t.div(mu, rho)
     shear_rate = t.div(t.scale(rho, 2), t.lin((1, rho), (6, mu)))
 
-    t.stage = "phase stencil and capillary force"
     around = samples(t, alpha)
-    gx, gy, gz, lap_num = t.call(stencil, *around)
-    _, _, chem_num = t.call(poly, alpha, lap_num)
-    chem_over_rho = t.div(t.scale(chem_num, cfg.sigma / poly.den), rho)
-    capillary = [
-        t.mul(chem_over_rho, t.scale(g, Fraction(1, 12))) for g in (gx, gy, gz)
-    ]
+    if cfg.sigma == 0:
+        # Keep the interface stencil needed by the phase source, but omit the
+        # inactive gradient/Laplacian and chemical-potential force arithmetic.
+        t.stage = "surface tension disabled"
+        capillary = [t.constant(0)] * 3
+    else:
+        t.stage = "phase stencil and capillary force"
+        gx, gy, gz, lap_num = t.call(stencil, *around)
+        _, _, chem_num = t.call(poly, alpha, lap_num)
+        chem_over_rho = t.div(t.scale(chem_num, cfg.sigma / poly.den), rho)
+        capillary = [
+            t.mul(chem_over_rho, t.scale(g, Fraction(1, 12)))
+            for g in (gx, gy, gz)
+        ]
 
     t.stage = "face pressure and relative density gradient"
     if share_faces:

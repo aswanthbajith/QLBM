@@ -2,6 +2,19 @@
 
 [Current research state and pressure-balance results](RESEARCH_STATE.md)
 
+## Frozen primary validation scope
+
+`Physics.primary_validation()` defines the reduced primary experiment: density ratio 4:1, constant dynamic viscosity (`mu_ratio=1`), gravity on, and surface tension off. The historical default and advanced capillary operators remain available. With zero surface tension, compilation omits the phase-gradient/Laplacian and chemical-potential force circuit; the phase stencil, conservative phase source, pressure, gravity, collision, boundaries, and donor phase-current momentum coupling remain active.
+
+Run the small finite-width dam-break check with:
+
+```bash
+export PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break"
+python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 4 --bits 32
+```
+
+This prepares the initial population bank once, applies four connected reversible timestep oracles without intermediate population readout, and reads the endpoint. The recorded run matches the independent integer reference exactly, conserves phase mass, stays within phase bounds, and differs from the independent floating reference by at most $8.77\times10^{-9}$. Its resource estimate is 5,143,680 logical qubits, 3,409,475,072 CNOTs and 2,005,872,640 Toffoli gates across four timesteps; this is gate-level simulation, not hardware execution. See [the run record](results/reduced_scope_4x4x8_4.json). This is an algorithm-integration check on 128 cells, not full dam-break validation or grid-convergence evidence.
+
 Each cell holds nineteen signed hydrodynamic population words and seven signed phase population words. A perturbation can change the current across a face while leaving the phase fraction and every hydrodynamic input unchanged. This branch carries the limited phase current into the next hydrodynamic population bank. The preserved M28-based pressure and MRT formulation is available with `phase_momentum="baseline"`. Select `"donor"` for the corrected experiment or `"centered"` for the centered comparison.
 
 ## What the new operator computes
