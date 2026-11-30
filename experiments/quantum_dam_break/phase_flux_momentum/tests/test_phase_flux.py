@@ -161,12 +161,15 @@ def test_frozen_primary_physics_omits_inactive_capillary_circuit():
 def test_reduced_scope_finite_width_dam_break_four_connected_steps():
     from phase_flux_momentum.reduced_scope import run
 
-    record = run((4, 4, 8), 4, 32)
-    assert record["status"] == "passed"
-    assert record["intermediate_population_readouts"] == 0
-    assert record["endpoint_integer_disagreements"] == 0
-    assert record["phase_mass_drift_ticks"] == 0
-    assert record["max_population_error_vs_float_reference"] < 1e-8
+    history = run((4, 4, 8), 4, 32, storage="history")
+    pebbled = run((4, 4, 8), 4, 32, storage="pebbled")
+    assert history["status"] == pebbled["status"] == "passed"
+    assert history["endpoint_sha256"] == pebbled["endpoint_sha256"]
+    for record in (history, pebbled):
+        assert record["intermediate_population_readouts"] == 0
+        assert record["endpoint_integer_disagreements"] == 0
+        assert record["phase_mass_drift_ticks"] == 0
+        assert record["max_population_error_vs_float_reference"] < 1e-8
 
 
 def test_public_readout_continuity():

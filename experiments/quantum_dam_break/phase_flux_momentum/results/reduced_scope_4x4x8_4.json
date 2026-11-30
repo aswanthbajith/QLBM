@@ -16,8 +16,11 @@
   ],
   "cells": 128,
   "connected_gate_timesteps": 4,
+  "storage_schedule": "history",
+  "checkpoint_banks": 5,
   "intermediate_population_readouts": 0,
   "endpoint_integer_disagreements": 0,
+  "endpoint_sha256": "3177ce94974edbf0a7cae722037f9a746b39ce632bc22d682b1d91a2f5b682ea",
   "max_population_error_vs_float_reference": 8.762263123380338e-09,
   "phase_fraction_range": [
     0.0014176606200635433,
@@ -35,28 +38,17 @@
     2
   ],
   "resources": {
-    "cells": 128,
-    "fractional_bits": 32,
-    "steps": 4,
-    "population_word_bits": 35,
-    "one_bank_qubits": 116480,
-    "work_qubits": 4561280,
+    "storage": "history",
+    "simulated_timesteps": 4,
+    "one_step_applications": 4,
+    "banks": 5,
     "logical_qubits": 5143680,
-    "full_output_bits": 116480,
-    "timestep_word_swaps_decomposed": 91840,
-    "per_step": {
-      "X": 3713728,
-      "CNOT": 852368768,
-      "Toffoli": 501468160,
-      "depth_bound": 6735978
-    },
-    "total": {
-      "X": 14854912,
-      "CNOT": 3409475072,
-      "Toffoli": 2005872640,
-      "depth_bound": 26943912
-    },
-    "per_step_by_stage": {
+    "final_readout_bits": 116480,
+    "X": 14854912,
+    "CNOT": 3409475072,
+    "Toffoli": 2005872640,
+    "depth_bound": 26943912,
+    "one_step_oracle_by_stage": {
       "moments and material coupling": {
         "X": 50176,
         "CNOT": 33425408,

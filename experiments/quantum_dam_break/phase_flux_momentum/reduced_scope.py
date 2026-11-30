@@ -1,6 +1,7 @@
 """Small, connected gate-level dam-break check for the frozen primary physics."""
 
 from dataclasses import asdict
+import hashlib
 import json
 from pathlib import Path
 
@@ -9,11 +10,13 @@ import numpy as np
 from milestone38.dam_break import geometry, initial_conditions
 from milestone38.integer_check import block_reference
 from qlbm.multiphase import Physics, build, quantize
+from qlbm.multiphase.evolution import bank_count, resources as evolution_resources
+from qlbm.multiphase.evolution import schedule
 
 from .reference import advance as classical_advance
 
 
-def run(shape=(4, 4, 8), steps=2, k=32):
+def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
     """Run a connected population-register trajectory and compare independent paths.
 
     The quantum-gate simulator prepares the populations once, applies the
@@ -51,11 +54,13 @@ def run(shape=(4, 4, 8), steps=2, k=32):
             pressure_transport="balanced",
         )
 
-    registers = program.bits(steps)
+    allocated_banks = bank_count(steps, storage, banks)
+    registers = program.bits(allocated_banks - 1)
     program.initialize(registers, ticks)
-    for step in range(steps):
-        program.advance(registers, step)
-    endpoint = program.read(registers, steps)
+    for source, target, inverse in schedule(steps, storage, banks=banks):
+        program.apply_pair(registers, source, target, inverse)
+    endpoint_bank = steps if storage == "history" else 1
+    endpoint = program.read(registers, endpoint_bank)
     if not np.array_equal(endpoint, integer):
         raise AssertionError("gate endpoint differs from independent integer reference")
     if not np.array_equal(program.read(registers, 0), ticks):
@@ -71,20 +76,25 @@ def run(shape=(4, 4, 8), steps=2, k=32):
         raise AssertionError("global phase mass changed")
 
     error = np.abs(endpoint / program.S - floating)
+    cost = evolution_resources(program, steps, storage, banks=banks)
+    cost["one_step_oracle_by_stage"] = program.resources(1)["per_step_by_stage"]
     return {
         "status": "passed",
         "physics": asdict(cfg),
         "shape_zyx": list(shape),
         "cells": int(np.prod(shape)),
         "connected_gate_timesteps": steps,
+        "storage_schedule": storage,
+        "checkpoint_banks": allocated_banks,
         "intermediate_population_readouts": 0,
         "endpoint_integer_disagreements": 0,
+        "endpoint_sha256": hashlib.sha256(endpoint.tobytes()).hexdigest(),
         "max_population_error_vs_float_reference": float(error.max()),
         "phase_fraction_range": [float(alpha.min()), float(alpha.max())],
         "phase_mass_drift_ticks": phase_mass_drift,
         "initial_geometry": geometry(ticks[19:].sum(axis=0) / program.S),
         "final_geometry": geometry(alpha),
-        "resources": program.resources(steps),
+        "resources": cost,
         "execution": "custom packed reversible-gate simulator; no physical QPU",
     }
 
@@ -98,9 +108,16 @@ if __name__ == "__main__":
     )
     cli.add_argument("--steps", type=int, default=2)
     cli.add_argument("--bits", type=int, default=32)
+    cli.add_argument(
+        "--storage", choices=("history", "pebbled", "budgeted"), default="history"
+    )
+    cli.add_argument("--banks", type=int)
     cli.add_argument("--output", type=Path)
     args = cli.parse_args()
-    result = run(tuple(args.shape), steps=args.steps, k=args.bits)
+    result = run(
+        tuple(args.shape), steps=args.steps, k=args.bits,
+        storage=args.storage, banks=args.banks
+    )
     encoded = json.dumps(result, indent=2, allow_nan=False)
     if args.output:
         args.output.parent.mkdir(parents=True, exist_ok=True)
