@@ -6,6 +6,7 @@ from milestone37.audit import edge_inputs
 from milestone37.circuit import circuit
 from milestone37.grid_study import front_position
 from milestone37.stress_study import continuum, one_sided_tractions
+from milestone37.reduced_demo import run as run_reduced_demo
 
 
 @pytest.mark.parametrize('k',[24,32,40,48])
@@ -59,3 +60,11 @@ def test_analytic_stress_and_wall_conditions():
     u,tau,_=continuum(z,32,rho,mu,1e-6)
     np.testing.assert_allclose(one_sided_tractions(u,mu),[tau,tau],rtol=1e-10)
     np.testing.assert_allclose(continuum(np.array([0.,32.]),32,rho,mu,1e-6)[0],0,atol=1e-13)
+
+
+def test_reduced_demo_accepts_short_prefix(tmp_path):
+    result = run_reduced_demo(steps=2, output=tmp_path / "hybrid_prefix")
+    assert result["status"] == "passed"
+    assert result["steps"] == 2
+    assert (tmp_path / "hybrid_prefix.json").is_file()
+    assert (tmp_path / "hybrid_prefix_fields.npz").is_file()

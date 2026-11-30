@@ -1,0 +1,41 @@
+{
+  "status": "passed",
+  "approach": "M37 hybrid quantum-classical solver",
+  "shape_zyx": [
+    4,
+    8,
+    16
+  ],
+  "cells": 512,
+  "steps": 128,
+  "fractional_bits": 40,
+  "physics": {
+    "ratio": 4.0,
+    "mu_ratio": 1.0,
+    "nu_liquid": 2.682408846068862e-06,
+    "sigma": 0.0,
+    "xi": 3.0,
+    "tau_phase": 0.725,
+    "gravity": 6.25e-05
+  },
+  "gate_execution": "reversible arithmetic and interface-source gate simulators; classical population arrays and streaming between steps",
+  "physical_quantum_hardware": false,
+  "initial_geometry": [
+    5,
+    4,
+    3
+  ],
+  "final_geometry": [
+    6,
+    6,
+    3
+  ],
+  "phase_range_all_steps": [
+    2.1309936975438815e-07,
+    0.9419079408513124
+  ],
+  "maximum_absolute_phase_mass_drift": 3.979039320256561e-13,
+  "maximum_population_difference_vs_classical": 8.082909341844413e-12,
+  "final_phase_rmse_vs_classical": 5.6213439304588575e-12,
+  "elapsed_seconds": 16.429678258999047
+}

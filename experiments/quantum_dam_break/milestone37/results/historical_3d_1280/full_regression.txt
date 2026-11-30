@@ -1,0 +1,23 @@
+......................................................s.....s..........s [ 16%]
+.............s...............s....................s..................... [ 33%]
+........................................................................ [ 50%]
+.s..................................s........s.......ss................. [ 66%]
+........................................................................ [ 83%]
+........................................................................ [100%]
+=============================== warnings summary ===============================
+../../../../../../../opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14
+  /opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/site-packages/anyio/pytest_plugin.py:14: PytestRemovedIn10Warning: _pytest.python.CallSpec2 has been renamed to CallSpec.
+  The CallSpec2 alias will be removed in pytest 10.
+  Update imports to use CallSpec instead.
+  See https://docs.pytest.org/en/stable/deprecations.html#callspec2-renamed
+    from _pytest.python import CallSpec2
+
+experiments/quantum_dam_break/milestone30/tests/test_m30.py::test_single_fluid_poisseuille
+experiments/quantum_dam_break/milestone30/tests/test_m30.py::test_single_fluid_poisseuille
+experiments/quantum_dam_break/milestone30/tests/test_m30.py::test_sharp_interface_improvement_candidate
+experiments/quantum_dam_break/milestone30/tests/test_m30.py::test_sharp_interface_improvement_candidate
+  /workspace/scratch/27705ac7f186/work37/qlbm-main/experiments/quantum_dam_break/milestone30/channel.py:21: DeprecationWarning: `trapz` is deprecated. Use `trapezoid` instead, or one of the numerical integration functions in `scipy.integrate`.
+    C=np.trapz(B/mu,z)/np.trapz(1/mu,z)
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+421 passed, 16 skipped, 5 warnings in 81.58s (0:01:21)

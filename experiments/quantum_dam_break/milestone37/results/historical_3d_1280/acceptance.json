@@ -1,0 +1,22 @@
+{
+  "numerical_pass": true,
+  "circuit_integer_agreement": true,
+  "inverse_pass": true,
+  "input_preservation": true,
+  "workspace_clean": true,
+  "regression_passed": 421,
+  "optional_skips": 16,
+  "focused_regression_passed": 25,
+  "completed_timesteps": 1280,
+  "cells": 8192,
+  "classical_core_operations": 7,
+  "circuit_core_operations": 15,
+  "fractional_bits": 48,
+  "root_guard_bits": 32,
+  "physical_acceptance": false,
+  "physical_findings": [
+    "Fine-grid speed guards before full target time",
+    "Nonmonotonic centre-of-mass refinement sequence",
+    "Sharp-interface shear-traction mismatch persists"
+  ]
+}

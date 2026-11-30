@@ -1,0 +1,23 @@
+id,operation,M36,phase_source_backend,source,M37,source_M37
+1,Population sums and first moments,circuit,circuit,milestone28/arithmetic.py,circuit,milestone28/arithmetic.py
+2,Density and dynamic-viscosity interpolation,circuit,circuit,milestone28/arithmetic.py,circuit,milestone28/arithmetic.py
+3,Gauge pressure and derived viscosity and relaxation rate,circuit,circuit,milestone31/arithmetic.py,circuit,milestone31/arithmetic.py
+4,Neighbor-field gathering and edge padding,classical,classical,milestone23/solver.py + milestone35/arithmetic.py,classical,milestone23/solver.py + milestone35/arithmetic.py
+5,Face pressure and relative density gradient,classical,classical,milestone23/solver.py,classical,milestone23/solver.py
+6,Phase gradient and Laplacian stencil arithmetic,circuit,circuit,milestone35/arithmetic.py,circuit,milestone35/arithmetic.py
+7,Chemical potential and sharpening polynomial,circuit,circuit,milestone36/arithmetic.py,circuit,milestone36/arithmetic.py
+8,Capillary acceleration and addition to base force,classical,classical,milestone36/solver.py,classical,milestone36/solver.py
+9,Gravity and velocity predictor,circuit,circuit,milestone32/arithmetic.py,circuit,milestone32/arithmetic.py
+10,Velocity-gradient tensor stencil arithmetic,circuit,circuit,milestone35/arithmetic.py,circuit,milestone35/arithmetic.py
+11,Viscous tensor contraction and scaling,classical,classical,milestone36/solver.py,classical,milestone36/solver.py
+12,Force corrector and hydrodynamic source words,circuit,circuit,milestone32/arithmetic.py,circuit,milestone32/arithmetic.py
+13,D3Q19 hydrodynamic equilibrium,circuit,circuit,milestone34/arithmetic.py,circuit,milestone34/arithmetic.py
+14,D3Q7 phase equilibrium,circuit,circuit,milestone34/arithmetic.py,circuit,milestone34/arithmetic.py
+15,Forward and inverse MRT transforms,circuit,circuit,milestone33/unitary.py,circuit,milestone33/unitary.py
+16,Local dissipative relaxation map,circuit,circuit,milestone21/solver.py + milestone19/collision.py,circuit,milestone21/solver.py + milestone19/collision.py
+17,Collision mode assembly and rate-weighted source addition,classical,classical,milestone33/solver.py + milestone34/solver.py,classical,milestone33/solver.py + milestone34/solver.py
+18,Hydrostatic-background subtraction and restoration,classical,classical,milestone36/solver.py,classical,milestone36/solver.py
+19,Interface-gradient magnitude cutoff and normalization,classical,classical,milestone36/solver.py,circuit,milestone37/circuit.py + milestone37/run.py
+20,D3Q7 directional sharpening-source arithmetic,classical,circuit,interface_source/run.py + interface_source/circuit.py,circuit,milestone37/circuit.py + milestone37/run.py
+21,Conservative phase-flux limiter and population rescaling,classical,classical,milestone20/limiter.py + milestone36/solver.py,classical,milestone20/limiter.py + milestone36/solver.py
+22,Population streaming and closed-wall reflection,circuit,circuit,milestone27/solver.py,circuit,milestone27/solver.py

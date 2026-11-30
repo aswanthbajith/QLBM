@@ -1,6 +1,6 @@
 # `qlbm`
 
-This research branch extends QCFD-Lab with a coupled D3Q19/D3Q7 two-phase timestep. [Run Milestone 38 and inspect its development history](QUICKSTART_M38.md).
+This research branch extends QCFD-Lab with coupled D3Q19/D3Q7 two-phase evolution. [Compare and reproduce the two delivered research approaches](TWO_APPROACHES.md). [Run Approach 2 and inspect its implementation details](QUICKSTART_M38.md).
 
 ![GitHub License](https://img.shields.io/github/license/qcfd-lab/qlbm?color=%2300A6D6) ![GitHub top language](https://img.shields.io/github/languages/top/qcfd-lab/qlbm?color=%2300A6D6) ![Python Version from PEP 621 TOML](https://img.shields.io/python/required-version-toml?tomlFilePath=https%3A%2F%2Fraw.githubusercontent.com%2FQCFD-Lab%2Fqlbm%2Frefs%2Fheads%2Fdev%2Fpyproject.toml?color=%2300A6D6) ![PyPI - Version](https://img.shields.io/pypi/v/qlbm?color=%2300A6D6) ![GitHub commits since latest release](https://img.shields.io/github/commits-since/qcfd-lab/qlbm/latest?color=%2300A6D6) ![GitHub branch check runs](https://img.shields.io/github/check-runs/qcfd-lab/qlbm/main?color=%2300A6D6) <a href="https://arxiv.org/abs/2411.19439">![Static Badge](https://img.shields.io/badge/preprint-blue?style=flat&label=arXiv&color=%2300A6D6)</a>
 

@@ -1,0 +1,166 @@
+{
+  "saved_M36": {
+    "steps": 1280,
+    "cells": 8192,
+    "snapshots": 21,
+    "comparisons": {
+      "alpha": {
+        "max_abs": 4.711182555183768e-10,
+        "max_frame_rmse": 4.7236966577795076e-11
+      },
+      "rho": {
+        "max_abs": 4.702087608166039e-10,
+        "max_frame_rmse": 4.7182021567927845e-11
+      },
+      "mu": {
+        "max_abs": 9.094947017729282e-13,
+        "max_frame_rmse": 1.0048591735576161e-14
+      },
+      "pressure": {
+        "max_abs": 2.425319222797845e-12,
+        "max_frame_rmse": 1.954243709047133e-13
+      },
+      "jz": {
+        "max_abs": 1.917768613184101e-11,
+        "max_frame_rmse": 1.6973674821434005e-12
+      },
+      "speed": {
+        "max_abs": 1.0006241668580884e-10,
+        "max_frame_rmse": 1.4110337239528163e-11
+      },
+      "dynamic_pressure": {
+        "max_abs": 3.5799840739439426e-13,
+        "max_frame_rmse": 2.3014393919887416e-14
+      },
+      "phi": {
+        "max_abs": 9.422365110367537e-10,
+        "max_frame_rmse": 9.447393315559015e-11
+      },
+      "velocity": {
+        "max_abs": 1.1043077563499537e-10,
+        "max_frame_rmse": 1.3642060591631958e-11
+      },
+      "wall_alpha": {
+        "max_abs": 2.601154847070575e-10,
+        "max_frame_rmse": 3.397791291235639e-11
+      },
+      "wall_pressure": {
+        "max_abs": 6.063298192519884e-13,
+        "max_frame_rmse": 8.682975745422013e-14
+      }
+    },
+    "geometry_disagreements": {
+      "front": 0,
+      "floor_width": 0,
+      "left_height": 0
+    },
+    "wet_cell_disagreements": 0,
+    "wet_wall_disagreements": 0,
+    "population_max_abs": {
+      "f": 2.74153286877743e-11,
+      "h": 9.685849344798214e-11
+    },
+    "phase_drift": 4.710442255683826e-14,
+    "material_drift": 5.603180492784307e-12,
+    "raw_phase_min_max": [
+      7.490119635633619e-13,
+      0.9999989230029275
+    ],
+    "finite_fields_populations_and_history": true,
+    "checks": {
+      "wet_cells": true,
+      "wall_wet_cells": true,
+      "geometry": true,
+      "phase_mass": true,
+      "material_mass": true,
+      "raw_bounds": true,
+      "alpha_rmse": true,
+      "velocity": true,
+      "pressure": true,
+      "populations": true
+    },
+    "checks_passed": true
+  },
+  "fresh_classical": {
+    "steps": 1280,
+    "cells": 8192,
+    "snapshots": 21,
+    "comparisons": {
+      "alpha": {
+        "max_abs": 2.4776382390179208e-08,
+        "max_frame_rmse": 2.1012200359287573e-09
+      },
+      "rho": {
+        "max_abs": 2.4746989235602257e-08,
+        "max_frame_rmse": 2.0986892334126432e-09
+      },
+      "mu": {
+        "max_abs": 7.107312505658082e-13,
+        "max_frame_rmse": 2.779942003884711e-13
+      },
+      "pressure": {
+        "max_abs": 3.617093351725685e-11,
+        "max_frame_rmse": 4.097818469210303e-12
+      },
+      "jz": {
+        "max_abs": 5.222720511274814e-10,
+        "max_frame_rmse": 5.750323588680217e-11
+      },
+      "speed": {
+        "max_abs": 2.8352573688134042e-08,
+        "max_frame_rmse": 4.191767469705267e-09
+      },
+      "dynamic_pressure": {
+        "max_abs": 1.267813142609344e-11,
+        "max_frame_rmse": 1.0280413181351846e-12
+      },
+      "phi": {
+        "max_abs": 4.9552764780358416e-08,
+        "max_frame_rmse": 4.20244007185476e-09
+      },
+      "velocity": {
+        "max_abs": 3.375277052644621e-08,
+        "max_frame_rmse": 3.172202007486702e-09
+      },
+      "wall_alpha": {
+        "max_abs": 9.952035084914712e-09,
+        "max_frame_rmse": 2.194198980411101e-09
+      },
+      "wall_pressure": {
+        "max_abs": 1.2423397000808217e-11,
+        "max_frame_rmse": 2.7122297090313383e-12
+      }
+    },
+    "geometry_disagreements": {
+      "front": 0,
+      "floor_width": 0,
+      "left_height": 0
+    },
+    "wet_cell_disagreements": 0,
+    "wet_wall_disagreements": 0,
+    "population_max_abs": {
+      "f": 8.657901442651883e-09,
+      "h": 6.181178194286652e-09
+    },
+    "phase_drift": 4.710442255683826e-14,
+    "material_drift": 5.603180492784307e-12,
+    "raw_phase_min_max": [
+      7.490119635633619e-13,
+      0.9999989230029275
+    ],
+    "finite_fields_populations_and_history": true,
+    "checks": {
+      "wet_cells": true,
+      "wall_wet_cells": true,
+      "geometry": true,
+      "phase_mass": true,
+      "material_mass": true,
+      "raw_bounds": true,
+      "alpha_rmse": true,
+      "velocity": true,
+      "pressure": true,
+      "populations": true
+    },
+    "checks_passed": true
+  }
+}
