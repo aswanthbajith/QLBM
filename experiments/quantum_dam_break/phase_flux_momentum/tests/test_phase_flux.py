@@ -168,8 +168,63 @@ def test_reduced_scope_finite_width_dam_break_four_connected_steps():
     for record in (history, pebbled):
         assert record["intermediate_population_readouts"] == 0
         assert record["endpoint_integer_disagreements"] == 0
+        assert record["adjoint_restored_initial_registers"]
         assert record["phase_mass_drift_ticks"] == 0
         assert record["max_population_error_vs_float_reference"] < 1e-8
+
+
+def test_dependency_aware_route_recycling_preserves_superposition():
+    from types import SimpleNamespace
+
+    from qiskit import QuantumCircuit
+    from qiskit.quantum_info import Statevector
+
+    operations = [
+        Route(np.array([0]), np.array([2])),
+        Route(np.array([2]), np.array([3])),
+        Route(np.array([3]), np.array([4])),
+        Route(np.array([4]), np.array([5])),
+        Route(np.array([0]), np.array([6])),
+    ]
+    tape = SimpleNamespace(
+        cursor=7,
+        scratch=0,
+        n=1,
+        bank=1,
+        ops=operations,
+        stages=["route"] * len(operations),
+        narrow_checks={},
+        post=[Route(np.array([5]), np.array([1]))],
+        capillary_acceleration=(),
+        viscous_acceleration=(),
+        limiter_flag=(0,),
+        consts={},
+        neighbours={},
+        fitted={},
+    )
+    from qlbm.multiphase.workspace import recycle_routes
+
+    tape = recycle_routes(tape)
+    assert tape.allocation["released_loads"] == 4
+    assert tape.allocation["saved_logical_wires"] == 1
+
+    circuit = QuantumCircuit(tape.cursor)
+    circuit.h(0)
+    for op in tape.ops:
+        for src, dst in zip(op.src, op.dst, strict=True):
+            circuit.cx(int(src), int(dst))
+    for op in tape.post:
+        for src, dst in zip(op.src, op.dst, strict=True):
+            circuit.cx(int(src), int(dst))
+    for op in reversed(tape.ops):
+        for src, dst in zip(op.src, op.dst, strict=True):
+            circuit.cx(int(src), int(dst))
+
+    expected = np.zeros(1 << tape.cursor, complex)
+    expected[[0, 3]] = 2**-0.5
+    np.testing.assert_allclose(
+        Statevector.from_instruction(circuit).data, expected, rtol=0, atol=1e-12
+    )
 
 
 def test_public_readout_continuity():

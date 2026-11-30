@@ -57,6 +57,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
     allocated_banks = bank_count(steps, storage, banks)
     registers = program.bits(allocated_banks - 1)
     program.initialize(registers, ticks)
+    initial_registers = registers.copy()
     for source, target, inverse in schedule(steps, storage, banks=banks):
         program.apply_pair(registers, source, target, inverse)
     endpoint_bank = steps if storage == "history" else 1
@@ -78,6 +79,12 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
     error = np.abs(endpoint / program.S - floating)
     cost = evolution_resources(program, steps, storage, banks=banks)
     cost["one_step_oracle_by_stage"] = program.resources(1)["per_step_by_stage"]
+    for source, target, inverse in schedule(
+        steps, storage, inverse=True, banks=banks
+    ):
+        program.apply_pair(registers, source, target, inverse)
+    if not np.array_equal(registers, initial_registers):
+        raise AssertionError("inverse trajectory did not restore all registers")
     return {
         "status": "passed",
         "physics": asdict(cfg),
@@ -88,6 +95,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         "checkpoint_banks": allocated_banks,
         "intermediate_population_readouts": 0,
         "endpoint_integer_disagreements": 0,
+        "adjoint_restored_initial_registers": True,
         "endpoint_sha256": hashlib.sha256(endpoint.tobytes()).hexdigest(),
         "max_population_error_vs_float_reference": float(error.max()),
         "phase_fraction_range": [float(alpha.min()), float(alpha.max())],
@@ -95,6 +103,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         "initial_geometry": geometry(ticks[19:].sum(axis=0) / program.S),
         "final_geometry": geometry(alpha),
         "resources": cost,
+        "workspace_allocation": program.allocation,
         "execution": "custom packed reversible-gate simulator; no physical QPU",
     }
 

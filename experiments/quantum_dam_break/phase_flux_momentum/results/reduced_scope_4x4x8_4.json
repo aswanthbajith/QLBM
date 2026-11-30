@@ -20,6 +20,7 @@
   "checkpoint_banks": 5,
   "intermediate_population_readouts": 0,
   "endpoint_integer_disagreements": 0,
+  "adjoint_restored_initial_registers": true,
   "endpoint_sha256": "3177ce94974edbf0a7cae722037f9a746b39ce632bc22d682b1d91a2f5b682ea",
   "max_population_error_vs_float_reference": 8.762263123380338e-09,
   "phase_fraction_range": [
@@ -42,12 +43,12 @@
     "simulated_timesteps": 4,
     "one_step_applications": 4,
     "banks": 5,
-    "logical_qubits": 5143680,
+    "logical_qubits": 5072256,
     "final_readout_bits": 116480,
     "X": 14854912,
-    "CNOT": 3409475072,
+    "CNOT": 3409941504,
     "Toffoli": 2005872640,
-    "depth_bound": 26943912,
+    "depth_bound": 26944536,
     "one_step_oracle_by_stage": {
       "moments and material coupling": {
         "X": 50176,
@@ -56,8 +57,8 @@
         "depth_bound": 275508
       },
       "eager routing uncomputation": {
-        "CNOT": 1784928,
-        "depth_bound": 2438,
+        "CNOT": 1901536,
+        "depth_bound": 2594,
         "X": 38240
       },
       "face pressure and relative density gradient": {
@@ -129,6 +130,14 @@
         "depth_bound": 12
       }
     }
+  },
+  "workspace_allocation": {
+    "original_planes": 42668,
+    "final_planes": 35911,
+    "candidate_planes": 8468,
+    "pool_peak": 1711,
+    "released_loads": 300,
+    "saved_logical_wires": 864896
   },
   "execution": "custom packed reversible-gate simulator; no physical QPU"
 }

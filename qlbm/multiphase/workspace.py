@@ -46,7 +46,7 @@ def recycle_routes(t):
         last_read[list(group)] = final
 
     selected = np.zeros(size, bool)
-    starts, retire = {}, defaultdict(list)
+    starts = {}
     for i, op in enumerate(t.ops):
         if not isinstance(op, (SetBits, Route)):
             continue
@@ -54,11 +54,40 @@ def recycle_routes(t):
         end = int(last_read[dst].max())
         if end >= final or np.any(dst < 2 * t.bank) or np.any(writers[dst] != 1):
             continue
-        if len(src) and (selected[src].any() or (last_write[src] >= i).any()):
+        if len(src) and (last_write[src] >= i).any():
             continue
         selected[dst] = True
         starts[i] = dst
-        retire[max(i, end)].append(i)
+
+    # A selected route can be computed from another selected route. The parent
+    # must remain available until the child is cleaned, and same-time cleanup
+    # must run child-first so the reverse pass restores parent-first.
+    retire_at = {i: max(i, int(last_read[dst].max())) for i, dst in starts.items()}
+    changed = True
+    while changed:
+        changed = False
+        producer = {
+            int(w): i for i, dst in starts.items() for w in dst
+        }
+        for child in sorted(starts, reverse=True):
+            src, _ = _ports(t.ops[child])
+            parents = {producer[int(w)] for w in src if int(w) in producer}
+            for parent in parents:
+                if retire_at[parent] < retire_at[child]:
+                    retire_at[parent] = retire_at[child]
+                    changed = True
+        expired = [i for i, end in retire_at.items() if end >= final]
+        if expired:
+            for i in expired:
+                selected[starts.pop(i)] = False
+                retire_at.pop(i)
+            changed = True
+
+    retire = defaultdict(list)
+    for i, end in retire_at.items():
+        retire[end].append(i)
+    for operations in retire.values():
+        operations.sort(reverse=True)
 
     wire = np.full(size, -1, np.int32)
     kept = np.flatnonzero(~selected)
