@@ -6,16 +6,26 @@
 
 `Physics.primary_validation()` defines the reduced primary experiment: density ratio 4:1, constant dynamic viscosity (`mu_ratio=1`), gravity on, and surface tension off. The historical default and advanced capillary operators remain available. With zero surface tension, compilation omits the phase-gradient/Laplacian and chemical-potential force circuit; the phase stencil, conservative phase source, pressure, gravity, collision, boundaries, and donor phase-current momentum coupling remain active.
 
-Run the small finite-width dam-break check with:
+Run a quick four-step check with:
 
 ```bash
 export PYTHONPATH="$PWD:$PWD/experiments/quantum_dam_break"
-python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 4 --bits 32
+python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 4 --bits 40
 ```
 
-This prepares the initial population bank once, applies four connected reversible timestep oracles without intermediate population readout, and reads the endpoint. The recorded run matches the independent integer reference exactly, conserves phase mass, stays within phase bounds, and differs from the independent floating reference by at most $8.77\times10^{-9}$. Its current resource estimate is 5,072,256 logical qubits, 3,409,941,504 CNOTs and 2,005,872,640 Toffoli gates across four timesteps; this is gate-level simulation, not hardware execution. See [the run record](results/reduced_scope_4x4x8_4.json). This is an algorithm-integration check on 128 cells, not full dam-break validation or grid-convergence evidence.
+The runner prepares the population bank once, applies connected reversible timestep oracles with no intermediate population readout, decodes the endpoint, and runs the adjoint to verify register restoration. The 40-bit four-step record matches the independent integer evaluator exactly, conserves phase mass, stays within phase bounds, and differs from the independent floating reference by at most $2.98\times10^{-11}$. Its resource estimate is 6,083,456 logical qubits, 4,852,716,544 CNOTs and 2,878,431,232 Toffoli gates. See [the 40-bit integration record](results/reduced_scope_4x4x8_4_40.json). This check is not the primary trajectory acceptance.
 
-The runner also accepts `--storage pebbled`. On this four-step case, checkpointed and history schedules produce the same endpoint hash and both have zero intermediate readouts. Pebbling reduces the bank count from 5 to 4 and total logical qubits from 5,072,256 to 4,955,776 (2.3%), but increases timestep-oracle calls from 4 to 9 and CNOT/Toffoli totals by 2.25×. Here the per-step reversible workspace dominates memory, so checkpointing alone is not yet an effective resource solution.
+The complete reduced-grid trajectory command is:
+
+```bash
+python -m phase_flux_momentum.reduced_scope --shape 4 4 8 --steps 1280 --bits 40
+```
+
+At 40 fractional bits, this 128-cell, 1,280-step gate-level run had zero fixed-point disagreements against the independent integer evaluator, zero phase-mass drift, phase fractions in `[0.0001806, 0.9123531]`, and complete register restoration after reversal. Against the independent floating reference, maximum population difference was $1.14\times10^{-7}$, phase RMSE was $8.47\times10^{-8}$, maximum phase difference was $4.58\times10^{-7}$, maximum velocity-component difference was $2.48\times10^{-10}$, and maximum pressure difference was $5.87\times10^{-10}$. See [the complete 40-bit record](results/reduced_scope_4x4x8_1280_40.json) and [the 32-bit comparison](results/reduced_scope_4x4x8_1280.json). This completes the duration on a deliberately small grid; it does not establish grid convergence or agreement with laboratory dam-break data.
+
+The 40-bit run estimates 188,684,160 logical qubits, 1,552,869,294,080 CNOTs, and 921,097,994,240 Toffoli gates for the stored-history evolution. These are custom reversible-gate simulator resource counts, not physical-QPU execution or quantum advantage.
+
+The runner also accepts `--storage pebbled`. In the earlier 32-bit four-step comparison, checkpointed and history schedules produced the same endpoint hash and zero intermediate readouts. Pebbling reduced the bank count from 5 to 4 and total logical qubits from 5,072,256 to 4,955,776 (2.3%), but increased timestep-oracle calls from 4 to 9 and CNOT/Toffoli totals by 2.25×. Here the per-step reversible workspace dominates memory, so checkpointing alone is not yet an effective resource solution.
 
 The workspace allocator now permits a temporary route to depend on another recyclable route. It extends parent lifetimes and orders same-time cleanup child-first, so the inverse re-creates parents before children. On the reduced case this lowers the total estimate by 71,424 logical qubits (1.39%) versus the previous allocator, with 466,432 additional CNOTs and no Toffoli increase across four steps. The saved run checks the same endpoint and full register restoration after reversing both history and pebbled schedules.
 

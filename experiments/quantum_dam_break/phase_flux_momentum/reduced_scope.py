@@ -16,7 +16,7 @@ from qlbm.multiphase.evolution import schedule
 from .reference import advance as classical_advance
 
 
-def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
+def run(shape=(4, 4, 8), steps=2, k=40, storage="history", banks=None):
     """Run a connected population-register trajectory and compare independent paths.
 
     The quantum-gate simulator prepares the populations once, applies the
@@ -27,7 +27,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
     if not isinstance(steps, int) or steps < 1:
         raise ValueError("steps must be a positive integer")
     cfg = Physics.primary_validation()
-    populations, background, _ = initial_conditions(tuple(shape), cfg)
+    populations, background, host = initial_conditions(tuple(shape), cfg)
     ticks = quantize(populations, k)
     program = build(
         tuple(shape),
@@ -68,6 +68,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         raise AssertionError("initial population bank was modified")
 
     alpha = endpoint[19:].sum(axis=0) / program.S
+    alpha_reference = floating[19:].sum(axis=0)
     if alpha.min() < 0 or alpha.max() > 1:
         raise AssertionError("phase fraction left [0,1]")
     phase_mass_drift = int(endpoint[19:].sum(dtype=object)) - int(
@@ -77,6 +78,11 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         raise AssertionError("global phase mass changed")
 
     error = np.abs(endpoint / program.S - floating)
+    gate_macros = host.decode(endpoint[:19] / program.S, endpoint[19:] / program.S)
+    reference_macros = host.decode(floating[:19], floating[19:])
+    phase_difference = alpha - alpha_reference
+    velocity_difference = gate_macros[5] - reference_macros[5]
+    pressure_difference = gate_macros[4] - reference_macros[4]
     cost = evolution_resources(program, steps, storage, banks=banks)
     cost["one_step_oracle_by_stage"] = program.resources(1)["per_step_by_stage"]
     for source, target, inverse in schedule(
@@ -90,6 +96,7 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         "physics": asdict(cfg),
         "shape_zyx": list(shape),
         "cells": int(np.prod(shape)),
+        "fractional_bits": k,
         "connected_gate_timesteps": steps,
         "storage_schedule": storage,
         "checkpoint_banks": allocated_banks,
@@ -98,6 +105,18 @@ def run(shape=(4, 4, 8), steps=2, k=32, storage="history", banks=None):
         "adjoint_restored_initial_registers": True,
         "endpoint_sha256": hashlib.sha256(endpoint.tobytes()).hexdigest(),
         "max_population_error_vs_float_reference": float(error.max()),
+        "phase_fraction_rmse_vs_float_reference": float(
+            np.sqrt(np.mean(phase_difference**2))
+        ),
+        "max_phase_fraction_difference_vs_float_reference": float(
+            np.max(np.abs(phase_difference))
+        ),
+        "max_velocity_component_difference_vs_float_reference": float(
+            np.max(np.abs(velocity_difference))
+        ),
+        "max_pressure_difference_vs_float_reference": float(
+            np.max(np.abs(pressure_difference))
+        ),
         "phase_fraction_range": [float(alpha.min()), float(alpha.max())],
         "phase_mass_drift_ticks": phase_mass_drift,
         "initial_geometry": geometry(ticks[19:].sum(axis=0) / program.S),
@@ -116,7 +135,7 @@ if __name__ == "__main__":
         "--shape", type=int, nargs=3, default=(4, 4, 8), metavar=("Z", "Y", "X")
     )
     cli.add_argument("--steps", type=int, default=2)
-    cli.add_argument("--bits", type=int, default=32)
+    cli.add_argument("--bits", type=int, default=40)
     cli.add_argument(
         "--storage", choices=("history", "pebbled", "budgeted"), default="history"
     )
