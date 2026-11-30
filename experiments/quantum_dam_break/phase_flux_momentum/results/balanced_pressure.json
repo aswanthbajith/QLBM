@@ -1,0 +1,203 @@
+{
+  "status": "passed",
+  "precision": 48,
+  "density_ratio": 831.6666666666667,
+  "pressure_impulse": {
+    "cells": 128,
+    "response_max": 2.398871119524415e-05,
+    "maximum_component_error": 1.876938179650524e-14
+  },
+  "planar": [
+    {
+      "shape": [
+        16,
+        4,
+        4
+      ],
+      "steps": 8,
+      "phase_momentum": "donor",
+      "population_words_compared_to_float": 53248,
+      "population_words_compared_exactly": 6656,
+      "max_f_h_errors": [
+        7.859962680711874e-13,
+        3.076705556992465e-14
+      ],
+      "max_phase_mass_drift_ticks": 0,
+      "phase_bound_violations": 0,
+      "clean_workspace": true,
+      "adjoint_verified": false,
+      "basis_preparation_X": 126128,
+      "final_population_readout_bits": 339456,
+      "history_logical_qubits": 15524608,
+      "workspace_qubits": 12469504,
+      "gates_per_step": {
+        "X": 11299840,
+        "CNOT": 3425774224,
+        "Toffoli": 2059325952,
+        "depth_bound": 13595083
+      },
+      "final_max_speed": 5.865055257545226e-13,
+      "max_pressure_error": 2.431678617416822e-14
+    },
+    {
+      "shape": [
+        32,
+        4,
+        4
+      ],
+      "steps": 8,
+      "phase_momentum": "donor",
+      "population_words_compared_to_float": 106496,
+      "population_words_compared_exactly": 0,
+      "max_f_h_errors": [
+        1.2323145975878802e-12,
+        3.1807889655510735e-14
+      ],
+      "max_phase_mass_drift_ticks": 0,
+      "phase_bound_violations": 0,
+      "clean_workspace": true,
+      "adjoint_verified": false,
+      "basis_preparation_X": 248464,
+      "final_population_readout_bits": 678912,
+      "history_logical_qubits": 31048704,
+      "workspace_qubits": 24938496,
+      "gates_per_step": {
+        "X": 22599680,
+        "CNOT": 6851636400,
+        "Toffoli": 4118642688,
+        "depth_bound": 13595064
+      },
+      "final_max_speed": 8.89560978116465e-13,
+      "max_pressure_error": 1.9916516081752017e-14
+    },
+    {
+      "shape": [
+        64,
+        4,
+        4
+      ],
+      "steps": 8,
+      "phase_momentum": "donor",
+      "population_words_compared_to_float": 212992,
+      "population_words_compared_exactly": 0,
+      "max_f_h_errors": [
+        1.2995281933880776e-12,
+        2.88935542158697e-14
+      ],
+      "max_phase_mass_drift_ticks": 0,
+      "phase_bound_violations": 0,
+      "clean_workspace": true,
+      "adjoint_verified": false,
+      "basis_preparation_X": 498544,
+      "final_population_readout_bits": 1357824,
+      "history_logical_qubits": 62097408,
+      "workspace_qubits": 49876992,
+      "gates_per_step": {
+        "X": 45199360,
+        "CNOT": 13703352560,
+        "Toffoli": 8237266944,
+        "depth_bound": 13595045
+      },
+      "final_max_speed": 1.5526360264903824e-12,
+      "max_pressure_error": 2.76302384563578e-14
+    }
+  ],
+  "moving": {
+    "original_gauge": {
+      "shape": [
+        8,
+        4,
+        8
+      ],
+      "steps": 32,
+      "phase_momentum": "donor",
+      "population_words_compared_to_float": 212992,
+      "population_words_compared_exactly": 13312,
+      "max_f_h_errors": [
+        3.5445506122236403e-12,
+        2.425976086684045e-13
+      ],
+      "max_phase_mass_drift_ticks": 0,
+      "phase_bound_violations": 0,
+      "clean_workspace": true,
+      "adjoint_verified": true,
+      "basis_preparation_X": 164432,
+      "final_population_readout_bits": 339456,
+      "history_logical_qubits": 23686144,
+      "workspace_qubits": 12484096,
+      "gates_per_step": {
+        "X": 11300864,
+        "CNOT": 3432167656,
+        "Toffoli": 2061414912,
+        "depth_bound": 13615568
+      }
+    },
+    "shifted_gauge": {
+      "shape": [
+        8,
+        4,
+        8
+      ],
+      "steps": 32,
+      "phase_momentum": "donor",
+      "population_words_compared_to_float": 212992,
+      "population_words_compared_exactly": 0,
+      "max_f_h_errors": [
+        2.7074826755568715e-12,
+        2.4244495300251856e-13
+      ],
+      "max_phase_mass_drift_ticks": 0,
+      "phase_bound_violations": 0,
+      "clean_workspace": true,
+      "adjoint_verified": false,
+      "basis_preparation_X": 137684,
+      "final_population_readout_bits": 339456,
+      "history_logical_qubits": 23686144,
+      "workspace_qubits": 12484096,
+      "gates_per_step": {
+        "X": 11300864,
+        "CNOT": 3432167656,
+        "Toffoli": 2061414912,
+        "depth_bound": 13615568
+      }
+    },
+    "maximum_gauge_differences": {
+      "phase": 2.7711166694643907e-13,
+      "physical_pressure_after_offset": 5.2184715628052734e-14,
+      "velocity": 1.2774512350710587e-12
+    },
+    "maximum_phase_change": 0.07558824585768564
+  },
+  "droplet_float_screen": [
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 1.5689370083413214,
+      "late_jump_over_laplace_range": 10.587475650312289,
+      "late_peak_speed": 3.169429694418757e-05,
+      "final_jump_over_laplace": 2.915473386320501
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.2637532400319549,
+      "late_jump_over_laplace_range": 3.873452182141688,
+      "late_peak_speed": 7.607913101787048e-06,
+      "final_jump_over_laplace": 1.6242638072914466
+    }
+  ]
+}

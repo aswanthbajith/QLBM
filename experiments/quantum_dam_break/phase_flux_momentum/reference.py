@@ -8,14 +8,45 @@ def moment(f):
     return np.einsum("id,i...->d...", C, f)
 
 
-def advance(values, cfg, background=None, scheme="donor", *, diagnostics=False):
+def advance(
+    values,
+    cfg,
+    background=None,
+    scheme="donor",
+    *,
+    diagnostics=False,
+    pressure_transport="original",
+    paired_capillary=False,
+):
     if scheme not in ("baseline", "centered", "donor"):
         raise ValueError("unknown phase momentum scheme")
-    f, h, u, hits = collide(values, cfg, background)
+    if pressure_transport not in ("original", "balanced"):
+        raise ValueError("unknown pressure transport")
+    link_pressure = pressure_transport == "balanced" and cfg.ratio != 1
+    f, h, u, hits = collide(
+        values,
+        cfg,
+        background,
+        link_pressure=link_pressure,
+        paired_capillary=paired_capillary,
+    )
     provisional, phase = pull(f, C), pull(h, C[:7])
     alpha = values[19:].sum(axis=0)
     rho_old = alpha + (1 - alpha) / cfg.ratio
     rho_new = 1 / cfg.ratio + (1 - 1 / cfg.ratio) * phase.sum(axis=0)
+    if link_pressure:
+        P = values[:19].sum(axis=0)
+        pi = rho_old * P
+        w = W[:, None, None, None]
+
+        def incoming(field):
+            return pull(np.broadcast_to(field, f.shape), C)
+
+        carrier = pi / rho_new + 2 * (incoming(pi) - pi) / (incoming(rho_old) + rho_old)
+        adjusted = pull(f - w * P, C) + w * carrier
+        if diagnostics:
+            pressure_moment = moment(adjusted - provisional)
+        provisional = adjusted
     raw = moment(provisional)
     rho_adv = rho_old.ravel().copy()
     divergence = np.zeros_like(raw).reshape(3, -1)
@@ -53,6 +84,11 @@ def advance(values, cfg, background=None, scheme="donor", *, diagnostics=False):
                 rho_new=rho_new,
                 target=target,
                 provisional_moment=raw,
+                **(
+                    {"pressure_transport_moment": pressure_moment}
+                    if link_pressure
+                    else {}
+                ),
             ),
         )
     return result, hits
@@ -79,10 +115,16 @@ def balance(initial, final, details):
     observed = (
         details["rho_new"] * moment(final[:19]) - old * moment(initial[:19])
     ).sum(axis=axes)
+    pressure = (
+        (adv * details["pressure_transport_moment"]).sum(axis=axes)
+        if "pressure_transport_moment" in details
+        else np.zeros(3)
+    )
     return dict(
+        pressure_transport=pressure.tolist(),
         wall=wall.tolist(),
         collision=collision.tolist(),
         observed=observed.tolist(),
         advective_residual=remainder.tolist(),
-        closure_error=(observed - wall - collision - remainder).tolist(),
+        closure_error=(observed - wall - collision - remainder - pressure).tolist(),
     )

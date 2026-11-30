@@ -1,0 +1,98 @@
+{
+  "status": "completed",
+  "execution": "classical frozen-field projection and independent floating-point time evolution",
+  "projection": [
+    {
+      "n": 16,
+      "pressure_degrees": 120,
+      "full_cells": 4096,
+      "manufactured_constant_mu_error": 4.440892098500626e-16,
+      "existing_cell_force": {
+        "relative_density_weighted_force_residual": 0.09900301658043462,
+        "projected_jump_over_laplace": 0.7212335598536727,
+        "max_residual_acceleration": 8.826912670630341e-07,
+        "lsmr_stop": 2,
+        "iterations": 74
+      },
+      "paired_face_candidate": {
+        "relative_density_weighted_force_residual": 0.036026743706363225,
+        "projected_jump_over_laplace": 0.7872305111621276,
+        "max_residual_acceleration": 4.85384819724061e-08,
+        "lsmr_stop": 2,
+        "iterations": 75
+      }
+    },
+    {
+      "n": 32,
+      "pressure_degrees": 816,
+      "full_cells": 32768,
+      "manufactured_constant_mu_error": 3.3306690738754696e-16,
+      "existing_cell_force": {
+        "relative_density_weighted_force_residual": 0.005973940569206798,
+        "projected_jump_over_laplace": 0.943468993680222,
+        "max_residual_acceleration": 1.4352605248646048e-08,
+        "lsmr_stop": 2,
+        "iterations": 175
+      },
+      "paired_face_candidate": {
+        "relative_density_weighted_force_residual": 0.0015550822417973488,
+        "projected_jump_over_laplace": 0.9620557229111031,
+        "max_residual_acceleration": 2.4322189192916863e-09,
+        "lsmr_stop": 2,
+        "iterations": 180
+      }
+    },
+    {
+      "n": 64,
+      "pressure_degrees": 5984,
+      "full_cells": 262144,
+      "manufactured_constant_mu_error": 2.220446049250313e-16,
+      "existing_cell_force": {
+        "relative_density_weighted_force_residual": 0.00013005882656393888,
+        "projected_jump_over_laplace": 1.0005812560874958,
+        "max_residual_acceleration": 5.273012398039363e-10,
+        "lsmr_stop": 2,
+        "iterations": 353
+      },
+      "paired_face_candidate": {
+        "relative_density_weighted_force_residual": 5.27072281112335e-05,
+        "projected_jump_over_laplace": 1.0053216390818587,
+        "max_residual_acceleration": 2.7129764489869006e-10,
+        "lsmr_stop": 2,
+        "iterations": 360
+      }
+    }
+  ],
+  "paired_droplet": [
+    {
+      "grid": 16,
+      "steps": 96,
+      "radius": 4.0,
+      "xi": 2.0,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        73,
+        96
+      ],
+      "late_jump_over_laplace_mean": 1.5086857222342278,
+      "late_jump_over_laplace_range": 9.762425597748127,
+      "late_peak_speed": 1.3456023650163824e-05,
+      "final_jump_over_laplace": 2.8202576875150878
+    },
+    {
+      "grid": 32,
+      "steps": 192,
+      "radius": 8.0,
+      "xi": 4.0,
+      "target": 1.25e-06,
+      "relative_time_window": [
+        145,
+        192
+      ],
+      "late_jump_over_laplace_mean": 1.2701575744559224,
+      "late_jump_over_laplace_range": 3.812583363765061,
+      "late_peak_speed": 6.781700052595127e-06,
+      "final_jump_over_laplace": 1.6285002905945127
+    }
+  ]
+}

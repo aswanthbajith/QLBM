@@ -1,0 +1,26 @@
+{
+  "name": "floor_product",
+  "qubits": 13,
+  "amplitudes_each_comparison": 8192,
+  "coherent_input_output_configurations": 64,
+  "logical_kernel": {
+    "qubits": 13,
+    "input_qubits": 4,
+    "output_qubits": 2,
+    "workspace": 7,
+    "X": 10,
+    "CX": 42,
+    "CCX": 36,
+    "gates": 88
+  },
+  "errors": {
+    "forward": {
+      "Aer_L2": 0.0,
+      "Qulacs_L2": 0.0
+    },
+    "backward": {
+      "Aer_L2": 0.0,
+      "Qulacs_L2": 0.0
+    }
+  }
+}

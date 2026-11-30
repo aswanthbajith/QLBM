@@ -15,7 +15,9 @@ from milestone38.integer_check import block_reference
 from milestone38.validation import fixture
 
 
-def witness(n=8, phase_momentum="baseline", use_visiting=False):
+def witness(
+    n=8, phase_momentum="baseline", use_visiting=False, pressure_transport="original"
+):
     t = build(
         (2, 2, 2),
         Physics(gravity=0),
@@ -23,6 +25,7 @@ def witness(n=8, phase_momentum="baseline", use_visiting=False):
         share_faces=True,
         recycle_workspace=True,
         phase_momentum=phase_momentum,
+        pressure_transport=pressure_transport,
     )
     region = PhaseRegionMass(t.shape, t.k, np.flatnonzero(t.positions[:, 2] == 1))
     schedule = readout_plan(n) if use_visiting else plan(n)
@@ -113,6 +116,7 @@ def witness(n=8, phase_momentum="baseline", use_visiting=False):
         shape=t.shape,
         bank_move_calls=2 * schedule.calls,
         visiting_readout=use_visiting,
+        pressure_transport=pressure_transport,
         regional_volume_ticks=expected,
         selected_bit=bit,
         expected_phase_bits=target.tolist(),
@@ -141,10 +145,17 @@ if __name__ == "__main__":
         default="baseline",
     )
     p.add_argument("--visiting", action="store_true")
+    p.add_argument(
+        "--pressure-transport", choices=("original", "balanced"), default="original"
+    )
     a = p.parse_args()
     write_status(a.report, dict(status="running"))
     try:
-        out = witness(phase_momentum=a.phase_momentum, use_visiting=a.visiting)
+        out = witness(
+            phase_momentum=a.phase_momentum,
+            use_visiting=a.visiting,
+            pressure_transport=a.pressure_transport,
+        )
     except BaseException as e:
         write_status(a.report, dict(status="failed", error=str(e)))
         raise

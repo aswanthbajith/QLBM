@@ -43,6 +43,7 @@ def evolve(
     flux_plane=None,
     phase_momentum="baseline",
     compact_arithmetic=False,
+    pressure_transport="original",
 ):
     """Load once and decode the final bank, regional phase mass or last-step flux.
 
@@ -72,6 +73,7 @@ def evolve(
         recycle_workspace=recycle_workspace,
         phase_momentum=phase_momentum,
         compact_arithmetic=compact_arithmetic,
+        pressure_transport=pressure_transport,
     )
     opts = dict(banks=banks, for_observable=observable is not None)
     registers = program.bits(bank_count(steps, storage, **opts) - 1)

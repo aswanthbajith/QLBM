@@ -17,6 +17,7 @@ from qlbm.multiphase.kernels.basis import append_gates
 
 def check(name):
     circuits = {
+        "floor_product": lambda: product(2, 1, compact=True, floor=True),
         "signed_half": lambda: rounded_shift(4, 3, 1),
         "donor_split": lambda: split_word(3),
         "signed_product": lambda: product(2, 1, True, compact=True),
@@ -39,12 +40,15 @@ def check(name):
     if name == "signed_half":
         signed = (address % 16 + 8) % 16 - 8
         target ^= (((signed + 1) // 2) % 16) << 4
-    elif name == "signed_product":
+    elif name in ("signed_product", "floor_product"):
         a = ((address & 3) + 2) % 4 - 2
         b = (((address >> 2) & 3) + 2) % 4 - 2
         raw = a * b
-        target ^= (((raw + 1) // 2) % 4) << 4
-        target ^= (raw % 2) << 6
+        if name == "signed_product":
+            target ^= (((raw + 1) // 2) % 4) << 4
+            target ^= (raw % 2) << 6
+        else:
+            target ^= ((raw // 2) % 4) << 4
     else:
         values = (address >> 1) & 7
         target ^= np.where(address & 1, values << 4, values << 7)

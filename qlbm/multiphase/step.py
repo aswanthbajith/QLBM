@@ -14,7 +14,7 @@ from qlbm.multiphase.kernels.stencil import Stencil
 from qlbm.multiphase.kernels.polynomial import InterfacePolynomial
 from qlbm.multiphase.kernels.normal import ConnectedInterface
 from .network import Tape, Route
-from .gates import boolean_or
+from .gates import boolean_or, divide, product
 
 
 @dataclass(frozen=True)
@@ -106,7 +106,7 @@ def projection_rows():
     return rows
 
 
-def forces(t, cfg, blocks, f, h, *, share_faces=False):
+def forces(t, cfg, blocks, f, h, *, share_faces=False, link_pressure=False):
     macros, stencil, grad_only, poly, source, predictor, corrector, _, _ = blocks
     t.stage = "moments and material coupling"
     alpha, pressure, jx, jy, jz, rho, mu = t.call(macros, *f, *h)
@@ -141,8 +141,11 @@ def forces(t, cfg, blocks, f, h, *, share_faces=False):
     for axis in range(3):
         coefficients = stencil_weights * C19[1:, axis]
         relative.append(t.scale(dot(t, coefficients, contrast), Fraction(1, 6)))
-        face = t.scale(dot(t, coefficients, weighted_pressure), Fraction(-1, 36))
-        base.append(t.add(face, capillary[axis]))
+        if link_pressure:
+            base.append(capillary[axis])
+        else:
+            face = t.scale(dot(t, coefficients, weighted_pressure), Fraction(-1, 36))
+            base.append(t.add(face, capillary[axis]))
 
     t.stage = "velocity predictor and viscous stress"
     j = (jx, jy, jz)
@@ -174,7 +177,16 @@ def forces(t, cfg, blocks, f, h, *, share_faces=False):
     for axis in range(3):
         pos = t.scale(connected[3 + 2 * axis], 1 / (2 * cfg.xi))
         phase_source.extend((pos, t.scale(pos, -1)))
-    return alpha, pressure, velocity, shear_rate, hydro_source, phase_source
+    return (
+        alpha,
+        pressure,
+        velocity,
+        shear_rate,
+        hydro_source,
+        phase_source,
+        rho,
+        weighted_pressure,
+    )
 
 
 def collide_hydro(t, f, eq, src, rate):
@@ -213,7 +225,7 @@ def collide_phase(t, h, alpha, eq, src, tau):
     return [t.sub(alpha, t.add(*moving)), *moving]
 
 
-def flux_limiter(t, h, alpha):
+def flux_limiter(t, h, alpha, *, strict=False):
     """M20 face FCT in h variables, including the global no-correction branch."""
     zero, one = t.constant(0), t.constant(t.S)
     faces = []
@@ -225,7 +237,14 @@ def flux_limiter(t, h, alpha):
             axis=1
         )
         hi = t.route(hi, np.where(valid, np.arange(t.n), -1).astype(np.int32))
-        lo = t.scale(t.sub(alpha, t.neighbour(alpha, c)), Fraction(1, 8))
+        difference = t.sub(alpha, t.neighbour(alpha, c))
+        if strict:
+            # Truncate signed diffusion toward zero. The six total gains and
+            # losses fit the available capacity. A signed one-bit word is -1 or 0.
+            biased = t.lin((1, difference), (-7, difference[-1:]))
+            lo = t.fit(biased[3:], t.width)
+        else:
+            lo = t.scale(difference, Fraction(1, 8))
         faces.append((c, hi, lo, t.sub(hi, lo)))
 
     def incoming(x, c):
@@ -237,7 +256,7 @@ def flux_limiter(t, h, alpha):
         )
 
     high, low = divergence(1), divergence(2)
-    tol = int(Fraction(1, 10**14) * t.S)
+    tol = 0 if strict else int(Fraction(1, 10**14) * t.S)
     outside = t.call(
         boolean_or(), t.lt(high, t.constant(-tol)), t.lt(t.constant(t.S + tol), high)
     )[0]
@@ -252,7 +271,11 @@ def flux_limiter(t, h, alpha):
     def budget(capacity, demand):
         cap = t.maximum(capacity, zero)
         # Keep the quotient in [0,1] even for a one-tick demand.
-        q = t.div(t.minimum(cap, demand), t.maximum(demand, t.constant(1)))
+        q = t.call(
+            divide(t.width, t.k, truncate=strict),
+            t.minimum(cap, demand),
+            t.maximum(demand, t.constant(1)),
+        )[0]
         return t.where(t.lt(cap, demand), q, one)
 
     rp = budget(t.sub(one, low), t.add(*plus))
@@ -262,10 +285,24 @@ def flux_limiter(t, h, alpha):
     for i, (c, _, _, d) in enumerate(faces):
         forward = t.minimum(rm, t.neighbour(rp, c))
         reverse = t.minimum(rp, t.neighbour(rm, c))
-        factor = t.where(t.lt(d, zero), reverse, forward)
-        half_change = t.scale(t.sub(t.mul(factor, d), d), Fraction(1, 2))
-        correction = t.where(active, half_change, zero)
-        inc = incoming(correction, c)
+        negative = t.lt(d, zero)
+        factor = t.where(negative, reverse, forward)
+        if strict:
+            magnitude = t.where(negative, t.scale(d, -1), d)
+            allowed = t.call(
+                product(t.width, t.k, compact=t.compact_arithmetic, floor=True),
+                factor,
+                magnitude,
+            )[0]
+            change = t.sub(t.where(negative, t.scale(allowed, -1), allowed), d)
+            change = t.where(active, change, zero)
+            correction = t.scale(change, Fraction(1, 2))
+            # Preserve the full face flux on odd ticks.
+            inc = incoming(t.sub(change, correction), c)
+        else:
+            half_change = t.scale(t.sub(t.mul(factor, d), d), Fraction(1, 2))
+            correction = t.where(active, half_change, zero)
+            inc = incoming(correction, c)
         out[1 + 2 * i] = t.add(h[1 + 2 * i], correction)
         out[2 + 2 * i] = t.sub(h[2 + 2 * i], inc)
         rest = t.lin((1, rest), (-1, correction), (1, inc))
@@ -283,6 +320,7 @@ def build(
     recycle_workspace=False,
     phase_momentum="baseline",
     compact_arithmetic=False,
+    pressure_transport="original",
 ):
     """Compile for a fixed closed lattice. Geometry and physical constants are public.
 
@@ -291,14 +329,18 @@ def build(
     """
     if phase_momentum not in ("baseline", "centered", "donor"):
         raise ValueError("unknown phase momentum scheme")
+    if pressure_transport not in ("original", "balanced"):
+        raise ValueError("unknown pressure transport")
+    link_pressure = pressure_transport == "balanced" and config.ratio != 1
     t = Tape(shape, k, compact_arithmetic=compact_arithmetic)
     t.phase_momentum = phase_momentum
+    t.pressure_transport = pressure_transport
     shape, k = t.shape, t.k
     config.check(k)
     blocks = kernels(k, config)
     f, h = t.inputs[:19], t.inputs[19:]
-    alpha, pressure, u, rate, sf, sh = forces(
-        t, config, blocks, f, h, share_faces=share_faces
+    alpha, pressure, u, rate, sf, sh, rho, weighted = forces(
+        t, config, blocks, f, h, share_faces=share_faces, link_pressure=link_pressure
     )
     t.stage = "D3Q19 equilibrium and MRT collision"
     eq = [t.scale(v, Fraction(1, 72)) for v in t.call(blocks[-2], pressure, *u)]
@@ -319,12 +361,24 @@ def build(
     eq_h = [t.scale(v, Fraction(1, 8)) for v in t.call(blocks[-1], alpha, *u)]
     hh = collide_phase(t, h, alpha, eq_h, sh, config.tau_phase)
     t.stage = "bounded conservative transport"
-    hh, active = flux_limiter(t, hh, alpha)
+    hh, active = flux_limiter(t, hh, alpha, strict=pressure_transport == "balanced")
     t.limiter_flag = active
+    arrival = new_rho = None
+    if link_pressure:
+        from .phase_momentum import pressure_arrival
+
+        arrival, new_rho = pressure_arrival(t, config, hh, pressure, rho, weighted)
     if phase_momentum != "baseline" and config.ratio != 1:
         from .phase_momentum import couple
 
-        ff = couple(t, config, ff, hh, alpha, u, phase_momentum)
+        ff = couple(
+            t, config, ff, hh, alpha, u, phase_momentum, arrival=arrival, rho=new_rho
+        )
+    elif arrival is not None:
+        from .phase_momentum import _propagate
+
+        incoming = _propagate(t, arrival, inverse=True)
+        ff = [t.add(v, d) for v, d in zip(ff, incoming, strict=True)]
     for src, dst in zip(ff + hh, t.outputs, strict=True):
         t.post.append(
             Route(np.asarray(t.fit(src, t.pw), np.int32), np.asarray(dst, np.int32))

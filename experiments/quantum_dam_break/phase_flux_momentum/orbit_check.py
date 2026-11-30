@@ -12,6 +12,22 @@ from milestone38.dam_break import write_status
 from qlbm.multiphase.network import unpack
 
 
+def _phase_mass(bits, sites):
+    """Sum signed phase words, masking unused bits in the final packed lane."""
+    phase = bits[19:]
+    tail = sites % 64
+    if tail:
+        counts = np.bitwise_count(phase[:, :, :-1]).sum(axis=(0, 2), dtype=np.int64)
+        counts += np.bitwise_count(phase[:, :, -1] & np.uint64((1 << tail) - 1)).sum(
+            axis=0, dtype=np.int64
+        )
+    else:
+        counts = np.bitwise_count(phase).sum(axis=(0, 2), dtype=np.int64)
+    return sum(int(c) << i for i, c in enumerate(counts[:-1])) - (
+        int(counts[-1]) << (len(counts) - 1)
+    )
+
+
 def compare(reference_dir, compact_dir, reference_history=None):
     """Check packed population banks and bind each endpoint to both decoded archives."""
     dirs = [Path(reference_dir), Path(compact_dir)]
@@ -60,8 +76,13 @@ def compare(reference_dir, compact_dir, reference_history=None):
                     f"unequal or truncated population bank at step {index}"
                 )
             raw_sha.update(a)
+            bits = np.frombuffer(a, dtype="<u8").reshape(26, width, lanes)
+            mass = _phase_mass(bits, sites)
+            if index == 0:
+                initial_mass = mass
+            elif mass != initial_mass:
+                raise ValueError(f"phase mass differs at step {index}")
             if index in (0, steps):
-                bits = np.frombuffer(a, dtype="<u8").reshape(26, width, lanes)
                 ticks = np.stack([unpack(row, sites) for row in bits]).reshape(
                     26, *shape
                 )
@@ -84,6 +105,8 @@ def compare(reference_dir, compact_dir, reference_history=None):
         evolved_population_words=steps * 26 * sites,
         initial_population_words=26 * sites,
         disagreed=0,
+        phase_mass_initial_ticks=str(initial_mass),
+        maximum_phase_mass_drift_ticks=0,
         raw_gate_journal_sha256=raw_sha.hexdigest(),
         method="Byte comparison of both complete packed gate journals, including padding. Both endpoint banks matched their decoded field archives.",
     )

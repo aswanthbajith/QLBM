@@ -196,14 +196,14 @@
       "forward_calls": 14795,
       "timestep_oracle_applications": 29590,
       "measured_bits": 60,
-      "logical_qubits": 482664518,
+      "logical_qubits": 495738950,
       "population_qubits": 130351104,
-      "temporary_qubits": 352313354,
+      "temporary_qubits": 365387786,
       "gates": {
-        "X": 10526033182720,
-        "CNOT": 3098780747481856,
-        "Toffoli": 1884666073640960,
-        "depth_bound": 386110299412
+        "X": 10691562956800,
+        "CNOT": 3105081241551616,
+        "Toffoli": 1886766238330880,
+        "depth_bound": 386756900092
       },
       "observable": {
         "measured_bits": 60,
@@ -216,7 +216,14 @@
       },
       "preparation_included": false,
       "previous_clean_calls_each_way": null,
-      "assumed_exact_Toffoli_T_count": 13192662515486720
+      "assumed_exact_Toffoli_T_count": 13207363668316160,
+      "known_basis_preparation_X": 3569418,
+      "gates_with_preparation": {
+        "X": 10691566526218,
+        "CNOT": 3105081241551616,
+        "Toffoli": 1886766238330880,
+        "depth_bound": 386756900093
+      }
     },
     {
       "steps": 1280,
@@ -224,14 +231,14 @@
       "forward_calls": 11406,
       "timestep_oracle_applications": 22812,
       "measured_bits": 60,
-      "logical_qubits": 493527110,
+      "logical_qubits": 506601542,
       "population_qubits": 141213696,
-      "temporary_qubits": 352313354,
+      "temporary_qubits": 365387786,
       "gates": {
-        "X": 8114899255296,
-        "CNOT": 2388962028132864,
-        "Toffoli": 1452957163646976,
-        "depth_bound": 297666414152
+        "X": 8242512138240,
+        "CNOT": 2393819306629632,
+        "Toffoli": 1454576256479232,
+        "depth_bound": 298164901976
       },
       "observable": {
         "measured_bits": 60,
@@ -244,7 +251,14 @@
       },
       "preparation_included": false,
       "previous_clean_calls_each_way": 26741,
-      "assumed_exact_Toffoli_T_count": 10170700145528832
+      "assumed_exact_Toffoli_T_count": 10182033795354624,
+      "known_basis_preparation_X": 3569418,
+      "gates_with_preparation": {
+        "X": 8242515707658,
+        "CNOT": 2393819306629632,
+        "Toffoli": 1454576256479232,
+        "depth_bound": 298164901977
+      }
     },
     {
       "steps": 1280,
@@ -252,14 +266,14 @@
       "forward_calls": 2497,
       "timestep_oracle_applications": 4994,
       "measured_bits": 60,
-      "logical_qubits": 1047519302,
+      "logical_qubits": 1060593734,
       "population_qubits": 695205888,
-      "temporary_qubits": 352313354,
+      "temporary_qubits": 365387786,
       "gates": {
-        "X": 1776512663552,
-        "CNOT": 522991248941312,
-        "Toffoli": 318081188687872,
-        "depth_bound": 65165212092
+        "X": 1804449658880,
+        "CNOT": 524054603702528,
+        "Toffoli": 318435640274944,
+        "depth_bound": 65274340980
       },
       "observable": {
         "measured_bits": 60,
@@ -272,7 +286,14 @@
       },
       "preparation_included": false,
       "previous_clean_calls_each_way": 4993,
-      "assumed_exact_Toffoli_T_count": 2226568320815104
+      "assumed_exact_Toffoli_T_count": 2229049481924608,
+      "known_basis_preparation_X": 3569418,
+      "gates_with_preparation": {
+        "X": 1804453228298,
+        "CNOT": 524054603702528,
+        "Toffoli": 318435640274944,
+        "depth_bound": 65274340981
+      }
     },
     {
       "steps": 1280,
@@ -280,14 +301,14 @@
       "forward_calls": 1280,
       "timestep_oracle_applications": 2560,
       "measured_bits": 60,
-      "logical_qubits": 14267293766,
+      "logical_qubits": 14280368198,
       "population_qubits": 13914980352,
-      "temporary_qubits": 352313354,
+      "temporary_qubits": 365387786,
       "gates": {
-        "X": 910667284480,
-        "CNOT": 268093231399936,
-        "Toffoli": 163053232517120,
-        "depth_bound": 33404749312
+        "X": 924988211200,
+        "CNOT": 268638323147776,
+        "Toffoli": 163234929766400,
+        "depth_bound": 33460690432
       },
       "observable": {
         "measured_bits": 60,
@@ -300,7 +321,14 @@
       },
       "preparation_included": false,
       "previous_clean_calls_each_way": 2559,
-      "assumed_exact_Toffoli_T_count": 1141372627619840
+      "assumed_exact_Toffoli_T_count": 1142644508364800,
+      "known_basis_preparation_X": 3569418,
+      "gates_with_preparation": {
+        "X": 924991780618,
+        "CNOT": 268638323147776,
+        "Toffoli": 163234929766400,
+        "depth_bound": 33460690433
+      }
     }
   ]
 }

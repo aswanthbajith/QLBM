@@ -32,19 +32,20 @@ def spec(block, v):
         a = v.astype(object).T
         if item[0] == "linear":
             out = sum(c * x for c, x in zip(item[1], a, strict=True))
-        elif item[0] in ("product", "product_tie"):
+        elif item[0] in ("product", "product_tie", "product_floor"):
             s = 1 << item[1]
             raw = a[0] * a[1]
-            out = (raw + s // 2) // s
+            out = (raw + (0 if item[0] == "product_floor" else s // 2)) // s
             if item[0] == "product_tie":
                 return np.column_stack((out, raw % s == s // 2))
         elif item[0] == "scale":
             s = 1 << item[1]
             out = (a[0] * item[2] + s // 2) // s
-        elif item[0] == "divide":
+        elif item[0] in ("divide", "divide_truncated"):
             if np.any(a[1] <= 0):
                 raise ZeroDivisionError("nonpositive denominator")
-            out = np.sign(a[0]) * ((abs(a[0]) * (1 << item[1]) + a[1] // 2) // a[1])
+            bias = 0 if item[0] == "divide_truncated" else a[1] // 2
+            out = np.sign(a[0]) * ((abs(a[0]) * (1 << item[1]) + bias) // a[1])
         elif item[0] == "split_word":
             return np.column_stack((np.where(a[0], a[1], 0), np.where(a[0], 0, a[1])))
         elif item[0] == "choose":

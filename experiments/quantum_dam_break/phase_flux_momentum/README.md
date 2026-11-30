@@ -1,5 +1,7 @@
 # Transporting momentum with the phase current
 
+[Current research state and pressure-balance results](RESEARCH_STATE.md)
+
 Each cell holds nineteen signed hydrodynamic population words and seven signed phase population words. A perturbation can change the current across a face while leaving the phase fraction and every hydrodynamic input unchanged. This branch carries the limited phase current into the next hydrodynamic population bank. The preserved M28-based pressure and MRT formulation is available with `phase_momentum="baseline"`. Select `"donor"` for the corrected experiment or `"centered"` for the centered comparison.
 
 ## What the new operator computes

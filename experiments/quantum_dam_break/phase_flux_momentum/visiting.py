@@ -5,7 +5,7 @@ from collections import deque
 from pathlib import Path
 
 import numpy as np
-from milestone38.dam_break import write_status
+from milestone38.dam_break import initial_conditions, write_status
 from milestone38.integer_check import block_reference
 from milestone38.validation import fixture
 
@@ -160,21 +160,33 @@ def measure(n, b):
 
 def ledger():
     cfg = Physics(nu_liquid=2.682408846068862e-6, sigma=4.971410711330917e-6)
+    shape = (16, 16, 32)
+    values, offset, _ = initial_conditions(shape, cfg)
     t = build(
-        (16, 16, 32),
+        shape,
         cfg,
         48,
+        offset,
         share_faces=True,
         recycle_workspace=True,
         phase_momentum="donor",
         compact_arithmetic=True,
     )
+    bits = t.bits(1)
+    t.initialize(bits, quantize(values, t.k))
+    prep = int(np.bitwise_count(bits[: t.bank]).sum())
     flux = PhasePlaneFlux(t.shape, t.k, "x", 15)
     rows = []
     for b in (12, 13, 64, 1281):
         rec = readout_resources(t, 1280, flux, banks=b)
         rec["previous_clean_calls_each_way"] = plan(1280, b).calls if b >= 13 else None
         rec["assumed_exact_Toffoli_T_count"] = 7 * rec["gates"]["Toffoli"]
+        rec["known_basis_preparation_X"] = prep
+        rec["gates_with_preparation"] = {
+            **rec["gates"],
+            "X": rec["gates"]["X"] + prep,
+            "depth_bound": rec["gates"]["depth_bound"] + 1,
+        }
         rows.append(rec)
     cases = schedule_checks()
     return dict(

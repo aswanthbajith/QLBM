@@ -318,6 +318,19 @@ def test_packed_orbit_detects_interior_corruption(tmp_path):
     with pytest.raises(ValueError, match="at step 1"):
         compare(*runs)
 
+    # Independent conservation detects a shared bad bit in two otherwise matching journals.
+    for directory in runs:
+        with (directory / "history.u64").open("r+b") as stream:
+            bank_bytes = result["bytes_per_journal"] // 4
+            stream.seek(bank_bytes)
+            stream.write(bytes([value]))
+            stream.seek(bank_bytes + 19 * 51 * 8)
+            raw = stream.read(1)[0]
+            stream.seek(-1, 1)
+            stream.write(bytes([raw ^ 1]))
+    with pytest.raises(ValueError, match="phase mass"):
+        compare(*runs)
+
 
 def test_readout_checkpoints_and_budget():
     from phase_flux_momentum.visiting import schedule_checks

@@ -136,7 +136,8 @@ def pull(values, directions):
     return out
 
 
-def collide(populations, cfg, background_offset=None):
+def macroscopic(populations, cfg, *, link_pressure=False, paired_capillary=False):
+    """Compute the half-force velocity and acceleration independently of the gates."""
     f, h = populations[:19], populations[19:]
     a, p = h.sum(axis=0), f.sum(axis=0)
     j = np.einsum("id,i...->d...", C, f)
@@ -149,18 +150,45 @@ def collide(populations, cfg, background_offset=None):
         - 1.5 * cfg.sigma * cfg.xi * lap
     )
     accel = chemical * grad / rho
+    if paired_capillary:
+        accel = np.zeros_like(j)
+        grid = np.indices(a.shape)
     accel[2] -= cfg.gravity
     density_grad = np.zeros_like(j)
     for c, w in zip(C[1:], W[1:]):
         d = shifted(rho, c)
         q = w * (d - rho) / (d + rho)
         v = c[:, None, None, None] * q
-        accel -= v * (shifted(p, c) + p)
+        if not link_pressure:
+            accel -= v * (shifted(p, c) + p)
+        if paired_capillary:
+            valid = np.ones(a.shape, bool)
+            for axis, offset in enumerate(c[::-1]):
+                valid &= (grid[axis] + offset >= 0) & (
+                    grid[axis] + offset < a.shape[axis]
+                )
+            jump = (shifted(a, c) - a) * (shifted(chemical, c) + chemical) / 2
+            accel += 6 * w * c[:, None, None, None] * (jump * valid / (d + rho))
         density_grad += 6 * v
     predictor = j + 0.5 * accel
     du = np.stack([derivatives(u)[0] for u in predictor])
     accel += nu * np.einsum("ij...,j...->i...", du + du.swapaxes(0, 1), density_grad)
     u = j + 0.5 * accel
+    return a, p, nu, grad, accel, u
+
+
+def collide(
+    populations,
+    cfg,
+    background_offset=None,
+    *,
+    link_pressure=False,
+    paired_capillary=False,
+):
+    f, h = populations[:19], populations[19:]
+    a, p, nu, grad, accel, u = macroscopic(
+        populations, cfg, link_pressure=link_pressure, paired_capillary=paired_capillary
+    )
     cu = np.einsum("id,d...->i...", C, u)
     eq = W[:, None, None, None] * (
         p + 3 * cu + 4.5 * cu**2 - 1.5 * np.sum(u * u, axis=0)

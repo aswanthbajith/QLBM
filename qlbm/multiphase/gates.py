@@ -34,7 +34,7 @@ def combination(width, coefficients):
     return c
 
 
-def _baugh_wooley(circuit, width, k):
+def _baugh_wooley(circuit, width, k, rounding_bias):
     """Accumulate complemented signed partial products modulo 2**(k+width)."""
     if not 1 <= k < width:
         raise ValueError("require 1 <= fractional bits < word width")
@@ -44,7 +44,7 @@ def _baugh_wooley(circuit, width, k):
     carry = circuit.alloc(1)[0]
     # Complement the single-sign partials. Their bias is 2**w - 2**(2*w-1).
     # The second power vanishes modulo 2**(w+k). Include nearest rounding.
-    circuit.const((1 << width) + (1 << (k - 1)), acc)
+    circuit.const((1 << width) + rounding_bias, acc)
     for j, control in enumerate(b):
         dst = acc[j : j + width + 2]
         start = len(circuit.g)
@@ -59,18 +59,24 @@ def _baugh_wooley(circuit, width, k):
 
 
 @lru_cache(maxsize=32)
-def product(width, k, with_tie=False, *, compact=False):
+def product(width, k, with_tie=False, *, compact=False, floor=False):
     """Signed rounded product, optionally exporting the exact halfway flag."""
     c = Circuit([width, width], [width, 2] if with_tie else [width])
     a, b = c.ins
-    c.integer_spec = ("product_tie" if with_tie else "product", k)
+    if with_tie and floor:
+        raise ValueError("halfway flags require nearest rounding")
+    bias = 0 if floor else 1 << (k - 1)
+    c.integer_spec = (
+        "product_floor" if floor else "product_tie" if with_tie else "product",
+        k,
+    )
     if compact:
-        acc, temp = _baugh_wooley(c, width, k)
+        acc, temp = _baugh_wooley(c, width, k, bias)
     else:
         acc = c.alloc(2 * width)
         temp = c.alloc(len(acc))
         carry = c.alloc(1)[0]
-        c.const(1 << (k - 1), acc)
+        c.const(bias, acc)
         for j, ctrl in enumerate(b):
             dst = acc[j:]
             src = (a + [a[-1]] * len(dst))[: len(dst)]
@@ -177,7 +183,7 @@ def split_word(width):
 
 
 @lru_cache(maxsize=16)
-def divide(width, k):
+def divide(width, k, *, truncate=False):
     """Signed numerator and positive denominator. Nearest, ties away from zero.
 
     The mathematical range is |round(A*2**k/D)| < 2**(width-1).
@@ -185,7 +191,7 @@ def divide(width, k):
     """
     c = Circuit([width, width], [width])
     numerator, denominator = c.ins
-    c.integer_spec = ("divide", k)
+    c.integer_spec = ("divide_truncated" if truncate else "divide", k)
     sign = numerator[-1]
     magnitude, quotient = c.alloc(width), c.alloc(width)
     remainder = c.alloc(2 * width + 2)
@@ -197,7 +203,8 @@ def divide(width, k):
     c.add(tmp[:width], magnitude, carry)
     c.cx(sign, tmp[0])
     _copy(c, magnitude, remainder[k : k + width])
-    c.add_word(denominator[1:], remainder, tmp, carry)
+    if not truncate:
+        c.add_word(denominator[1:], remainder, tmp, carry)
     for j in reversed(range(width)):
         dst = remainder[j : j + width + 2]
         c.add_word(denominator, dst, tmp[: len(dst)], carry, subtract=True)
