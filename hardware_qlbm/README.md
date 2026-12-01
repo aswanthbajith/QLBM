@@ -34,6 +34,14 @@ The exact comparison, 17-qubit one-step resource accounting, and limitations are
 
 Run `python3 collision_increment.py` for the 128-case D1Q3 reference study; its current outputs go to `increment_results/collision_verified/`. Run `python3 dam_increment.py` and the export command in `STREAMING_OPTIMIZATION.md` for the 12-step factored full-link run. The milestone status and probability-versus-physical-mass accounting are summarized in [`RESEARCH_STATUS.md`](RESEARCH_STATUS.md).
 
+The D1Q3 two-phase BGK assumptions, local mass and mixture-momentum derivation, channel dilation, and physical limits are detailed in [`D1Q3_COLLISION_MODEL.md`](D1Q3_COLLISION_MODEL.md). The adaptive target is classically computed before its stochastic map is dilated into a quantum channel.
+
+## Five-qubit D1Q3 transport preparation
+
+Run `python3 qpu_transport.py` to prepare a local, measurement-ready five-qubit circuit suite for three mixed-phase population profiles at zero, one, two, and three periodic-streaming steps. The profiles cover equal phase mass, a 10:1 ratio, and a 1000:1.2 high-contrast encoding case. The exporter writes logical circuits, NPZ/CSV data, and an exact-reference report to `increment_results/qpu_transport/`. It does not submit a job. The phase-balanced encoding uses known external phase-mass scales; it does not infer or enforce physical mass conservation.
+
+The optional IBM path is documented in [`QPU_TRANSPORT.md`](QPU_TRANSPORT.md). `--backend BACKEND` only checks and transpiles for that explicitly selected backend. A physical submission additionally requires `--submit`. The current environment lacks Qiskit and Qiskit Runtime, so no backend is available locally and this adapter has not been SDK-tested.
+
 ## Actual IBM hardware execution
 
 Install optional dependencies in a supported local environment:

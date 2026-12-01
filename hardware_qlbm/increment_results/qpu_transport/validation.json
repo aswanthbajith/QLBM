@@ -1,0 +1,76 @@
+{
+  "scope": "five-qubit D1Q3 state preparation and periodic transport only; collision is intentionally excluded",
+  "execution": "local NumPy logical-gate statevector against an independent coordinate-index classical reference; no QPU",
+  "status": "Numerically validated",
+  "case_count": 12,
+  "scenario_count": 3,
+  "steps_per_scenario": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "encoding": {
+    "address": "index = 8*x + 2*velocity + phase; q0=phase, q1:q2=velocity, q3:q4=position",
+    "velocity_codes": {
+      "0": "rest",
+      "1": "left",
+      "2": "right",
+      "3": "invalid; circuit leaves it unchanged"
+    },
+    "phase_balancing": "each nonempty phase is normalized to quantum probability 1/2; decode each phase with 2 times its known physical phase mass"
+  },
+  "exact_streaming_checks": {
+    "all_five_qubit_basis_states_checked": 32,
+    "valid_d1q3_basis_states_checked": 24,
+    "invalid_direction_basis_states_checked": 8,
+    "invalid_direction_encoding": "direction code 3 is identity under the circuit and reference",
+    "single_step_inverse_checked_on_all_basis_states": true,
+    "four_periodic_steps_identity_checked_on_all_basis_states": true,
+    "valid_complex_superposition_steps_checked": 4,
+    "valid_complex_superposition_max_amplitude_error": 0.0
+  },
+  "max_probability_abs_error_vs_classical_reference": 4.163336342344337e-17,
+  "max_population_abs_error_after_physical_mass_decode": 4.263256414560601e-14,
+  "max_total_variation_distance": 1.0408340855860843e-16,
+  "logical_resource_scope": "state-preparation and controlled-X logical gate list; terminal measurement is recorded separately; no native synthesis or routing claim",
+  "measurement_bits_per_circuit": 5,
+  "native_qiskit_synthesis": {
+    "qiskit_installed": false,
+    "qiskit_ibm_runtime_installed": false,
+    "status": "Blocked by an identified technical limitation",
+    "backend_query": "not run; local SDK/runtime is unavailable",
+    "physical_job_id": null
+  },
+  "noisy_simulation": "Not implemented",
+  "physical_hardware": "Blocked by an identified technical limitation",
+  "sampling_design": {
+    "large_contrast_case": "mixed_mass_contrast_1000_to_1p2",
+    "physical_phase_masses": [
+      1000.0,
+      1.2
+    ],
+    "natural_total_mass_gas_probability": 0.0011985617259288853,
+    "phase_balanced_quantum_probability_per_phase": 0.5,
+    "shots_for_comparison": 8192,
+    "expected_natural_gas_counts": 9.818617658809428,
+    "expected_balanced_gas_counts": 4096.0,
+    "expected_count_95pct_wilson_interval_natural_gas_probability": [
+      0.0006476494597471066,
+      0.0022170587287018376
+    ],
+    "expected_count_95pct_wilson_interval_balanced_phase_probability": [
+      0.4891751641095471,
+      0.5108248358904529
+    ],
+    "minimum_shots_for_5pct_relative_95pct_wilson_halfwidth_natural_gas": 1344430,
+    "minimum_shots_for_5pct_relative_95pct_wilson_halfwidth_phase_balanced": 1533,
+    "interpretation": "Balanced encoding increases small-phase samples only when phase masses are known for decoding; this is a sampling comparison, not a quantum-advantage result."
+  },
+  "limitations": [
+    "This experiment contains state preparation, periodic streaming, and final measurement only; it has no collision or adaptive time-step feedback.",
+    "Per-phase decoding assumes known physical phase masses. Balanced quantum probability does not prove physical mass conservation.",
+    "Logical gate counts and ASAP depth are not native hardware resource estimates.",
+    "No noise model, backend calibration, physical job, or QPU measurement was used."
+  ]
+}
