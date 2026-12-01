@@ -334,7 +334,12 @@ def prepare_suite() -> tuple[list[dict[str, object]], dict[str, object], dict[st
 
 
 def analyze_counts(counts: np.ndarray, spec: dict[str, object]) -> dict[str, object]:
-    """Analyze 32 raw five-bit outcomes without invalid-state renormalization."""
+    """Analyze raw outcomes without invalid-state renormalization or postselection.
+
+    Momentum intervals use a pointwise normal approximation with the empirical
+    multinomial variance of the per-shot physical-momentum score. They are
+    diagnostic intervals, not a device-noise model or hardware result.
+    """
     counts = np.asarray(counts, dtype=np.int64)
     if counts.shape != (32,) or np.any(counts < 0):
         raise ValueError("counts must be a nonnegative vector of 32 basis outcomes")
@@ -342,7 +347,10 @@ def analyze_counts(counts: np.ndarray, spec: dict[str, object]) -> dict[str, obj
     if shots <= 0:
         raise ValueError("at least one shot is required")
     observed = counts / float(shots)
-    valid = np.array([((index >> 1) & 3) != 3 for index in range(32)])
+    addresses = np.arange(32)
+    phases = addresses & 1
+    directions = (addresses >> 1) & 3
+    valid = directions != 3
     masses = np.asarray(spec["phase_masses"], dtype=np.float64)
     ideal = np.asarray(spec["ideal_probability"], dtype=np.float64)
     decoded = c.unflat1(e.decode(observed * valid, masses, balanced=True))
@@ -351,13 +359,59 @@ def analyze_counts(counts: np.ndarray, spec: dict[str, object]) -> dict[str, obj
     for phase in (0, 1):
         low, high = wilson_interval(phase_counts[phase], shots)
         phase_intervals.append([float(2.0 * masses[phase] * low), float(2.0 * masses[phase] * high)])
+
+    reference = np.asarray(spec["classical_reference_populations_x_v_phase"], dtype=np.float64)
+    if reference.shape != (4, 3, 2):
+        raise ValueError("classical reference populations must have shape (4, 3, 2)")
+    expected_phase_masses = reference.sum(axis=(0, 1))
+    expected_phase_momenta = np.einsum("xvp,v->p", reference, c.C)
+    observed_phase_masses = decoded.sum(axis=(0, 1))
+    observed_phase_momenta = np.einsum("xvp,v->p", decoded, c.C)
+
+    velocity = np.array([0.0, -1.0, 1.0, 0.0])[directions]
+    phase_momentum_scores = []
+    for phase in (0, 1):
+        in_phase = (phases == phase) & valid
+        scale = 2.0 * masses[phase]
+        phase_momentum_scores.append(np.where(in_phase, scale * velocity, 0.0))
+
+    def normal_mean_interval(score: np.ndarray) -> list[float]:
+        mean = float(np.dot(observed, score))
+        second_moment = float(np.dot(observed, score * score))
+        standard_error = math.sqrt(max(0.0, second_moment - mean * mean) / shots)
+        return [mean - Z_95 * standard_error, mean + Z_95 * standard_error]
+
+    phase_momentum_intervals = [normal_mean_interval(score) for score in phase_momentum_scores]
+    mixture_momentum_score = phase_momentum_scores[0] + phase_momentum_scores[1]
+    mixture_momentum_interval = normal_mean_interval(mixture_momentum_score)
+    expected_mixture_momentum = float(expected_phase_momenta.sum())
+    observed_mixture_momentum = float(observed_phase_momenta.sum())
+    distribution_fidelity = float(np.square(np.sqrt(observed * ideal).sum()))
     return {
         "shots": shots,
         "marginal_counts": counts.tolist(),
         "invalid_probability": float(observed[~valid].sum()),
         "total_variation_distance_vs_ideal": float(0.5 * np.abs(observed - ideal).sum()),
+        "squared_bhattacharyya_fidelity_vs_ideal": distribution_fidelity,
         "decoded_phase_masses_without_postselection_renormalization": decoded.sum(axis=(0, 1)).tolist(),
+        "phase_mass_abs_error_vs_classical_reference": np.abs(observed_phase_masses - expected_phase_masses).tolist(),
         "phase_mass_pointwise_95pct_wilson_intervals": phase_intervals,
+        "phase_momenta_vs_classical_reference": {
+            "observed": observed_phase_momenta.tolist(),
+            "expected": expected_phase_momenta.tolist(),
+            "absolute_error": np.abs(observed_phase_momenta - expected_phase_momenta).tolist(),
+        },
+        "phase_momentum_pointwise_95pct_normal_intervals": phase_momentum_intervals,
+        "mixture_momentum_vs_classical_reference": {
+            "observed": observed_mixture_momentum,
+            "expected": expected_mixture_momentum,
+            "absolute_error": abs(observed_mixture_momentum - expected_mixture_momentum),
+        },
+        "mixture_momentum_pointwise_95pct_normal_interval": mixture_momentum_interval,
+        "momentum_interval_method": (
+            "pointwise normal approximation using empirical per-shot multinomial variance; "
+            "not adjusted for multiple comparisons"
+        ),
         "per_basis_probability_pointwise_95pct_wilson_intervals": [
             list(wilson_interval(int(successes), shots)) for successes in counts
         ],

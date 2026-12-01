@@ -71,6 +71,38 @@ class TestQPUTransport(unittest.TestCase):
         self.assertEqual(len(analysis["per_basis_probability_pointwise_95pct_wilson_intervals"]), 32)
         self.assertEqual(len(analysis["phase_mass_pointwise_95pct_wilson_intervals"]), 2)
         self.assertGreaterEqual(analysis["invalid_probability"], 0.0)
+        self.assertGreaterEqual(analysis["squared_bhattacharyya_fidelity_vs_ideal"], 0.0)
+        self.assertLessEqual(analysis["squared_bhattacharyya_fidelity_vs_ideal"], 1.0)
+        self.assertEqual(len(analysis["phase_mass_abs_error_vs_classical_reference"]), 2)
+        self.assertEqual(len(analysis["phase_momenta_vs_classical_reference"]["absolute_error"]), 2)
+        self.assertEqual(len(analysis["phase_momentum_pointwise_95pct_normal_intervals"]), 2)
+        self.assertLessEqual(
+            analysis["mixture_momentum_pointwise_95pct_normal_interval"][0],
+            analysis["mixture_momentum_pointwise_95pct_normal_interval"][1],
+        )
+
+    def test_count_analysis_keeps_invalid_shots_and_uses_physical_momentum_scale(self):
+        spec = next(spec for spec in self.specs if spec["scenario"] == "mixed_equal_phase_mass" and spec["steps"] == 0)
+        counts = np.zeros(32, dtype=np.int64)
+        counts[4] = 900  # x=0, right-moving liquid
+        counts[7] = 100  # invalid direction, gas; retained in the shot denominator
+        analysis = qt.analyze_counts(counts, spec)
+
+        self.assertEqual(analysis["shots"], 1000)
+        self.assertAlmostEqual(analysis["invalid_probability"], 0.1)
+        np.testing.assert_allclose(
+            analysis["decoded_phase_masses_without_postselection_renormalization"],
+            [1.8, 0.0],
+        )
+        np.testing.assert_allclose(
+            analysis["phase_momenta_vs_classical_reference"]["observed"],
+            [1.8, 0.0],
+        )
+        self.assertAlmostEqual(
+            analysis["mixture_momentum_vs_classical_reference"]["observed"],
+            1.8,
+        )
+        self.assertIn("empirical per-shot multinomial variance", analysis["momentum_interval_method"])
 
     def test_vti_frames_are_only_saved_integer_step_states(self):
         with tempfile.TemporaryDirectory(prefix="qlbm-vti-check-") as temporary:

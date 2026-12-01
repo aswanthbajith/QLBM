@@ -37,6 +37,12 @@ At a total of 8,192 shots, ordinary total-mass normalization of the `1000:1.2` c
 
 Using pointwise Wilson intervals, the recorded estimate for a 5% relative half-width is 1,344,430 shots with natural total-mass phase probability and 1,533 shots with balanced probability. This calculation assumes the phase masses used for decoding are known. It quantifies sampling only; it is not evidence of quantum advantage.
 
+## Raw-count analysis
+
+`analyze_counts` preserves the full shot count, including invalid direction outcomes. It reports invalid-state leakage, TVD, squared Bhattacharyya fidelity, phase mass estimates with pointwise Wilson intervals, and each phase's momentum and total mixture momentum against the independent classical reference. Decoding uses the externally supplied phase-mass scales and does not renormalize away invalid outcomes.
+
+Momentum intervals use a pointwise normal approximation with the empirical multinomial variance of each per-shot physical-momentum score. They are sampling diagnostics, are not adjusted for multiple comparisons, and do not model gate or readout noise. Unit tests use synthetic counts to check the analysis; they are not QPU measurements.
+
 ## Optional physical backend path
 
 With a locally installed, supported Qiskit/Qiskit Runtime environment and an authenticated account, the following commands first transpile for an explicitly selected backend; submission is a separate explicit action:
