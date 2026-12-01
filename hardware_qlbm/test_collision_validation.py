@@ -5,6 +5,7 @@ import numpy as np
 
 import collision_increment as collision
 import collision_validation as validation
+import collision_report_audit as artifact_audit
 
 
 class TestCollisionValidation(unittest.TestCase):
@@ -73,6 +74,12 @@ class TestCollisionValidation(unittest.TestCase):
         )
         self.assertLessEqual(witness["max_abs_error_vs_derived_polynomial"], 2e-14)
         self.assertEqual(len(witness["sample_t"]), 5)
+
+    def test_saved_416_case_report_recomputes_independently(self):
+        summary = artifact_audit.audit()
+        self.assertEqual(summary["case_count"], 416)
+        self.assertEqual(summary["statevector_case_count"], 64)
+        self.assertTrue(summary["artifact_metrics_match_report"])
 
 
 if __name__ == "__main__":

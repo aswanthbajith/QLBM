@@ -1,0 +1,2272 @@
+{
+  "generated_at_utc": "2026-12-01T17:08:32.474103+00:00",
+  "execution": "local Qiskit transpilation and statevector verification; no account or backend queried; no QPU job",
+  "status": "Locally verified",
+  "python_version": "3.13.18",
+  "packages": {
+    "qiskit": "2.6.2",
+    "qiskit_ibm_runtime": "0.52.1",
+    "numpy": "2.5.5"
+  },
+  "suite": {
+    "case_count": 12,
+    "streaming_cases": "0, 1, 2, and 3 consecutive periodic steps for each of three phase-mass scenarios",
+    "classical_updates_between_streaming_gates": false,
+    "measurement": "terminal only; each step count is a separate circuit prepared from the common initial field",
+    "logical_reference_status": "Numerically validated"
+  },
+  "compilation": {
+    "kind": "generic basis decomposition, with no backend Target or coupling map",
+    "basis_gates": [
+      "rz",
+      "sx",
+      "x",
+      "cx"
+    ],
+    "optimization_level": 2,
+    "seed_transpiler": 17,
+    "coupling_map": null,
+    "physical_qubit_mapping": null,
+    "routing_performed": false,
+    "routing_swaps": null,
+    "target_native_two_qubit_gate_count": null,
+    "generic_basis_two_qubit_gate": "cx; this is not claimed to be a selected backend's native gate",
+    "limitations": [
+      "No connectivity constraint was supplied, so no physical layout or routing overhead is measured.",
+      "Generic-basis CX counts and depth are SDK synthesis results, not backend-native resource estimates.",
+      "No gate-noise model, calibration, backend queue, or physical execution was used."
+    ]
+  },
+  "circuits": [
+    {
+      "name": "mixed_equal_phase_mass_stream_0",
+      "scenario": "mixed_equal_phase_mass",
+      "steps": 0,
+      "phase_masses": [
+        1.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 23,
+        "logical_depth_asap": 23,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 23,
+        "depth_including_measurements": 24,
+        "gate_count_excluding_measurements": 23,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 2,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 961,
+        "depth_including_measurements": 962,
+        "gate_count_excluding_measurements": 1323,
+        "one_qubit_gate_count": 921,
+        "two_qubit_gate_count": 402,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 589,
+          "cx": 402,
+          "sx": 238,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            0.19047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.023809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            0.07142857142857142,
+            0.10256410256410256
+          ],
+          [
+            0.14285714285714285,
+            0.02564102564102564
+          ],
+          [
+            0.047619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.023809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.11904761904761904,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            0.14285714285714285,
+            0.1282051282051282
+          ],
+          [
+            0.047619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.09523809523809523,
+            0.02564102564102564
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_equal_phase_mass_stream_1",
+      "scenario": "mixed_equal_phase_mass",
+      "steps": 1,
+      "phase_masses": [
+        1.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 27,
+        "logical_depth_asap": 27,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 2,
+          "X_controls_1": 2
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 27,
+        "depth_including_measurements": 28,
+        "gate_count_excluding_measurements": 27,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 4,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 2,
+          "cx": 2,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 983,
+        "depth_including_measurements": 984,
+        "gate_count_excluding_measurements": 1342,
+        "one_qubit_gate_count": 928,
+        "two_qubit_gate_count": 414,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 594,
+          "cx": 414,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.02564102564102564,
+        0.07142857142857144,
+        0.01282051282051282,
+        0.04761904761904762,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.03571428571428572,
+        0.05128205128205128,
+        0.011904761904761906,
+        0.08974358974358974,
+        0.02380952380952381,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.038461538461538464,
+        0.02380952380952381,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.07142857142857144,
+        0.0641025641025641,
+        0.011904761904761906,
+        0.0641025641025641,
+        0.05952380952380953,
+        0.02564102564102564,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            0.19047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.14285714285714285,
+            0.02564102564102564
+          ],
+          [
+            0.09523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            0.07142857142857142,
+            0.10256410256410256
+          ],
+          [
+            0.023809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.047619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.047619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            0.14285714285714285,
+            0.1282051282051282
+          ],
+          [
+            0.023809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.11904761904761904,
+            0.05128205128205128
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_equal_phase_mass_stream_2",
+      "scenario": "mixed_equal_phase_mass",
+      "steps": 2,
+      "phase_masses": [
+        1.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 31,
+        "logical_depth_asap": 31,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 4,
+          "X_controls_1": 4
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 31,
+        "depth_including_measurements": 32,
+        "gate_count_excluding_measurements": 31,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 6,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 4,
+          "cx": 4,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1001,
+        "depth_including_measurements": 1002,
+        "gate_count_excluding_measurements": 1366,
+        "one_qubit_gate_count": 940,
+        "two_qubit_gate_count": 426,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 606,
+          "cx": 426,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            0.19047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.023809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.11904761904761904,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            0.07142857142857142,
+            0.10256410256410256
+          ],
+          [
+            0.047619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.09523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.023809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            0.14285714285714285,
+            0.1282051282051282
+          ],
+          [
+            0.14285714285714285,
+            0.02564102564102564
+          ],
+          [
+            0.047619047619047616,
+            0.10256410256410256
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_equal_phase_mass_stream_3",
+      "scenario": "mixed_equal_phase_mass",
+      "steps": 3,
+      "phase_masses": [
+        1.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 35,
+        "logical_depth_asap": 35,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 6,
+          "X_controls_1": 6
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 35,
+        "depth_including_measurements": 36,
+        "gate_count_excluding_measurements": 35,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 8,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "ccx": 6,
+          "cx": 6,
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1019,
+        "depth_including_measurements": 1020,
+        "gate_count_excluding_measurements": 1390,
+        "one_qubit_gate_count": 952,
+        "two_qubit_gate_count": 438,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 618,
+          "cx": 438,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.03571428571428572,
+        0.05128205128205128,
+        0.011904761904761906,
+        0.0641025641025641,
+        0.05952380952380953,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.038461538461538464,
+        0.07142857142857144,
+        0.01282051282051282,
+        0.04761904761904762,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.07142857142857144,
+        0.0641025641025641,
+        0.011904761904761906,
+        0.08974358974358974,
+        0.02380952380952381,
+        0.038461538461538464,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            0.19047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.047619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.047619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            0.07142857142857142,
+            0.10256410256410256
+          ],
+          [
+            0.023809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.11904761904761904,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.14285714285714285,
+            0.02564102564102564
+          ],
+          [
+            0.09523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            0.14285714285714285,
+            0.1282051282051282
+          ],
+          [
+            0.023809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.047619047619047616,
+            0.07692307692307693
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_density_ratio_10_to_1_stream_0",
+      "scenario": "mixed_density_ratio_10_to_1",
+      "steps": 0,
+      "phase_masses": [
+        10.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 23,
+        "logical_depth_asap": 23,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 23,
+        "depth_including_measurements": 24,
+        "gate_count_excluding_measurements": 23,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 2,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 961,
+        "depth_including_measurements": 962,
+        "gate_count_excluding_measurements": 1323,
+        "one_qubit_gate_count": 921,
+        "two_qubit_gate_count": 402,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 589,
+          "cx": 402,
+          "sx": 238,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            1.9047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.23809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            0.7142857142857143,
+            0.10256410256410256
+          ],
+          [
+            1.4285714285714286,
+            0.02564102564102564
+          ],
+          [
+            0.47619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.23809523809523808,
+            0.1794871794871795
+          ],
+          [
+            1.1904761904761905,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            1.4285714285714286,
+            0.1282051282051282
+          ],
+          [
+            0.47619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.9523809523809523,
+            0.02564102564102564
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_density_ratio_10_to_1_stream_1",
+      "scenario": "mixed_density_ratio_10_to_1",
+      "steps": 1,
+      "phase_masses": [
+        10.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 27,
+        "logical_depth_asap": 27,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 2,
+          "X_controls_1": 2
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 27,
+        "depth_including_measurements": 28,
+        "gate_count_excluding_measurements": 27,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 4,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 2,
+          "cx": 2,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 983,
+        "depth_including_measurements": 984,
+        "gate_count_excluding_measurements": 1342,
+        "one_qubit_gate_count": 928,
+        "two_qubit_gate_count": 414,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 594,
+          "cx": 414,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            1.9047619047619047,
+            0.05128205128205128
+          ],
+          [
+            1.4285714285714286,
+            0.02564102564102564
+          ],
+          [
+            0.9523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            0.7142857142857143,
+            0.10256410256410256
+          ],
+          [
+            0.23809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.47619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.47619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            1.4285714285714286,
+            0.1282051282051282
+          ],
+          [
+            0.23809523809523808,
+            0.1282051282051282
+          ],
+          [
+            1.1904761904761905,
+            0.05128205128205128
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_density_ratio_10_to_1_stream_2",
+      "scenario": "mixed_density_ratio_10_to_1",
+      "steps": 2,
+      "phase_masses": [
+        10.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 31,
+        "logical_depth_asap": 31,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 4,
+          "X_controls_1": 4
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 31,
+        "depth_including_measurements": 32,
+        "gate_count_excluding_measurements": 31,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 6,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 4,
+          "cx": 4,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1001,
+        "depth_including_measurements": 1002,
+        "gate_count_excluding_measurements": 1366,
+        "one_qubit_gate_count": 940,
+        "two_qubit_gate_count": 426,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 606,
+          "cx": 426,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            1.9047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.23809523809523808,
+            0.1794871794871795
+          ],
+          [
+            1.1904761904761905,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            0.7142857142857143,
+            0.10256410256410256
+          ],
+          [
+            0.47619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.9523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ],
+          [
+            0.23809523809523808,
+            0.1282051282051282
+          ],
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ]
+        ],
+        [
+          [
+            1.4285714285714286,
+            0.1282051282051282
+          ],
+          [
+            1.4285714285714286,
+            0.02564102564102564
+          ],
+          [
+            0.47619047619047616,
+            0.10256410256410256
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_density_ratio_10_to_1_stream_3",
+      "scenario": "mixed_density_ratio_10_to_1",
+      "steps": 3,
+      "phase_masses": [
+        10.0,
+        1.0
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 35,
+        "logical_depth_asap": 35,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 6,
+          "X_controls_1": 6
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 35,
+        "depth_including_measurements": 36,
+        "gate_count_excluding_measurements": 35,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 8,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "ccx": 6,
+          "cx": 6,
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1019,
+        "depth_including_measurements": 1020,
+        "gate_count_excluding_measurements": 1390,
+        "one_qubit_gate_count": 952,
+        "two_qubit_gate_count": 438,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 618,
+          "cx": 438,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.260480856999038e-15,
+      "classical_reference_probability": [
+        0.09523809523809523,
+        0.02564102564102564,
+        0.023809523809523808,
+        0.02564102564102564,
+        0.023809523809523808,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.011904761904761904,
+        0.0641025641025641,
+        0.05952380952380952,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.047619047619047616,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.011904761904761904,
+        0.08974358974358974,
+        0.023809523809523808,
+        0.038461538461538464,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            1.9047619047619047,
+            0.05128205128205128
+          ],
+          [
+            0.47619047619047616,
+            0.05128205128205128
+          ],
+          [
+            0.47619047619047616,
+            0.10256410256410256
+          ]
+        ],
+        [
+          [
+            0.7142857142857143,
+            0.10256410256410256
+          ],
+          [
+            0.23809523809523808,
+            0.1282051282051282
+          ],
+          [
+            1.1904761904761905,
+            0.05128205128205128
+          ]
+        ],
+        [
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ],
+          [
+            1.4285714285714286,
+            0.02564102564102564
+          ],
+          [
+            0.9523809523809523,
+            0.02564102564102564
+          ]
+        ],
+        [
+          [
+            1.4285714285714286,
+            0.1282051282051282
+          ],
+          [
+            0.23809523809523808,
+            0.1794871794871795
+          ],
+          [
+            0.47619047619047616,
+            0.07692307692307693
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_mass_contrast_1000_to_1p2_stream_0",
+      "scenario": "mixed_mass_contrast_1000_to_1p2",
+      "steps": 0,
+      "phase_masses": [
+        1000.0,
+        1.2
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 23,
+        "logical_depth_asap": 23,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 23,
+        "depth_including_measurements": 24,
+        "gate_count_excluding_measurements": 23,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 2,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 961,
+        "depth_including_measurements": 962,
+        "gate_count_excluding_measurements": 1323,
+        "one_qubit_gate_count": 921,
+        "two_qubit_gate_count": 402,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 589,
+          "cx": 402,
+          "sx": 238,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.315992008230296e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.025641025641025637,
+        0.011904761904761906,
+        0.0641025641025641,
+        0.02380952380952381,
+        0.03846153846153845,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205127,
+        0.07142857142857142,
+        0.012820512820512818,
+        0.02380952380952381,
+        0.05128205128205127,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.03846153846153845,
+        0.011904761904761906,
+        0.08974358974358973,
+        0.05952380952380953,
+        0.025641025641025637,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.02380952380952381,
+        0.025641025641025637,
+        0.04761904761904762,
+        0.012820512820512818,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            190.47619047619048,
+            0.061538461538461535
+          ],
+          [
+            23.80952380952381,
+            0.15384615384615385
+          ],
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ]
+        ],
+        [
+          [
+            71.42857142857143,
+            0.12307692307692307
+          ],
+          [
+            142.85714285714286,
+            0.030769230769230767
+          ],
+          [
+            47.61904761904762,
+            0.12307692307692307
+          ]
+        ],
+        [
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ],
+          [
+            23.80952380952381,
+            0.2153846153846154
+          ],
+          [
+            119.04761904761905,
+            0.061538461538461535
+          ]
+        ],
+        [
+          [
+            142.85714285714286,
+            0.15384615384615385
+          ],
+          [
+            47.61904761904762,
+            0.061538461538461535
+          ],
+          [
+            95.23809523809524,
+            0.030769230769230767
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_mass_contrast_1000_to_1p2_stream_1",
+      "scenario": "mixed_mass_contrast_1000_to_1p2",
+      "steps": 1,
+      "phase_masses": [
+        1000.0,
+        1.2
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 27,
+        "logical_depth_asap": 27,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 2,
+          "X_controls_1": 2
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 27,
+        "depth_including_measurements": 28,
+        "gate_count_excluding_measurements": 27,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 4,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 2,
+          "cx": 2,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 983,
+        "depth_including_measurements": 984,
+        "gate_count_excluding_measurements": 1342,
+        "one_qubit_gate_count": 928,
+        "two_qubit_gate_count": 414,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 594,
+          "cx": 414,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.315992008230296e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.02564102564102564,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.04761904761904762,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.011904761904761906,
+        0.08974358974358976,
+        0.02380952380952381,
+        0.03846153846153846,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.03846153846153846,
+        0.02380952380952381,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.06410256410256411,
+        0.011904761904761906,
+        0.06410256410256411,
+        0.05952380952380953,
+        0.02564102564102564,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            190.47619047619048,
+            0.061538461538461535
+          ],
+          [
+            142.85714285714286,
+            0.030769230769230767
+          ],
+          [
+            95.23809523809524,
+            0.030769230769230767
+          ]
+        ],
+        [
+          [
+            71.42857142857143,
+            0.12307692307692307
+          ],
+          [
+            23.80952380952381,
+            0.2153846153846154
+          ],
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ]
+        ],
+        [
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ],
+          [
+            47.61904761904762,
+            0.061538461538461535
+          ],
+          [
+            47.61904761904762,
+            0.12307692307692307
+          ]
+        ],
+        [
+          [
+            142.85714285714286,
+            0.15384615384615385
+          ],
+          [
+            23.80952380952381,
+            0.15384615384615385
+          ],
+          [
+            119.04761904761905,
+            0.061538461538461535
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_mass_contrast_1000_to_1p2_stream_2",
+      "scenario": "mixed_mass_contrast_1000_to_1p2",
+      "steps": 2,
+      "phase_masses": [
+        1000.0,
+        1.2
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 31,
+        "logical_depth_asap": 31,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 4,
+          "X_controls_1": 4
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 31,
+        "depth_including_measurements": 32,
+        "gate_count_excluding_measurements": 31,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 6,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "measure": 5,
+          "ccx": 4,
+          "cx": 4,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1001,
+        "depth_including_measurements": 1002,
+        "gate_count_excluding_measurements": 1366,
+        "one_qubit_gate_count": 940,
+        "two_qubit_gate_count": 426,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 606,
+          "cx": 426,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.315992008230296e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.025641025641025637,
+        0.011904761904761906,
+        0.08974358974358973,
+        0.05952380952380953,
+        0.025641025641025637,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205127,
+        0.02380952380952381,
+        0.025641025641025637,
+        0.04761904761904762,
+        0.012820512820512818,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.03846153846153845,
+        0.011904761904761906,
+        0.0641025641025641,
+        0.02380952380952381,
+        0.03846153846153845,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.0641025641025641,
+        0.07142857142857142,
+        0.012820512820512818,
+        0.02380952380952381,
+        0.05128205128205127,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            190.47619047619048,
+            0.061538461538461535
+          ],
+          [
+            23.80952380952381,
+            0.2153846153846154
+          ],
+          [
+            119.04761904761905,
+            0.061538461538461535
+          ]
+        ],
+        [
+          [
+            71.42857142857143,
+            0.12307692307692307
+          ],
+          [
+            47.61904761904762,
+            0.061538461538461535
+          ],
+          [
+            95.23809523809524,
+            0.030769230769230767
+          ]
+        ],
+        [
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ],
+          [
+            23.80952380952381,
+            0.15384615384615385
+          ],
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ]
+        ],
+        [
+          [
+            142.85714285714286,
+            0.15384615384615385
+          ],
+          [
+            142.85714285714286,
+            0.030769230769230767
+          ],
+          [
+            47.61904761904762,
+            0.12307692307692307
+          ]
+        ]
+      ]
+    },
+    {
+      "name": "mixed_mass_contrast_1000_to_1p2_stream_3",
+      "scenario": "mixed_mass_contrast_1000_to_1p2",
+      "steps": 3,
+      "phase_masses": [
+        1000.0,
+        1.2
+      ],
+      "measurement_bits": 5,
+      "custom_logical_resources": {
+        "logical_gate_count": 35,
+        "logical_depth_asap": 35,
+        "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+        "logical_gate_histogram": {
+          "Ry_controls_0": 1,
+          "Ry_controls_1": 2,
+          "Ry_controls_2": 4,
+          "Ry_controls_3": 4,
+          "Ry_controls_4": 12,
+          "X_controls_2": 6,
+          "X_controls_1": 6
+        },
+        "max_controls": 4,
+        "system_qubits": 5,
+        "work_ancillas": 0,
+        "circuit_width": 5,
+        "native_two_qubit_gates": null,
+        "transpiled_depth": null,
+        "routing_swaps": null
+      },
+      "qiskit_untranspiled_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 35,
+        "depth_including_measurements": 36,
+        "gate_count_excluding_measurements": 35,
+        "one_qubit_gate_count": 1,
+        "two_qubit_gate_count": 8,
+        "two_qubit_gate_names": [
+          "cry",
+          "cry_o0",
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "ccx": 6,
+          "cx": 6,
+          "measure": 5,
+          "ry": 1,
+          "cry_o0": 1,
+          "cry": 1,
+          "ccry_o0": 1,
+          "ccry_o1": 1,
+          "ccry_o2": 1,
+          "ccry": 1,
+          "c3ry_o0": 1,
+          "c3ry_o2": 1,
+          "c3ry_o4": 1,
+          "c3ry_o6": 1,
+          "c4ry_o0": 1,
+          "c4ry_o1": 1,
+          "c4ry_o2": 1,
+          "c4ry_o4": 1,
+          "c4ry_o5": 1,
+          "c4ry_o6": 1,
+          "c4ry_o8": 1,
+          "c4ry_o9": 1,
+          "c4ry_o10": 1,
+          "c4ry_o12": 1,
+          "c4ry_o13": 1,
+          "c4ry_o14": 1
+        }
+      },
+      "generic_basis_metrics": {
+        "width_qubits": 5,
+        "classical_bits": 5,
+        "depth_excluding_terminal_measurements": 1019,
+        "depth_including_measurements": 1020,
+        "gate_count_excluding_measurements": 1390,
+        "one_qubit_gate_count": 952,
+        "two_qubit_gate_count": 438,
+        "two_qubit_gate_names": [
+          "cx"
+        ],
+        "swap_count": 0,
+        "operation_counts": {
+          "rz": 618,
+          "cx": 438,
+          "sx": 240,
+          "x": 94,
+          "measure": 5
+        }
+      },
+      "statevector_probability_max_abs_error": 4.315992008230296e-15,
+      "classical_reference_probability": [
+        0.09523809523809525,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.02564102564102564,
+        0.02380952380952381,
+        0.05128205128205128,
+        0.0,
+        0.0,
+        0.03571428571428571,
+        0.05128205128205128,
+        0.011904761904761906,
+        0.06410256410256411,
+        0.05952380952380953,
+        0.02564102564102564,
+        0.0,
+        0.0,
+        0.02380952380952381,
+        0.03846153846153846,
+        0.07142857142857142,
+        0.01282051282051282,
+        0.04761904761904762,
+        0.01282051282051282,
+        0.0,
+        0.0,
+        0.07142857142857142,
+        0.06410256410256411,
+        0.011904761904761906,
+        0.08974358974358976,
+        0.02380952380952381,
+        0.03846153846153846,
+        0.0,
+        0.0
+      ],
+      "classical_reference_populations_x_v_phase": [
+        [
+          [
+            190.47619047619048,
+            0.061538461538461535
+          ],
+          [
+            47.61904761904762,
+            0.061538461538461535
+          ],
+          [
+            47.61904761904762,
+            0.12307692307692307
+          ]
+        ],
+        [
+          [
+            71.42857142857143,
+            0.12307692307692307
+          ],
+          [
+            23.80952380952381,
+            0.15384615384615385
+          ],
+          [
+            119.04761904761905,
+            0.061538461538461535
+          ]
+        ],
+        [
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ],
+          [
+            142.85714285714286,
+            0.030769230769230767
+          ],
+          [
+            95.23809523809524,
+            0.030769230769230767
+          ]
+        ],
+        [
+          [
+            142.85714285714286,
+            0.15384615384615385
+          ],
+          [
+            23.80952380952381,
+            0.2153846153846154
+          ],
+          [
+            47.61904761904762,
+            0.0923076923076923
+          ]
+        ]
+      ]
+    }
+  ],
+  "max_statevector_probability_abs_error": 4.315992008230296e-15
+}

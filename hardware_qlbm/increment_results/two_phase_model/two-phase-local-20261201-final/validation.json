@@ -1,0 +1,68 @@
+{
+  "generated_at_utc": "2026-12-01T20:33:02.823358+00:00",
+  "status": "Numerically validated local D2Q9 collision/drag components; free-energy closure primitive only",
+  "execution": "Classical NumPy arrays and independent scalar reference; no streaming evolution, quantum circuit, noisy simulation, or physical QPU",
+  "case_count": 288,
+  "density_ratios_liquid_to_gas": [
+    1.0,
+    10.0,
+    100.0,
+    833.3333333333334
+  ],
+  "omega_pairs": [
+    [
+      0.25,
+      0.4
+    ],
+    [
+      0.5,
+      0.75
+    ],
+    [
+      1.0,
+      1.0
+    ]
+  ],
+  "drag_values": [
+    0.0,
+    0.2,
+    0.65
+  ],
+  "random_seeds": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7
+  ],
+  "reference_densities": [
+    1000.0,
+    1.2
+  ],
+  "max_vector_vs_scalar_reference_abs_error": 1.7053025658242404e-13,
+  "max_local_phase_mass_abs_error": 4.547473508864641e-13,
+  "max_local_mixture_momentum_abs_error": 4.973799150320701e-14,
+  "max_observed_vs_analytic_drag_impulse_abs_error": 4.907012296495594e-14,
+  "minimum_target_population": 0.016260133650805503,
+  "viscosity_mapping": "nu_p = cs^2*(1/omega_p - 1/2), dt=dx=1; omega in (0,1] only",
+  "drag_energy_law": "relative velocity is contracted by (1-drag); relative kinetic energy change is -0.5*reduced_mass*drag*(2-drag)*|u_l-u_g|^2",
+  "free_energy_uniform_field_smoke": {
+    "uniform_alpha": 0.35,
+    "chemical_potential_uniform_abs_error": 0.0,
+    "pressure_tensor_off_diagonal_max_abs": 0.0,
+    "pressure_tensor_uniform_abs_error": 0.0,
+    "gradient_max_abs": 0.0
+  },
+  "unimplemented_model_parts": [
+    "spatial streaming and solid-wall boundary conditions",
+    "discrete Cahn-Hilliard phase diffusion/advection solver",
+    "capillary pressure-tensor forcing in a stable D2Q9 time step",
+    "wetting/contact-angle boundary condition",
+    "hydrostatic initialization and dam-break benchmark"
+  ],
+  "raw_arrays": "local_collision_cases.npz",
+  "interpretation": "Validates only local classical collision/drag algebra and uniform closure behavior. It is not a two-phase dam-break simulation or a quantum hardware implementation."
+}

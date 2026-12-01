@@ -114,3 +114,33 @@ The positive `u=±0.5` equilibrium midpoint witness now replaces the previous ou
 ### Verification
 
 Pytest 9.2.0 was installed only in the optional environment. The relevant selection passed: `42 passed in 8.27s` across `test_collision_validation.py`, `test_increment.py`, `test_qpu_compile.py`, `test_qpu_transport.py`, and `test_resource_accounting.py`. Touched Python modules passed `py_compile`; `git diff --check` passed. No synthetic counts were presented as physical measurements. Deliverable checksums and the post-validation local commit are recorded in the delivery manifest under `/home/aswa/Downloads/QLBM-Recovery-2026-12-01/`.
+
+## Continuation from `275154e` — finite shots and two-phase model scope
+
+The continuation began from `/home/aswa/research/QLBM-local` at `275154ed5b675d910ab333f29dfb236febac940a`, branch `research/hardware-efficient-qlbm-recovery`. The reported `5142faa` commit and local `research/hardware-efficient-qlbm` branch remain absent. The previously audited local bundle search found no copy of that commit. The recovered ZIP is not represented as the missing branch. The separate parent checkout remains clean at `0cfa33699888b53d93e8dca912ec977ac95357b0` on `research/phase-flux-momentum`. The earlier three untracked generated-result directories were preserved.
+
+`collision_report_audit.py` independently loaded the saved 416 D1Q3 cases and recomputed target, phase-mass, momentum, decoded-channel, normalization, and pure-amplitude witness metrics without importing the collision implementation. All reported metrics matched the artifact (maximum target/reference error `2.2737e-13`; maximum probability normalization residual `4.4409e-16`). The pure-amplitude obstruction remains limited to deterministic fixed CPTP channels without postselection on the stated balanced input family.
+
+`phase_balance_study.py` records 8,192-shot, 512-replicate ideal multinomial trials at mass ratios 1:1, 10:1, 100:1, and 833.33:1 for global and phase-balanced normalization. It retains raw counts and decoded estimates and calculates pooled observed-count Wilson intervals. At 833.33:1, expected global gas count is 9.82 shots versus 4,096 when phase-balanced; mean absolute relative gas-mass error is 26.36% versus 0.872%. Phase-balanced decoding depends on known external phase masses. These data are static-profile sampling results, not a simulator noise model or hardware run. An earlier generated report is preserved and marked superseded because its Wilson interval used theoretical expected counts.
+
+`two_phase_model.py` adds D2Q9 equilibrium, phase mass and volume fractions from reference densities, phase-specific viscosity mapping, a conservative local drag impulse, and an ideal-mixture pressure baseline. Its free-energy chemical potential/Korteweg tensor is a candidate primitive with only a uniform-field smoke check. The saved 288-case sweep matches a separate scalar-loop implementation (maximum absolute error `1.71e-13`), preserves local phase masses (maximum residual `4.55e-13`) and mixture momentum (`4.98e-14`), matches the analytic drag impulse (`4.91e-14`), and keeps every output population positive (minimum `0.01626`). The phase advection-diffusion solver, capillary-force discretization, wetting boundary, and independent spatial reference remain unimplemented.
+
+The 4×4 proxy begins with a 3×2 liquid patch and only four sites per axis. Its interface width is uncalibrated and cannot be separated from wall and bulk effects by refinement on that grid. No larger-grid run or dam-break claim was made. Static-interface, Laplace-pressure, positivity/conservation, wetting, and independent convergence gates are specified in `TWO_PHASE_MODEL_AND_GRID_LIMITS.md`.
+
+The one Runtime account check in this continuation again raised `AccountNotFoundError`; no backend query followed and no job was submitted. Generic compilation remains backend-agnostic. The local user action to configure credentials interactively using IBM's official workflow is recorded in `QPU_SDK_SETUP.md`; no credential contents were accessed.
+
+Focused verification passed with the isolated SDK environment:
+
+```sh
+/home/aswa/.venvs/qlbm-quantum-20261201/bin/python -m pytest -q \
+  hardware_qlbm/test_collision_validation.py \
+  hardware_qlbm/test_finite_shot_increment.py \
+  hardware_qlbm/test_increment.py \
+  hardware_qlbm/test_qpu_compile.py \
+  hardware_qlbm/test_qpu_transport.py \
+  hardware_qlbm/test_resource_accounting.py \
+  hardware_qlbm/test_phase_balance_study.py \
+  hardware_qlbm/test_two_phase_model.py
+```
+
+Result: `58 passed in 10.39s`. The new and modified Python modules passed `py_compile`, and `git diff --check` passed. New local backup deliverables, their checksums, and bundle/ZIP verification are recorded in the dated delivery manifest under `/home/aswa/Downloads/QLBM-Recovery-2026-12-01/`.

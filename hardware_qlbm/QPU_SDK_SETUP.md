@@ -52,7 +52,32 @@ The alternative's mean generic-CX count is lower by 89.52%. Its maximum ideal St
 
 ## IBM account and hardware status
 
-The optional IBM Runtime SDK service check did not find a usable default account and raised `AccountNotFoundError`. No backend list request followed, so there are no verified backend names, connectivity, native gates, calibration, shot limits, availability, queue requirements, or cost details. The account configuration was not opened, printed, copied, or committed. No hardware job was submitted.
+The latest one-time IBM Runtime service check again raised `AccountNotFoundError`. No backend list request followed, so there are no verified backend names, connectivity, native gates, calibration, shot limits, availability, queue requirements, or cost details. The account configuration was not opened, printed, copied, or committed. No hardware job was submitted.
+
+### Local action required to unblock backend inspection
+
+On this trusted laptop, first sign in to [IBM Quantum Platform](https://quantum.cloud.ibm.com/), select the account and region that contain an accessible IBM Quantum instance, and create or obtain an API key and instance CRN. IBM's current setup instructions say to save credentials locally from a trusted Python environment; the API key is confidential and the SDK stores saved credentials under the user's home directory, not in this checkout. See IBM's [account setup](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-platform/cloud-setup), [credential saving instructions](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/save-credentials), and [service initialization](https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/initialize-account).
+
+Run the following interactively in the isolated SDK environment. The API key is entered through a non-echoing prompt and is never placed in a script, chat, or repository file. The named account becomes the local default, without overwriting an existing saved account:
+
+```sh
+/home/aswa/.venvs/qlbm-quantum-20261201/bin/python - <<'PY'
+from getpass import getpass
+from qiskit_ibm_runtime import QiskitRuntimeService
+
+QiskitRuntimeService.save_account(
+    token=getpass("IBM Quantum API key: "),
+    instance=getpass("IBM Quantum instance CRN: "),
+    name="qlbm-local",
+    set_as_default=True,
+    overwrite=False,
+)
+service = QiskitRuntimeService()
+print("Account loaded; backend count:", len(service.backends()))
+PY
+```
+
+If the local name `qlbm-local` already exists, choose another unused name rather than overwriting it, and set that saved account as the default using IBM's documented local workflow. Do not send the key, CRN, saved configuration, or terminal prompt values in chat. Loading/listing backends does not submit a job. After account access is available, backend properties and the complete target-aware resource comparison can be inspected before any execution decision.
 
 The current QPU milestone is therefore **generic compilation locally verified; target-aware compilation and physical execution blocked by external account authorization**. When the account is made available, backend inspection should happen before any submission. Do not submit a paid job without explicit approval.
 

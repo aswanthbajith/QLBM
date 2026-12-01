@@ -1,0 +1,1269 @@
+{
+  "generated_at_utc": "2026-12-01T17:22:21.550391+00:00",
+  "status": "Numerically validated for the stated discrete D1Q3 map and exact local channel simulator",
+  "execution": "NumPy collision target, independent scalar Python reference, and custom exact NumPy statevector dilation; no Qiskit simulator, noisy simulator, or physical QPU",
+  "model": {
+    "velocities": [
+      0,
+      -1,
+      1
+    ],
+    "phase_order": [
+      "liquid",
+      "gas"
+    ],
+    "equilibrium": "rho*(2/3-u^2, 1/6-u/2+u^2/2, 1/6+u/2+u^2/2) in rest,left,right order",
+    "coupled_velocity": "sum_p omega[p]*j[p] / sum_p omega[p]*rho[p]",
+    "uncoupled_velocity": "j[p] / rho[p]",
+    "assumption": "isothermal second-order low-Mach BGK; no force, interface closure, surface tension, or boundary model",
+    "positive_equilibrium_domain": "abs(u) <= sqrt(2/3) for nonnegative rest population"
+  },
+  "sweep": {
+    "case_count": 416,
+    "density_ratios": [
+      1.0,
+      10.0,
+      100.0,
+      833.3333333333334
+    ],
+    "omega_pairs": [
+      [
+        0.15,
+        0.25
+      ],
+      [
+        0.45,
+        0.85
+      ],
+      [
+        0.9,
+        0.6
+      ],
+      [
+        1.0,
+        1.0
+      ]
+    ],
+    "coupled_modes": [
+      false,
+      true
+    ],
+    "equilibrium_velocities": [
+      0.0,
+      0.5,
+      -0.5,
+      0.81,
+      -0.81
+    ],
+    "nonequilibrium_seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7
+    ],
+    "nonequilibrium_generator": "equilibrium populations at seeded velocities in [-0.65,0.65] plus seeded null-mass/null-momentum perturbations in [-0.015,0.015]*rho",
+    "custom_statevector_cases": 64,
+    "statevector_case_selection": "For every ratio, omega pair, and coupling mode: equilibrium u=0.5 and nonequilibrium seed 0",
+    "raw_arrays": "collision_cases.npz"
+  },
+  "maxima": {
+    "vector_target_vs_independent_scalar_abs_error": 2.2737367544323206e-13,
+    "local_phase_mass_conservation_abs_error": 2.2737367544323206e-13,
+    "required_local_phase_or_mixture_momentum_abs_error": 2.275957200481571e-13,
+    "custom_statevector_decoded_vs_scalar_target_abs_error": 3.410605131648481e-13,
+    "custom_statevector_probability_normalization_abs_error": 4.440892098500626e-16,
+    "custom_statevector_decoded_phase_mass_abs_error": 4.547473508864641e-13,
+    "minimum_target_population": 0.007924999999999849
+  },
+  "high_velocity_positivity_guard": {
+    "nonnegative_input_velocity": 0.9,
+    "target_rejected": true
+  },
+  "fixed_channel_linearity_witness": {
+    "input_plus_velocity": 0.5,
+    "input_minus_velocity": -0.5,
+    "equilibrium_plus_rest_left_right": [
+      0.41666666666666663,
+      0.04166666666666666,
+      0.5416666666666666
+    ],
+    "equilibrium_minus_rest_left_right": [
+      0.41666666666666663,
+      0.5416666666666666,
+      0.04166666666666666
+    ],
+    "positive_midpoint_rest_left_right": [
+      0.41666666666666663,
+      0.29166666666666663,
+      0.29166666666666663
+    ],
+    "omega": [
+      0.45,
+      0.85
+    ],
+    "max_abs_difference_F_of_midpoint_vs_midpoint_of_F": 0.21250000000000008,
+    "interpretation": "On this fixed-mass encoding family, BGK fixes both positive equilibria but moves their positive midpoint. A single fixed linear CPTP channel cannot reproduce all three population maps."
+  },
+  "phase_mass_and_quantum_probability": "Reports separately: probability norm is one; physical phase masses are checked after decode using externally known phase scales.",
+  "dissipation_and_reversibility": "The fixed-T system-plus-environment gate dilation is unitary while environment is retained. The reduced system channel is dissipative after ignoring environment. The full adaptive BGK procedure is hybrid because its target and T depend classically on the known populations.",
+  "postselection": "None in the local channel simulation; environment is marginalized.",
+  "physical_validation": "No physical hydrodynamic closure or hardware validation is claimed.",
+  "simulated_cases": [
+    {
+      "case_index": 1,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 5,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.440892098500626e-16,
+      "decoded_phase_mass_max_abs_error": 3.3306690738754696e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 14,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 18,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 23
+    },
+    {
+      "case_index": 27,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 7
+    },
+    {
+      "case_index": 31,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.440892098500626e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 40,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 3
+    },
+    {
+      "case_index": 44,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 2.7755575615628914e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 23
+    },
+    {
+      "case_index": 53,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 57,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 3.885780586188048e-16,
+      "decoded_phase_mass_max_abs_error": 3.3306690738754696e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 66,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 70,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 22
+    },
+    {
+      "case_index": 79,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 83,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.885780586188048e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 92,
+      "type": "equilibrium",
+      "ratio": 1.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.3306690738754696e-16,
+      "decoded_phase_mass_max_abs_error": 4.440892098500626e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 96,
+      "type": "nonequilibrium",
+      "ratio": 1.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.220446049250313e-16,
+      "decoded_phase_mass_max_abs_error": 2.220446049250313e-16,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 23
+    },
+    {
+      "case_index": 105,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 109,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7763568394002505e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 118,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 122,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 1.7763568394002505e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 22
+    },
+    {
+      "case_index": 131,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 135,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7763568394002505e-15,
+      "decoded_phase_mass_max_abs_error": 1.7763568394002505e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 144,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 148,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 22
+    },
+    {
+      "case_index": 157,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 161,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 1.7763568394002505e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 170,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 174,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7763568394002505e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 22
+    },
+    {
+      "case_index": 183,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 187,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 196,
+      "type": "equilibrium",
+      "ratio": 10.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-15,
+      "decoded_phase_mass_max_abs_error": 3.552713678800501e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 200,
+      "type": "nonequilibrium",
+      "ratio": 10.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.6645352591003757e-15,
+      "decoded_phase_mass_max_abs_error": 1.7763568394002505e-15,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 22
+    },
+    {
+      "case_index": 209,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 213,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7763568394002505e-14,
+      "decoded_phase_mass_max_abs_error": 4.263256414560601e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 222,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.552713678800501e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 226,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.4210854715202004e-14,
+      "decoded_phase_mass_max_abs_error": 4.263256414560601e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 235,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 239,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.1316282072803006e-14,
+      "decoded_phase_mass_max_abs_error": 2.842170943040401e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 248,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 12
+    },
+    {
+      "case_index": 252,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.1316282072803006e-14,
+      "decoded_phase_mass_max_abs_error": 2.842170943040401e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 261,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 265,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000004,
+      "decoded_target_max_abs_error": 2.842170943040401e-14,
+      "decoded_phase_mass_max_abs_error": 4.263256414560601e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 274,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 11
+    },
+    {
+      "case_index": 278,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 4.263256414560601e-14,
+      "decoded_phase_mass_max_abs_error": 4.263256414560601e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 287,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 291,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 1.4210854715202004e-14,
+      "decoded_phase_mass_max_abs_error": 2.842170943040401e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 300,
+      "type": "equilibrium",
+      "ratio": 100.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 4.973799150320701e-14,
+      "decoded_phase_mass_max_abs_error": 7.105427357601002e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 12
+    },
+    {
+      "case_index": 304,
+      "type": "nonequilibrium",
+      "ratio": 100.0,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7763568394002505e-14,
+      "decoded_phase_mass_max_abs_error": 4.263256414560601e-14,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 313,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 317,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.4210854715202004e-13,
+      "decoded_phase_mass_max_abs_error": 3.410605131648481e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 326,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 2
+    },
+    {
+      "case_index": 330,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.15,
+        0.25
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 3.410605131648481e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 339,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 343,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.7053025658242404e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 352,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 4
+    },
+    {
+      "case_index": 356,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.45,
+        0.85
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 1.4210854715202004e-13,
+      "decoded_phase_mass_max_abs_error": 1.1368683772161603e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 365,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 5
+    },
+    {
+      "case_index": 369,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 378,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 6
+    },
+    {
+      "case_index": 382,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        0.9,
+        0.6
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 1.1368683772161603e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    },
+    {
+      "case_index": 391,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 5
+    },
+    {
+      "case_index": 395,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": false,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0000000000000002,
+      "decoded_target_max_abs_error": 3.410605131648481e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 18
+    },
+    {
+      "case_index": 404,
+      "type": "equilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": -1,
+      "velocity": 0.5,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 2.2737367544323206e-13,
+      "decoded_phase_mass_max_abs_error": 2.2737367544323206e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 5
+    },
+    {
+      "case_index": 408,
+      "type": "nonequilibrium",
+      "ratio": 833.3333333333334,
+      "omega": [
+        1.0,
+        1.0
+      ],
+      "coupled": true,
+      "seed": 0,
+      "velocity": null,
+      "quantum_probability_norm": 1.0,
+      "decoded_target_max_abs_error": 3.410605131648481e-13,
+      "decoded_phase_mass_max_abs_error": 4.547473508864641e-13,
+      "qubits": 7,
+      "prep_gates": 23,
+      "collision_gates": 21
+    }
+  ]
+}
