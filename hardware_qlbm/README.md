@@ -26,6 +26,14 @@ The diffusion experiment uses reset on both direction qubits (a nonunitary physi
 
 Generic state preparation uses a binary tree of multi-controlled Ry gates (233–287 logical rotations per step, up to 8 controls); synthesis and routing can make it prohibitively costly. The nine-qubit register is not proof of hardware feasibility. The 2D circuit is provided for one-step transpilation/experimental feasibility testing only; full 12-step QPU loop is not implemented. No quantum advantage claim.
 
+## Local full-link streaming optimization
+
+The 1 December 2026 local addition factors the full-link wall permutation into 42 logical gates with four clean work qubits. It matches all 512 system basis states, preserves invalid codes, and returns the work qubits to zero on complex superpositions. The recovered transposition circuit uses 378 logical gates and no work qubits. Both use multi-controlled logical X operations; native gate counts and routing costs have not been measured because Qiskit and a backend are unavailable. D1Q3 periodic streaming remains the four-gate, four-layer circuit.
+
+The exact comparison, 17-qubit one-step resource accounting, and limitations are in [`STREAMING_OPTIMIZATION.md`](STREAMING_OPTIMIZATION.md). New 12-step fields and visualizations are saved under `increment_results/stream_optimized/`; the recovered ZIP outputs at their original paths are preserved.
+
+Run `python3 collision_increment.py` for the 128-case D1Q3 reference study; its current outputs go to `increment_results/collision_verified/`. Run `python3 dam_increment.py` and the export command in `STREAMING_OPTIMIZATION.md` for the 12-step factored full-link run. The milestone status and probability-versus-physical-mass accounting are summarized in [`RESEARCH_STATUS.md`](RESEARCH_STATUS.md).
+
 ## Actual IBM hardware execution
 
 Install optional dependencies in a supported local environment:

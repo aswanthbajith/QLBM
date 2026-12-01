@@ -1,0 +1,112 @@
+{
+  "scope": "logical exact-permutation comparison; no physical-QPU claim",
+  "status": "Locally verified",
+  "basis_states_checked": {
+    "D1Q3_periodic": 32,
+    "D2Q9_specular": 512,
+    "D2Q9_full_link_legacy": 512,
+    "D2Q9_full_link_factored_with_invalid_codes": 512
+  },
+  "arbitrary_complex_superposition_max_abs_error": 0.0,
+  "integrated_one_step_max_population_abs_error": 4.440892098500626e-16,
+  "streaming_comparison": {
+    "D1Q3_periodic": {
+      "logical_gate_count": 4,
+      "logical_depth_asap": 4,
+      "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+      "logical_gate_histogram": {
+        "X_controls_2": 2,
+        "X_controls_1": 2
+      },
+      "max_controls": 2,
+      "system_qubits": 5,
+      "work_ancillas": 0,
+      "circuit_width": 5,
+      "native_two_qubit_gates": null,
+      "transpiled_depth": null,
+      "routing_swaps": null
+    },
+    "D2Q9_specular_axis_separable": {
+      "logical_gate_count": 18,
+      "logical_depth_asap": 9,
+      "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+      "logical_gate_histogram": {
+        "X_controls_1": 14,
+        "X_controls_3": 2,
+        "X_controls_2": 2
+      },
+      "max_controls": 3,
+      "system_qubits": 9,
+      "work_ancillas": 0,
+      "circuit_width": 9,
+      "native_two_qubit_gates": null,
+      "transpiled_depth": null,
+      "routing_swaps": null
+    },
+    "D2Q9_full_link_legacy_transpositions": {
+      "logical_gate_count": 378,
+      "logical_depth_asap": 378,
+      "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+      "logical_gate_histogram": {
+        "X_controls_7": 358,
+        "X_controls_3": 20
+      },
+      "max_controls": 7,
+      "system_qubits": 9,
+      "work_ancillas": 0,
+      "circuit_width": 9,
+      "native_two_qubit_gates": null,
+      "transpiled_depth": null,
+      "routing_swaps": null
+    },
+    "D2Q9_full_link_factored": {
+      "logical_gate_count": 42,
+      "logical_depth_asap": 36,
+      "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+      "logical_gate_histogram": {
+        "X_controls_2": 8,
+        "X_controls_4": 6,
+        "X_controls_5": 16,
+        "X_controls_1": 8,
+        "X_controls_3": 4
+      },
+      "max_controls": 5,
+      "system_qubits": 9,
+      "work_ancillas": 4,
+      "circuit_width": 13,
+      "native_two_qubit_gates": null,
+      "transpiled_depth": null,
+      "routing_swaps": null
+    }
+  },
+  "one_step_D2Q9_resource_accounting": {
+    "state_preparation_gates": 233,
+    "state_preparation_max_controls": 8,
+    "collision_gates": 88,
+    "collision_max_controls": 12,
+    "streaming_gates": 42,
+    "system_qubits": 9,
+    "collision_environment_qubits": 4,
+    "streaming_work_qubits": 4,
+    "total_qubits": 17,
+    "measurement_qubits_if_all_registers_are_read": 17,
+    "population_register_qubits": 9,
+    "classical_dependencies": [
+      "classical collision target and state-preparation angles",
+      "classical phase-mass scales for physical population decoding"
+    ]
+  },
+  "native_synthesis": {
+    "status": "Blocked by an identified technical limitation",
+    "qiskit_installed": false,
+    "qiskit_ibm_runtime_installed": false,
+    "local_account_config_present": true,
+    "transpilation": "not run; local Qiskit packages unavailable",
+    "native_two_qubit_gates": null,
+    "routing_swaps": null,
+    "backend": null,
+    "job_id": null
+  },
+  "physical_interpretation": "Exact streaming permutation and channel integration are verified locally. This does not validate the reduced binary-mixture dam-release model as physical water-air flow.",
+  "physical_model_status": "Not implemented"
+}

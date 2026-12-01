@@ -1,0 +1,434 @@
+{
+  "execution": "local NumPy gate statevector; adaptive classical target calculation and exact readout; no QPU",
+  "provenance": "factored streaming circuit, exactly equivalent to the recovered full-link permutation",
+  "steps": 12,
+  "snapshots": 13,
+  "wall_basis_tests": 512,
+  "wall_stream_gates": {
+    "logical_gate_count": 42,
+    "logical_depth_asap": 36,
+    "depth_model": "gate-order ASAP scheduling; disjoint supports may share a layer",
+    "logical_gate_histogram": {
+      "X_controls_2": 8,
+      "X_controls_4": 6,
+      "X_controls_5": 16,
+      "X_controls_1": 8,
+      "X_controls_3": 4
+    },
+    "max_controls": 5,
+    "system_qubits": 9,
+    "work_ancillas": 4,
+    "circuit_width": 17,
+    "native_two_qubit_gates": null,
+    "transpiled_depth": null,
+    "routing_swaps": null
+  },
+  "system_qubits": 9,
+  "collision_environment_qubits": 4,
+  "stream_work_qubits": 4,
+  "total_qubits": 17,
+  "max_reference_error": 7.771561172376096e-16,
+  "max_phase_mass_error": 7.105427357601002e-15,
+  "max_momentum_balance_error": 2.6229018956769323e-15,
+  "momentum_budget": [
+    {
+      "step": 1,
+      "force": [
+        0.0,
+        -0.0792
+      ],
+      "wall_impulse": [
+        0.09221804444444438,
+        0.09880151111111125
+      ],
+      "momentum_residual": [
+        1.1934897514720433e-15,
+        4.3021142204224816e-16
+      ]
+    },
+    {
+      "step": 2,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        0.0797398154271039,
+        0.08091805076900777
+      ],
+      "momentum_residual": [
+        1.0824674490095276e-15,
+        -5.412337245047638e-16
+      ]
+    },
+    {
+      "step": 3,
+      "force": [
+        0.0,
+        -0.0792
+      ],
+      "wall_impulse": [
+        -0.0033547862750776605,
+        0.09654119849819623
+      ],
+      "momentum_residual": [
+        -2.983724378680108e-16,
+        1.3600232051658168e-15
+      ]
+    },
+    {
+      "step": 4,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.017947125055658368,
+        0.084617319382813
+      ],
+      "momentum_residual": [
+        6.591949208711867e-16,
+        1.3877787807814457e-15
+      ]
+    },
+    {
+      "step": 5,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.048389523608337495,
+        0.08736077942432631
+      ],
+      "momentum_residual": [
+        1.249000902703301e-16,
+        2.6229018956769323e-15
+      ]
+    },
+    {
+      "step": 6,
+      "force": [
+        0.0,
+        -0.07920000000000003
+      ],
+      "wall_impulse": [
+        -0.04509121382623951,
+        0.07980674242591648
+      ],
+      "momentum_residual": [
+        -4.85722573273506e-16,
+        1.6375789613221059e-15
+      ]
+    },
+    {
+      "step": 7,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.04536223726846473,
+        0.0799325492426386
+      ],
+      "momentum_residual": [
+        8.257283745649602e-16,
+        9.992007221626409e-16
+      ]
+    },
+    {
+      "step": 8,
+      "force": [
+        0.0,
+        -0.07919999999999999
+      ],
+      "wall_impulse": [
+        -0.03039107266034137,
+        0.0759021057760283
+      ],
+      "momentum_residual": [
+        -1.8388068845354155e-16,
+        -2.636779683484747e-16
+      ]
+    },
+    {
+      "step": 9,
+      "force": [
+        0.0,
+        -0.07919999999999998
+      ],
+      "wall_impulse": [
+        -0.020217498734217167,
+        0.07661577701043712
+      ],
+      "momentum_residual": [
+        5.48172618408671e-16,
+        -2.220446049250313e-16
+      ]
+    },
+    {
+      "step": 10,
+      "force": [
+        0.0,
+        -0.07919999999999998
+      ],
+      "wall_impulse": [
+        -0.005504027452437089,
+        0.07514227040445846
+      ],
+      "momentum_residual": [
+        4.649058915617843e-16,
+        -1.887379141862766e-15
+      ]
+    },
+    {
+      "step": 11,
+      "force": [
+        0.0,
+        -0.07919999999999999
+      ],
+      "wall_impulse": [
+        0.0023377716736228196,
+        0.07670826290504887
+      ],
+      "momentum_residual": [
+        6.036837696399289e-16,
+        2.3592239273284576e-16
+      ]
+    },
+    {
+      "step": 12,
+      "force": [
+        0.0,
+        -0.07919999999999999
+      ],
+      "wall_impulse": [
+        0.01014916744517122,
+        0.0765344989785426
+      ],
+      "momentum_residual": [
+        1.942890293094024e-16,
+        2.914335439641036e-16
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 233,
+      "collision": 88,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_10ctrl": 36,
+        "Ry_12ctrl": 18,
+        "Ry_11ctrl": 12,
+        "Ry_9ctrl": 18,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 233,
+      "collision": 394,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_9ctrl": 61,
+        "Ry_11ctrl": 118,
+        "Ry_12ctrl": 129,
+        "Ry_10ctrl": 82,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 269,
+      "collision": 451,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 142,
+        "Ry_10ctrl": 91,
+        "Ry_9ctrl": 69,
+        "Ry_11ctrl": 145,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 453,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 145,
+        "Ry_11ctrl": 144,
+        "Ry_10ctrl": 91,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 462,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 147,
+        "Ry_11ctrl": 154,
+        "Ry_9ctrl": 66,
+        "Ry_10ctrl": 91,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999999
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 470,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 152,
+        "Ry_11ctrl": 154,
+        "Ry_9ctrl": 69,
+        "Ry_10ctrl": 91,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999999
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 470,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 148,
+        "Ry_10ctrl": 92,
+        "Ry_11ctrl": 159,
+        "Ry_9ctrl": 67,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999999
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 478,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 162,
+        "Ry_10ctrl": 94,
+        "Ry_9ctrl": 67,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 478,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 149,
+        "Ry_11ctrl": 160,
+        "Ry_10ctrl": 96,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 480,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 152,
+        "Ry_11ctrl": 157,
+        "Ry_10ctrl": 97,
+        "Ry_9ctrl": 70,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0000000000000002
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 482,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 157,
+        "Ry_10ctrl": 99,
+        "Ry_9ctrl": 71,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 17,
+      "system_qubits": 9,
+      "collision_ancillas": 4,
+      "extra_ancillas": 4,
+      "prep": 287,
+      "collision": 482,
+      "stream": 42,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 159,
+        "Ry_10ctrl": 99,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    }
+  ],
+  "limitations": "reduced low-density-contrast proxy, not a physical water-air benchmark; no calibrated surface tension; native synthesis and routing not available without Qiskit/backend"
+}

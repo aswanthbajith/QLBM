@@ -4,6 +4,7 @@ import experiment as e
 import collision_increment as c
 import walls_increment as w
 import qpu_increment as q
+import streaming_optimization as so
 
 @pytest.mark.parametrize('ratio',[1.,10.,100.,1000/1.2])
 @pytest.mark.parametrize('coupled',[False,True])
@@ -35,11 +36,24 @@ def test_dilation_arbitrary_phases_and_invalid():
         if ((i>>1)&3)==3:
             z=np.zeros(128);z[i]=1;np.testing.assert_array_equal(e.evolve(z,g),np.eye(128)[i])
 
-def test_bounceback_all_states():e.test_permutation(9,w.bounce_gates(),w.reference)
+def test_bounceback_all_states():assert w.verify_bounceback_permutation()
+
+def test_legacy_bounceback_all_states():e.test_permutation(9,w.legacy_bounce_gates(),w.reference)
 
 def test_bounceback_complex_superposition():
-    rng=np.random.default_rng(41);s=rng.normal(size=512)+1j*rng.normal(size=512);s/=np.linalg.norm(s)
-    np.testing.assert_allclose(e.evolve(s.copy(),w.bounce_gates()),w.reference(s),atol=1e-15)
+    rng=np.random.default_rng(41);source=rng.normal(size=512)+1j*rng.normal(size=512);source/=np.linalg.norm(source)
+    state=np.zeros(1<<13,complex);state[:512]=source
+    result=e.evolve(state,w.bounce_gates())
+    expected=np.zeros_like(state);expected[:512]=w.reference(source)
+    np.testing.assert_allclose(result,expected,atol=1e-15)
+
+def test_bounceback_logical_resource_reduction():
+    old=so.logical_metrics(w.legacy_bounce_gates(),9,0)
+    new=so.logical_metrics(w.bounce_gates(),9,4)
+    assert old['logical_gate_count']==378
+    assert new['logical_gate_count']==42
+    assert new['max_controls']<old['max_controls']
+    assert new['work_ancillas']==4
 
 def test_qpu_specs():
     s=q.specs();assert len(s)==5;assert all(i['qubits']==7 for i in s);assert max(i['max_controls'] for i in s[:4])==4

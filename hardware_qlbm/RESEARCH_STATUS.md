@@ -1,0 +1,28 @@
+# Hardware-oriented QLBM status — 1 December 2026
+
+## Provenance
+
+This work continues from recovery commit `134b401` on `research/hardware-efficient-qlbm-recovery`, whose parent is `0cfa336` (`v0.9.2-research`). It is a committed ZIP snapshot plus new local work. It does not recover the reported `research/hardware-efficient-qlbm` branch or commit `5142faa`.
+
+## Status by research area
+
+| Area | Status | Evidence and limits |
+|---|---|---|
+| D1Q3 phase-balanced encoding and state-conditioned collision | **Numerically validated** | 128 cases across density ratios 1, 10, 100, and 833.33; coupled and uncoupled relaxation; compared against an independent scalar BGK expression. Maximum population difference `5.7e-13`, local phase-mass difference `6.9e-13`, and required momentum residual `2.2e-13`. This validates the declared reduced BGK map only. |
+| D1Q3 periodic streaming | **Locally verified** | All 32 system basis states; 4 logical gates, 4 ASAP layers, no work ancillas. |
+| D2Q9 specular streaming | **Locally verified** | All 512 system basis states; 18 logical gates and 9 ASAP layers. This is the recovered specular boundary rule. |
+| D2Q9 full-link bounce-back circuit | **Numerically validated** | All 512 basis states, invalid-code identity, an arbitrary complex superposition, and clean work qubits. The factored circuit uses 42 logical gates, 36 ASAP layers, maximum 5 controls, and 4 work qubits; the recovered transposition circuit uses 378 gates, 378 layers, maximum 7 controls, and no work qubits. |
+| 12-step closed-wall binary-mixture proxy | **Numerically validated** | Thirteen saved snapshots; maximum population difference `7.8e-16`, phase-mass difference `7.1e-15`, and momentum-budget residual `2.7e-15` against the discrete reference. Both paths use the same simplified collision target. This is not physical validation. |
+| D1Q3 finite-shot feedback | **Locally verified** | Existing 2,048- and 8,192-shot results use ideal multinomial sampling from exact NumPy statevector probabilities. They include no gate noise, readout noise, calibration, or QPU measurements. Phase-constrained mass is imposed by classical rescaling. |
+| Native Qiskit synthesis and routing | **Blocked by an identified technical limitation** | Qiskit and `qiskit-ibm-runtime` are not installed. Native two-qubit counts, routed depth, and SWAP overhead are unavailable. A local account configuration is present but was not opened; backend availability was not queried. |
+| Noisy-device simulation | **Not implemented** | No backend noise model or calibrated noisy simulator is available locally. |
+| Physical QPU execution | **Blocked by an identified technical limitation** | No job was submitted. The local SDK path is missing; the account configuration was left untouched. |
+| Validated water-air/free-surface closure | **Not implemented** | The 4×4 proxy retains 1.1:1 density, isothermal pressure, simplified forcing/recoloring, and no calibrated surface tension or hydrostatic benchmark. It is not a validated water-air dam break. |
+
+## Probability and physical-mass accounting
+
+The quantum register is normalized. For the balanced phase encoding, a measured probability is decoded with the known phase mass scale `2*M[p]`; normalization of the quantum state does not establish physical mass conservation. Collision checks separately compare phase masses and mixture momentum. In the coupled D1Q3 rule, individual phase momenta may exchange while total mixture momentum is conserved. The phase-conditioned targets are computed classically, so the complete adaptive collision remains hybrid.
+
+## Resource boundary
+
+The first full-link D2Q9 step uses 9 population qubits, 4 collision-environment qubits, and 4 streaming work qubits (17 total). The measured system marginal contains 9 bits; the environment is marginalized and work bits should be zero. Current preparation, collision, and streaming costs are logical gate counts. No native hardware cost or quantum advantage is claimed.

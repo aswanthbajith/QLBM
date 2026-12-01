@@ -103,11 +103,14 @@ def circuit(source,target,n,dir_bits,groups,stream=(),balanced=True):
     prep=e.prep(e.encode(source,balanced)); col=dilation(source,target,n,dir_bits,groups)
     return prep,col,list(stream),mass
 
-def simulate(source,target,n,dir_bits,groups,stream=(),balanced=True):
+def simulate(source,target,n,dir_bits,groups,stream=(),balanced=True,extra_ancillas=0):
     prep,col,stream,mass=circuit(source,target,n,dir_bits,groups,stream,balanced)
-    s=e.init_state(n+len(dir_bits),prep+col+stream)
+    if not isinstance(extra_ancillas,int) or extra_ancillas<0:
+        raise ValueError('extra_ancillas must be a nonnegative integer')
+    total_qubits=n+len(dir_bits)+extra_ancillas
+    s=e.init_state(total_qubits,prep+col+stream)
     prob=(abs(s.reshape(-1,1<<n))**2).sum(0)
-    return e.decode(prob,mass,balanced), {'qubits':n+len(dir_bits),'prep':len(prep),'collision':len(col),'stream':len(stream),'max_controls':max((len(g[1]) for g in prep+col+stream),default=0),'collision_gates':e.stats(col),'norm':float(prob.sum())}
+    return e.decode(prob,mass,balanced), {'qubits':total_qubits,'system_qubits':n,'collision_ancillas':len(dir_bits),'extra_ancillas':extra_ancillas,'prep':len(prep),'collision':len(col),'stream':len(stream),'max_controls':max((len(g[1]) for g in prep+col+stream),default=0),'collision_gates':e.stats(col),'norm':float(prob.sum())}
 
 def example(seed=17,ratio=10.):
     rng=np.random.default_rng(seed)
@@ -120,7 +123,7 @@ def example(seed=17,ratio=10.):
 def moment(f): return np.einsum('xvp,v->xp',f,C)
 
 def run():
-    out=ROOT/'increment_results';out.mkdir(exist_ok=True)
+    out=ROOT/'increment_results'/'collision_verified';out.mkdir(parents=True,exist_ok=True)
     report={'execution':'explicit NumPy controlled-Ry/X gate statevector; environment marginalized; no physical QPU', 'baseline':'recovered standalone prototype; c360674 not recovered','qpu_job_id':None,'qiskit_transpilation':None}
     maxerr=0.;masserr=0.;momerr=0.;referr=0.; metrics=[]; exch=[]; count=0
     for ratio in (1.,10.,100.,1000/1.2):
