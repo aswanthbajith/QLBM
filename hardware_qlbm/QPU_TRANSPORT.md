@@ -45,7 +45,13 @@ Momentum intervals use a pointwise normal approximation with the empirical multi
 
 ## Optional physical backend path
 
-With a locally installed, supported Qiskit/Qiskit Runtime environment and an authenticated account, the following commands first transpile for an explicitly selected backend; submission is a separate explicit action:
+The optional SDK environment and exact local install commands are recorded in [`QPU_SDK_SETUP.md`](QPU_SDK_SETUP.md). Generic compilation of the five-qubit transport suite is locally verified for Qiskit 2.6.2 and IBM Runtime 0.52.1. The checked-in `qpu-requirements.txt` pins those optional packages and does not change the main project requirements.
+
+Twelve circuits (three phase-mass scenarios and zero through three uninterrupted streaming steps) were transpiled to the generic basis `rz`, `sx`, `x`, `cx`, with optimization level 2 and transpiler seed 17. The original binary-tree controlled-Ry preparation compiled to 1,323–1,390 gates, depth 961–1,019, and 402–438 generic CX gates. An exact `StatePreparation` alternative for the classically known balanced input compiled to 120–207 gates, depth 107–165, and 26–62 generic CX gates; its mean CX reduction was 89.52%. Both versions passed ideal Statevector probability checks. These are SDK generic-basis results, not native hardware costs.
+
+No backend target or coupling map was provided. Therefore physical-qubit mapping, routing, SWAP overhead, backend-native two-qubit counts, calibration, queue, and shot-limit data are unavailable. The Qiskit Runtime account check raised `AccountNotFoundError` because no usable default account was available to the SDK; no backend listing followed. No account configuration contents were opened or printed, and no job was submitted.
+
+After a usable account becomes available, these commands first transpile for an explicitly selected backend; submission remains a separate explicit action:
 
 ```sh
 python3 qpu_transport.py --backend BACKEND
@@ -53,6 +59,6 @@ python3 qpu_transport.py --backend BACKEND --submit --shots 8192
 python3 qpu_transport.py --retrieve PATH/TO/submission.json
 ```
 
-The adapter records backend target information, connectivity where exposed, native operation names, shot limits, layout, logical and transpiled metrics, QPY circuits, and calibration properties when available. Retrieval saves raw counts, pointwise 95% Wilson intervals, invalid-state leakage, decoded phase masses without postselection renormalization, and TVD against ideal probabilities. A noisy simulation is explicitly marked as not run.
+The adapter records backend target information, connectivity where exposed, native operation names, shot limits, layout, logical and transpiled metrics, QPY circuits, and calibration properties when available. Retrieval saves raw counts, pointwise 95% Wilson intervals, invalid-state leakage, decoded phase masses without postselection renormalization, and TVD against ideal probabilities. The generic compilation result does not exercise this backend-targeted path.
 
-The local environment used for this implementation has neither `qiskit` nor `qiskit-ibm-runtime`; therefore the adapter has not been SDK-tested, no target-aware compilation was performed, no backend was queried, and no physical job was submitted. The offline five-qubit suite is numerically validated against its independent classical reference. It does not validate collision, full two-phase hydrodynamics, or a physical water/air dam break.
+The offline five-qubit transport suite remains numerically validated against its independent classical reference. It does not validate collision, full two-phase hydrodynamics, or a physical water/air dam break.

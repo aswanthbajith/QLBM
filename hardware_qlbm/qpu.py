@@ -6,15 +6,19 @@ from pathlib import Path
 import numpy as np
 import experiment as e
 
-def build(n,gs):
-    from qiskit import QuantumCircuit
+def append_gates(qc,gs):
     from qiskit.circuit.library import XGate, RYGate
-    qc=QuantumCircuit(n,n)
     for g in gs:
         if g[0]=='reset': qc.reset(g[1]); continue
         t,cs,vs,theta=g; base=XGate() if theta is None else RYGate(theta)
-        if cs: qc.append(base.control(len(cs),ctrl_state=sum(v<<j for j,v in enumerate(vs))),[*cs,t])
+        if cs: qc.append(base.control(len(cs),ctrl_state=sum(v<<j for j,v in enumerate(vs)),annotated=True),[*cs,t])
         else: qc.append(base,[t])
+    return qc
+
+def build(n,gs):
+    from qiskit import QuantumCircuit
+    qc=QuantumCircuit(n,n)
+    append_gates(qc,gs)
     qc.measure(range(n),range(n)); return qc
 
 def experiments(suite):

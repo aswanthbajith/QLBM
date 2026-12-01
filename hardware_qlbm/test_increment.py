@@ -59,10 +59,19 @@ def test_qpu_specs():
     s=q.specs();assert len(s)==5;assert all(i['qubits']==7 for i in s);assert max(i['max_controls'] for i in s[:4])==4
 
 def test_no_fixed_stochastic_collision():
-    # Basis left/right are fixed by BGK if requiring positivity AND exact
-    # momentum preservation; their mixture can relax to rest, violating linearity.
-    # This test concerns a fixed stochastic map, not all quantum algorithms.
-    left=np.array([0.,1.,0.]);right=np.array([0.,0.,1.]);mixed=(left+right)/2
-    f=np.broadcast_to(mixed[None,:,None],(4,3,2)).copy()
-    np.testing.assert_allclose(c.bgk1(f,(1.,1.),False)[0,:,0],c.W)
-    assert mixed[0]==0 and c.W[0]>0
+    # Use valid low-Mach equilibria: BGK fixes both +/- 0.5 states, but moves
+    # their positive midpoint toward the zero-velocity equilibrium. This rules
+    # out one stochastic matrix on classical populations; the pure-amplitude
+    # CPTP-channel obstruction is derived separately in collision_validation.py.
+    def equilibrium(u):
+        return np.array([2/3-u*u,(1-3*u+3*u*u)/6,(1+3*u+3*u*u)/6])
+    plus=np.broadcast_to(equilibrium(.5)[None,:,None],(4,3,2)).copy()
+    minus=np.broadcast_to(equilibrium(-.5)[None,:,None],(4,3,2)).copy()
+    midpoint=(plus+minus)/2
+    omega=(.45,.85)
+    np.testing.assert_allclose(c.bgk1(plus,omega,True),plus,atol=1e-14)
+    np.testing.assert_allclose(c.bgk1(minus,omega,True),minus,atol=1e-14)
+    relaxed_midpoint=c.bgk1(midpoint,omega,True)
+    assert np.min(midpoint)>=0 and np.min(relaxed_midpoint)>=0
+    assert np.max(np.abs(relaxed_midpoint-midpoint))>1e-3
+    assert np.max(np.abs(relaxed_midpoint-(c.bgk1(plus,omega,True)+c.bgk1(minus,omega,True))/2))>1e-3
