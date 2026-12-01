@@ -1,0 +1,4 @@
+numpy>=1.24
+matplotlib>=3.7
+pillow>=9
+# Optional for IBM hardware: pip install qiskit qiskit-ibm-runtime

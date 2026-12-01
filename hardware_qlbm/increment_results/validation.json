@@ -1,0 +1,215 @@
+{
+  "execution": "explicit NumPy controlled-Ry/X gate statevector; environment marginalized; no physical QPU",
+  "baseline": "recovered standalone prototype; c360674 not recovered",
+  "qpu_job_id": null,
+  "qiskit_transpilation": null,
+  "d1q3": {
+    "cases": 128,
+    "density_ratios": [
+      1,
+      10,
+      100,
+      833.3333333333334
+    ],
+    "max_population_abs_error": 5.684341886080801e-13,
+    "max_scalar_reference_error": 2.2737367544323206e-13,
+    "max_local_phase_mass_abs_error": 6.821210263296962e-13,
+    "max_required_momentum_abs_error": 2.1393997684526767e-13,
+    "max_interphase_momentum_transfer": 0.20219026836650006,
+    "qubits": 7,
+    "max_prep_gates": 23,
+    "max_collision_gates": 26,
+    "max_controls": 6,
+    "adaptive_steps": 8,
+    "adaptive_max_error": 1.2434497875801753e-14
+  },
+  "d2q9_proxy": {
+    "steps": 12,
+    "qubits": 13,
+    "max_population_abs_error": 9.43689570931383e-16,
+    "max_phase_mass_abs_error": 1.4210854715202004e-14,
+    "per_step_resources": [
+      {
+        "qubits": 13,
+        "prep": 233,
+        "collision": 88,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_10ctrl": 36,
+          "Ry_12ctrl": 18,
+          "Ry_11ctrl": 12,
+          "Ry_9ctrl": 18,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999998
+      },
+      {
+        "qubits": 13,
+        "prep": 233,
+        "collision": 397,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_9ctrl": 59,
+          "Ry_11ctrl": 121,
+          "Ry_12ctrl": 134,
+          "Ry_10ctrl": 79,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      },
+      {
+        "qubits": 13,
+        "prep": 269,
+        "collision": 453,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 146,
+          "Ry_10ctrl": 87,
+          "Ry_9ctrl": 63,
+          "Ry_11ctrl": 153,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999999
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 454,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 150,
+          "Ry_10ctrl": 87,
+          "Ry_9ctrl": 61,
+          "Ry_11ctrl": 152,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 456,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 148,
+          "Ry_10ctrl": 90,
+          "Ry_11ctrl": 149,
+          "Ry_9ctrl": 65,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999999
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 457,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 147,
+          "Ry_10ctrl": 90,
+          "Ry_11ctrl": 150,
+          "Ry_9ctrl": 66,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 472,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 152,
+          "Ry_11ctrl": 153,
+          "Ry_9ctrl": 69,
+          "Ry_10ctrl": 94,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999998
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 478,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 155,
+          "Ry_11ctrl": 155,
+          "Ry_9ctrl": 69,
+          "Ry_10ctrl": 95,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 484,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 158,
+          "Ry_11ctrl": 155,
+          "Ry_10ctrl": 97,
+          "Ry_9ctrl": 70,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999999
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 485,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 155,
+          "Ry_11ctrl": 155,
+          "Ry_10ctrl": 99,
+          "Ry_9ctrl": 72,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 490,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 159,
+          "Ry_11ctrl": 156,
+          "Ry_10ctrl": 99,
+          "Ry_9ctrl": 72,
+          "X_1ctrl": 4
+        },
+        "norm": 0.9999999999999999
+      },
+      {
+        "qubits": 13,
+        "prep": 287,
+        "collision": 486,
+        "stream": 18,
+        "max_controls": 12,
+        "collision_gates": {
+          "Ry_12ctrl": 156,
+          "Ry_11ctrl": 156,
+          "Ry_10ctrl": 98,
+          "Ry_9ctrl": 72,
+          "X_1ctrl": 4
+        },
+        "norm": 1.0
+      }
+    ],
+    "limitations": "same reduced model, specular walls, classical target/angles, exact simulator reconstruction per step; no capillary stress or physical benchmark"
+  }
+}

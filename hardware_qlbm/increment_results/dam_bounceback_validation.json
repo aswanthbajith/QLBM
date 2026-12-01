@@ -1,0 +1,379 @@
+{
+  "execution": "local gate statevector; adaptive classical target calculation and exact readout; no QPU",
+  "steps": 12,
+  "snapshots": 13,
+  "wall_basis_tests": 512,
+  "wall_stream_gates": {
+    "X_7ctrl": 358,
+    "X_3ctrl": 20
+  },
+  "qubits": 13,
+  "max_reference_error": 7.216449660063518e-16,
+  "max_phase_mass_error": 7.105427357601002e-15,
+  "max_momentum_balance_error": 2.4147350785597155e-15,
+  "momentum_budget": [
+    {
+      "step": 1,
+      "force": [
+        0.0,
+        -0.0792
+      ],
+      "wall_impulse": [
+        0.09221804444444438,
+        0.09880151111111125
+      ],
+      "momentum_residual": [
+        1.1934897514720433e-15,
+        4.3021142204224816e-16
+      ]
+    },
+    {
+      "step": 2,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        0.0797398154271039,
+        0.08091805076900777
+      ],
+      "momentum_residual": [
+        1.2212453270876722e-15,
+        -5.551115123125783e-16
+      ]
+    },
+    {
+      "step": 3,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.0033547862750777716,
+        0.09654119849819667
+      ],
+      "momentum_residual": [
+        -1.5959455978986625e-16,
+        7.632783294297951e-16
+      ]
+    },
+    {
+      "step": 4,
+      "force": [
+        0.0,
+        -0.0792
+      ],
+      "wall_impulse": [
+        -0.017947125055658354,
+        0.08461731938281301
+      ],
+      "momentum_residual": [
+        1.457167719820518e-16,
+        2.4147350785597155e-15
+      ]
+    },
+    {
+      "step": 5,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.04838952360833759,
+        0.08736077942432599
+      ],
+      "momentum_residual": [
+        -6.106226635438361e-16,
+        2.1094237467877974e-15
+      ]
+    },
+    {
+      "step": 6,
+      "force": [
+        0.0,
+        -0.07920000000000003
+      ],
+      "wall_impulse": [
+        -0.0450912138262383,
+        0.07980674242591695
+      ],
+      "momentum_residual": [
+        8.257283745649602e-16,
+        6.245004513516506e-16
+      ]
+    },
+    {
+      "step": 7,
+      "force": [
+        0.0,
+        -0.07920000000000003
+      ],
+      "wall_impulse": [
+        -0.04536223726846476,
+        0.07993254924263833
+      ],
+      "momentum_residual": [
+        -2.983724378680108e-16,
+        5.689893001203927e-16
+      ]
+    },
+    {
+      "step": 8,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.03039107266034029,
+        0.07590210577602968
+      ],
+      "momentum_residual": [
+        2.8796409701215e-16,
+        -4.996003610813204e-16
+      ]
+    },
+    {
+      "step": 9,
+      "force": [
+        0.0,
+        -0.07920000000000002
+      ],
+      "wall_impulse": [
+        -0.020217498734217694,
+        0.07661577701043645
+      ],
+      "momentum_residual": [
+        -3.434752482434078e-16,
+        6.522560269672795e-16
+      ]
+    },
+    {
+      "step": 10,
+      "force": [
+        0.0,
+        -0.07920000000000003
+      ],
+      "wall_impulse": [
+        -0.005504027452436458,
+        0.07514227040445931
+      ],
+      "momentum_residual": [
+        -1.6653345369377348e-16,
+        -1.304512053934559e-15
+      ]
+    },
+    {
+      "step": 11,
+      "force": [
+        0.0,
+        -0.07920000000000005
+      ],
+      "wall_impulse": [
+        0.002337771673622202,
+        0.07670826290504854
+      ],
+      "momentum_residual": [
+        3.608224830031759e-16,
+        6.106226635438361e-16
+      ]
+    },
+    {
+      "step": 12,
+      "force": [
+        0.0,
+        -0.07920000000000003
+      ],
+      "wall_impulse": [
+        0.010149167445171497,
+        0.07653449897854184
+      ],
+      "momentum_residual": [
+        4.0939474033052647e-16,
+        -8.326672684688674e-17
+      ]
+    }
+  ],
+  "resources": [
+    {
+      "qubits": 13,
+      "prep": 233,
+      "collision": 88,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_10ctrl": 36,
+        "Ry_12ctrl": 18,
+        "Ry_11ctrl": 12,
+        "Ry_9ctrl": 18,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 13,
+      "prep": 233,
+      "collision": 394,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_9ctrl": 61,
+        "Ry_11ctrl": 118,
+        "Ry_12ctrl": 129,
+        "Ry_10ctrl": 82,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 13,
+      "prep": 269,
+      "collision": 451,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 142,
+        "Ry_10ctrl": 91,
+        "Ry_9ctrl": 69,
+        "Ry_11ctrl": 145,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 453,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 145,
+        "Ry_11ctrl": 144,
+        "Ry_10ctrl": 91,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999998
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 462,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 147,
+        "Ry_11ctrl": 154,
+        "Ry_9ctrl": 66,
+        "Ry_10ctrl": 91,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 470,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 152,
+        "Ry_11ctrl": 154,
+        "Ry_9ctrl": 69,
+        "Ry_10ctrl": 91,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0000000000000002
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 470,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 148,
+        "Ry_10ctrl": 92,
+        "Ry_11ctrl": 159,
+        "Ry_9ctrl": 67,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999997
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 478,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 162,
+        "Ry_10ctrl": 94,
+        "Ry_9ctrl": 67,
+        "X_1ctrl": 4
+      },
+      "norm": 0.9999999999999999
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 478,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 149,
+        "Ry_11ctrl": 160,
+        "Ry_10ctrl": 96,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 480,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 152,
+        "Ry_11ctrl": 157,
+        "Ry_10ctrl": 97,
+        "Ry_9ctrl": 70,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 482,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 157,
+        "Ry_10ctrl": 99,
+        "Ry_9ctrl": 71,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    },
+    {
+      "qubits": 13,
+      "prep": 287,
+      "collision": 482,
+      "stream": 378,
+      "max_controls": 12,
+      "collision_gates": {
+        "Ry_12ctrl": 151,
+        "Ry_11ctrl": 159,
+        "Ry_10ctrl": 99,
+        "Ry_9ctrl": 69,
+        "X_1ctrl": 4
+      },
+      "norm": 1.0
+    }
+  ],
+  "limitations": "reduced low-density-contrast proxy, not a physical water-air benchmark; no calibrated surface tension; expensive multi-controlled gates"
+}

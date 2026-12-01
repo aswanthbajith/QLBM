@@ -1,0 +1,59 @@
+# Hardware-oriented two-phase QLBM — independent research prototype
+
+This standalone prototype does not modify or depend on the original QLBM or prior approaches. It is not a finished production two-phase solver. All bundled numeric data are from a local NumPy quantum gate/density-matrix simulator; no QPU job has been submitted. Qiskit was unavailable in the build environment and the package could not be installed there, so the Qiskit adapter is syntax checked but not SDK-tested or hardware-transpiled.
+
+## Run locally
+
+Python 3.10+:
+
+```sh
+pip install -r requirements.txt
+python experiment.py
+python visualize.py
+```
+
+The local simulator applies X, controlled X, Ry and controlled Ry to amplitudes, or applies gates and the exact reset channel to density matrices. No measurement feedback for the 1D experiments. The 2D hybrid experiment reconstructs exact amplitudes each step and uses classical collision/recoloring followed by new quantum preparation. `results/validation.json` records actual assertions and resource counts; all comparisons are to independent index-based streaming / stochastic collision. No external CFD benchmark is included. `results/dam_break_proxy_fields.npz` includes all 13 snapshots (0 through 12), with populations indexed `[time,y,x,vy,vx,phase]`, fields indexed `[time,field,y,x]`, and fields named in `names`. GIF is rendered from those snapshots without interpolation.
+
+## Encoding and 1D experiments
+
+Little endian: q0 phase (0 liquid, 1 gas), q1 and q2 direction, q3 and q4 position. Direction integers 0 rest, 1 left, 2 right, 3 unused. The five-qubit basis index is `8*x+2*v+p`. Equal phase probability encoding is `sqrt(f[x,v,p]/(2*M[p]))` for each phase of positive known mass M[p]. The measured probability must be multiplied by `2*M[p]`, not by total mass. This is valid for phase-conserving streaming/diffusion; sources or phase change would require new handling. The 1000:1.2 contrast test verifies encoding and decoding only, not a physical density-ratio flow. No physical water/air parameters enter the 1D dynamics. The low-cost initial state is prepared with 2 Ry(pi/2), 1 X, 3 CX. Streaming uses two CX and two CCX per step with periodic boundaries. All 32 basis states were verified, including identity on invalid direction. Global momentum is conserved by the periodic streaming permutation.
+
+The diffusion experiment uses reset on both direction qubits (a nonunitary physical channel), followed by controlled Ry coin preparation. Liquid probabilities (rest,left,right) are (2/3,1/6,1/6); gas (1/3,1/3,1/3). This implements a full-relaxation linear advection-diffusion kinetic collision to zero drift. It preserves each phase's mass but not momentum, and does not model pressure, immiscibility or coupled Navier–Stokes collision. For long wavelengths on an unbounded lattice, D=1/6 and 1/3 in lattice units respectively. Reset traces out old direction information; no user-side intermediate measurements or classical updates are needed. Exact local density-matrix probabilities agree with a classical Markov reference for six steps. Device reset fidelity and native circuit cost are unknown.
+
+## 2D dam-release proxy: deliberately hybrid
+
+4×4 D2Q9, nine circuit qubits, encoding q0 phase, q1:2 vx, q3:4 vy, q5:6 x, q7:8 y; 288 valid basis states of 512. Reflection is specular per wall/axis (not no-slip bounce-back). Streaming has 14 CX, 2 CCX and 2 triple-controlled X per step. Initial column spans x=0,1 and y=0,1,2. Initial partial densities 1.1 (liquid) and 1.0 (gas), lattice units, zero velocity. D2Q9 product weights; common isothermal equilibrium with sound speed squared 1/3. BGK full relaxation (tau=1), body-force velocity shift `uy <- uy - 0.012 * liquid_mass_fraction`, recoloring beta=0.55 using normalized central color gradient and zero-velocity weights. No calibrated capillary stress term, hydrostatic initialization, independently validated physical dam-break benchmark, or realistic density ratio. The liquid field is mass fraction, not volume fraction. Isothermal pressure is rho/3. This is a reduced gravity-driven, segregating binary-mixture dam-release proxy, not a validated water-air dam break. Local collision checks phase masses and momentum including applied impulse; walls exchange momentum. Classical reconstruction and re-preparation per step are essential in this implementation.
+
+Generic state preparation uses a binary tree of multi-controlled Ry gates (233–287 logical rotations per step, up to 8 controls); synthesis and routing can make it prohibitively costly. The nine-qubit register is not proof of hardware feasibility. The 2D circuit is provided for one-step transpilation/experimental feasibility testing only; full 12-step QPU loop is not implemented. No quantum advantage claim.
+
+## Actual IBM hardware execution
+
+Install optional dependencies in a supported local environment:
+
+```sh
+pip install qiskit qiskit-ibm-runtime
+```
+
+Configure your IBM account using IBM Quantum's official instructions; never paste credentials into chat or commit them. Find an available physical backend in your IBM Quantum dashboard. With its actual name replacing BACKEND:
+
+```sh
+# Transpile only, no QPU allocation
+python qpu.py --backend BACKEND --suite transport
+# Explicitly submit once satisfied with resources
+python qpu.py --backend BACKEND --suite transport --submit --shots 8192
+# Read the submission.json path printed by the runner, retrieve when job completes
+python qpu.py --retrieve qpu_runs/TRANSPORT_RUN/submission.json
+# After transport succeeds, inspect/submit diffusion (requires reset support)
+python qpu.py --backend BACKEND --suite diffusion
+# High-depth 2D one-step experiment: transpile first, not recommended to submit blindly
+python qpu.py --backend BACKEND --suite dam-step
+```
+
+The runner stores native depth, active physical qubits, two-qubit count, QPY, logical metrics, backend, and job ID. On retrieval it saves raw counts, total variation distance, invalid-state leakage, valid reconstructed masses (no postselection renormalization). Each time point is an independent circuit with t operations after common initial preparation. Physical QPU execution and hardware/noise validation remain open. No noise-model results are included. Suggested first acceptance criteria (provisional): TVD <= 0.10, leakage <= 0.02 and each phase mass error <= 10% at 0–3 steps, plus reporting raw counts and shot uncertainty. These are engineering goals, not measured results. Qiskit integration must be tested on the installed version before claiming hardware readiness. See official docs below.
+
+## References
+
+- IBM Quantum Sampler quickstart: https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/get-started-with-sampler
+- IBM Quantum target / transpiler: https://quantum.cloud.ibm.com/docs/en/qiskit/represent-quantum-computers
+- IBM dynamic circuits: https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/execute-dynamic-circuits
+- Latva-Kokko, M. and Rothman, D.H. (2005), Diffusion properties of gradient-based lattice Boltzmann models of immiscible fluids, Physical Review E 71, 056702. https://doi.org/10.1103/PhysRevE.71.056702 (inspiration for recoloring, not reproduction of complete published model).

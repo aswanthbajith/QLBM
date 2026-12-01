@@ -1,0 +1,173 @@
+{
+  "execution": "local NumPy gate and density-matrix simulation, NOT physical QPU",
+  "1d_streaming_basis_tests": 32,
+  "2d_streaming_basis_tests": 512,
+  "transport_steps": 3,
+  "diffusion_steps": 6,
+  "diffusion_max_probability_error": 1.1102230246251565e-16,
+  "dam_proxy_steps": 12,
+  "dam_proxy_max_population_error": 6.661338147750939e-16,
+  "dam_phase_mass_initial": [
+    6.6,
+    9.999999999999996
+  ],
+  "dam_phase_mass_final": [
+    6.600000000000001,
+    9.999999999999996
+  ],
+  "1d_prep_gates": {
+    "Ry_0ctrl": 2,
+    "X_0ctrl": 1,
+    "X_1ctrl": 3
+  },
+  "1d_stream_gates": {
+    "X_2ctrl": 2,
+    "X_1ctrl": 2
+  },
+  "1d_collision_gates": {
+    "reset": 2,
+    "Ry_1ctrl": 2,
+    "Ry_2ctrl": 2
+  },
+  "2d_stream_gates": {
+    "X_1ctrl": 14,
+    "X_3ctrl": 2,
+    "X_2ctrl": 2
+  },
+  "2d_prep_gate_counts_per_step": [
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 90
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 126
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    },
+    {
+      "Ry_0ctrl": 1,
+      "Ry_1ctrl": 2,
+      "Ry_2ctrl": 4,
+      "Ry_3ctrl": 8,
+      "Ry_4ctrl": 16,
+      "Ry_5ctrl": 16,
+      "Ry_6ctrl": 48,
+      "Ry_7ctrl": 48,
+      "Ry_8ctrl": 144
+    }
+  ],
+  "qpu_job_id": null,
+  "qpu_transpiled_metrics": null
+}
