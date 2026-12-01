@@ -144,3 +144,30 @@ Focused verification passed with the isolated SDK environment:
 ```
 
 Result: `58 passed in 10.39s`. The new and modified Python modules passed `py_compile`, and `git diff --check` passed. New local backup deliverables, their checksums, and bundle/ZIP verification are recorded in the dated delivery manifest under `/home/aswa/Downloads/QLBM-Recovery-2026-12-01/`.
+
+## Continuation from `e705c93` — synthetic topology-aware compilation
+
+This continuation began on 2 December 2026 from the local recovery branch `research/hardware-efficient-qlbm-recovery` at `e705c93c545303b2405fee149bdd1261e4fc6880`, tracking the same GitHub branch. All new source and results remain under `hardware_qlbm/`; this continuation has not pushed or opened a PR.
+
+Context7 resolved Qiskit as `/qiskit/qiskit` and returned the current transpiler and layout documentation. Context7 did not have a version-specific index for the locally installed Qiskit 2.6.2, so the `transpile`, `CouplingMap`, SABRE layout, and `final_index_layout()` behavior was checked by executing against that local SDK. The experiment uses an explicit generic basis and synthetic coupling maps because a backend Target remains unavailable.
+
+`topology_compile.py` compiles the complete twelve-circuit transport family, both the existing multiplexed-Ry and known-state StatePreparation variants, two hand-defined five-node graphs, and three layout methods (identity, hand-mapped position/velocity adjacency, and SABRE). This yields 144 compiled circuits. It records initial and final mappings, depths, CX/two-qubit counts, terminal measurements, and same-circuit unconstrained generic deltas. It asserts every two-qubit gate follows an edge and compares aligned statevector probabilities with the logical reference. Maximum probability error was `4.33e-14`.
+
+The synthetic study found mean CX counts of 692.5–700 for the existing preparation and 75.5–93 for the known-state alternative. Corresponding CX deltas against unconstrained generic compilation were 272.5–280 and 31.5–49. These deltas are not literal SWAP counts. The hand-mapped layout did not reduce mean CX count; SABRE's improvement was small and depended on the graph. The study is a topology sensitivity proxy only: there is no real backend Target, native gate set, calibration, noise, physical mapping, or QPU measurement. The earlier 96-circuit pilot is preserved and marked superseded by the expanded SABRE report.
+
+Focused verification passed:
+
+```sh
+/home/aswa/.venvs/qlbm-quantum-20261201/bin/python -m pytest -q \
+  hardware_qlbm/test_collision_validation.py \
+  hardware_qlbm/test_finite_shot_increment.py \
+  hardware_qlbm/test_increment.py \
+  hardware_qlbm/test_qpu_compile.py \
+  hardware_qlbm/test_qpu_transport.py \
+  hardware_qlbm/test_resource_accounting.py \
+  hardware_qlbm/test_phase_balance_study.py \
+  hardware_qlbm/test_two_phase_model.py \
+  hardware_qlbm/test_topology_compile.py
+```
+
+Result: `61 passed in 10.06s`. `topology_compile.py` and its test passed `py_compile`; `git diff --check` passed. The report and QPY circuits are saved at `increment_results/topology_compile/topology-proxy-20261202-final-sabre/`.

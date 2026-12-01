@@ -50,6 +50,12 @@ Compilation settings were generic basis synthesis to `rz`, `sx`, `x`, and `cx`, 
 
 The alternative's mean generic-CX count is lower by 89.52%. Its maximum ideal Statevector probability error across the 12 cases is `4.34e-14`; its amplitude error after global phase alignment is `9.13e-14`. Existing-circuit probability error was zero at the report's precision. The alternative uses classically known amplitudes, so this is a preparation-cost comparison for this known initial field. It does not show general-purpose state preparation, quantum advantage, or an end-to-end hardware speedup.
 
+## Synthetic connectivity follow-up
+
+After the generic-basis comparison, `topology_compile.py` compiled the complete 12-case circuit family under bidirectional five-node line and ring coupling graphs. It tested identity, hand-mapped position/velocity-adjacent, and Qiskit SABRE starting layouts for both preparation variants, for 144 compiled circuits total. All two-qubit operations were checked against the selected graph and aligned ideal Statevector probabilities agreed with the logical references to maximum absolute error `4.33e-14`.
+
+Across the 12 cases, known-state StatePreparation averaged 75.5–93 CX gates under these topology/layout proxies, compared with 692.5–700 for the existing preparation. The graph-constrained CX delta relative to unconstrained generic compilation was 31.5–49 for the alternative and 272.5–280 for the existing preparation. This delta is not a literal SWAP count. The hand-mapped layout did not improve mean CX count; SABRE's improvement was small and graph dependent. These are synthetic connectivity experiments only, not hardware costs or physical mappings. See [`SYNTHETIC_TOPOLOGY_STUDY.md`](SYNTHETIC_TOPOLOGY_STUDY.md) and its saved per-circuit report/QPY artifacts.
+
 ## IBM account and hardware status
 
 The latest one-time IBM Runtime service check again raised `AccountNotFoundError`. No backend list request followed, so there are no verified backend names, connectivity, native gates, calibration, shot limits, availability, queue requirements, or cost details. The account configuration was not opened, printed, copied, or committed. No hardware job was submitted.
