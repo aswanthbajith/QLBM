@@ -100,8 +100,9 @@ class LBMDiagnostics:
     """One-step conservation and stability measurements in lattice units.
 
     ``physical_momentum_*`` is the domain sum of ``rho * u``. The momentum
-    residual subtracts only the integrated external gravity impulse, so it
-    retains any net discrete internal-force imbalance for inspection.
+    residual subtracts only the integrated external gravity impulse. It is a
+    whole-step budget discrepancy; by itself it does not identify a net force
+    term or isolate its source.
     """
 
     order_parameter_before: float

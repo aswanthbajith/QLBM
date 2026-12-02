@@ -175,13 +175,14 @@ Each D2Q9 step also records the domain-integrated physical momentum
 `P=sum_x rho(phi)*u`, its pre/post-step values, the one-step gravity impulse
 `I_g=sum_x rho(phi^n)*g` (with `dt=1`), and the residual
 `R=P^(n+1)-P^n-I_g`. This residual is reported without correction or a pass
-threshold: periodic pressure/capillary/viscous/diffusive terms should not add
-net momentum in a consistent discrete balance, so a nonzero value exposes
-finite-grid internal-force imbalance. The independent scalar reference
-computes the same quantities separately, and a uniform-gravity equilibrium
-test checks the expected external impulse. These diagnostics do not establish
-global momentum conservation for arbitrary interfaces; the high-density
-translating-drop studies still show resolution-dependent residuals.
+threshold. It is a whole-step budget discrepancy, not a direct measurement of
+the sum of internal forces: streaming, phase-density evolution, and discrete
+force coupling all contribute to the realized `rho*u` update. The independent
+scalar reference computes the same quantities separately, and a uniform-
+gravity equilibrium test checks the expected external impulse. These
+diagnostics do not establish global momentum conservation for arbitrary
+interfaces; the high-density translating-drop studies still show
+resolution-dependent residuals.
 
 `two_phase_lbm_reference.py` performs collision and pull-streaming with scalar
 loops and an independent D2Q9 stencil. Tests compare all 18 post-step
