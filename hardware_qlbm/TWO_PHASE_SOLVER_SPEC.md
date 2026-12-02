@@ -241,6 +241,22 @@ This checks Cahn--Hilliard phase transport under a prescribed uniform flow. It
 does not validate capillary-driven motion, variable-density pressure coupling,
 curved-interface deformation, wall wetting, or a coupled hydrodynamic benchmark.
 
+## Coupled translating-drop check
+
+A pressure-balanced, radius-12 circular drop with bulk amplitude `0.99` was
+initialized at uniform velocity `u=(0.05,0)` and evolved without resetting the
+flow for 20 steps on 64x64. Its periodic phase center moved `1.00015` lattice
+units against the analytic translation of `1.0`; maximum and RMS phase errors
+against the translated tanh profile were `0.00280` and `0.000386`. The phase
+field stayed in `[-1,1]`, phase and mixture mass were conserved to printed
+precision, momentum drift was `1.25e-11`, maximum Mach was `0.0869`, and maximum
+velocity nonuniformity was `1.47e-4`. All declared gates passed. The result
+checks a freely evolving coupled interface in the equal-density periodic
+limit; it is one grid and one velocity, and does not establish variable-density
+dynamic accuracy, interface grid convergence, wetting, or QPU execution.
+Evidence is in
+`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T035930Z/`.
+
 ## Variable-density static-drop check
 
 The same 64x64, radius-12 drop was run for 200 steps at nominal density ratios

@@ -1,0 +1,75 @@
+{
+  "generated_at_utc": "2026-12-02T03:59:30.962938+00:00",
+  "status": "all declared gates passed",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "grid": [
+    64,
+    64
+  ],
+  "steps": 20,
+  "initial_center": [
+    32.0,
+    32.0
+  ],
+  "measured_final_center": [
+    33.00015331888701,
+    32.0
+  ],
+  "expected_translation": [
+    1.0,
+    0.0
+  ],
+  "measured_translation": [
+    1.0001533188870084,
+    0.0
+  ],
+  "translation_error": [
+    0.00015331888700842455,
+    0.0
+  ],
+  "initial_velocity": [
+    0.05,
+    0.0
+  ],
+  "mean_final_velocity": [
+    0.04999999999999996,
+    -5.758251165806885e-20
+  ],
+  "mean_velocity_error": 4.163336342344337e-17,
+  "maximum_velocity_nonuniformity": 0.00014704975511058843,
+  "maximum_speed": 0.05014704975511055,
+  "maximum_mach": 0.0868572380255359,
+  "maximum_divergence": 5.000040605856519e-05,
+  "maximum_step_phase_mass_error": 4.547473508864641e-13,
+  "maximum_step_mixture_mass_error": 0.0,
+  "total_phase_mass_error": 0.0,
+  "total_mixture_mass_error": 0.0,
+  "global_momentum_error": 1.247713043994736e-11,
+  "final_phase_range": [
+    -0.9899999999905129,
+    0.9897487613636208
+  ],
+  "maximum_profile_error_vs_translated_tanh": 0.0027949512109055885,
+  "rms_profile_error_vs_translated_tanh": 0.00038615032341427684,
+  "initial_pressure_balance": {
+    "max_capillary_force": 0.00034139878086223997,
+    "max_unbalanced_force": 5.087080009635257e-06,
+    "max_unbalanced_force_divergence": 2.4800529125564876e-19,
+    "pressure_mean": 2.0328790734103208e-20
+  },
+  "gates": {
+    "phase_field_bounded": true,
+    "phase_mass_conserved": true,
+    "drop_translation_within_0.05_lattice_units": true,
+    "profile_max_error_below_0.05": true,
+    "mean_velocity_error_below_1e-3": true,
+    "low_mach_below_0.2": true
+  },
+  "limitations": [
+    "equal-density periodic drop only; no variable-density or wall benchmark",
+    "one grid spacing and one velocity; no convergence study",
+    "analytic translating-drop profile is an independent continuum reference, not a QPU measurement",
+    "no physical hardware execution"
+  ],
+  "raw_arrays": "drop_translation_fields.npz"
+}
