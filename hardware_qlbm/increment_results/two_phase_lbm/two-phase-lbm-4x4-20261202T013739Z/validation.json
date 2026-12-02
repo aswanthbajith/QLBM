@@ -1,0 +1,174 @@
+{
+  "generated_at_utc": "2026-12-02T01:37:39.798724+00:00",
+  "status": "Four variable-density periodic D2Q9 phase-field LBM steps cross-checked on 4x4",
+  "execution": "Classical NumPy vectorized collision/streaming vs independent scalar-loop collision/pull-stream reference; no quantum circuit, simulator, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "lattice_timestep": 1,
+  "initial_field": "phi=0.2+0.02*cos(2*pi*x/4)*sin(2*pi*y/4), low-Mach periodic velocity field",
+  "density_ratios": [
+    1.0,
+    10.0,
+    100.0,
+    833.3333333333334
+  ],
+  "cases": [
+    {
+      "reference_densities_liquid_gas": [
+        1.0,
+        1.0
+      ],
+      "density_ratio": 1.0,
+      "dynamic_viscosities_liquid_gas": [
+        0.05,
+        0.07
+      ],
+      "kinematic_viscosity_range": [
+        0.057800000000000004,
+        0.0582
+      ],
+      "tau_flow_range": [
+        0.6734,
+        0.6746
+      ],
+      "tau_phase": 0.53,
+      "max_abs_difference_to_scalar_reference": {
+        "phase_populations_max_abs": 5.551115123125783e-17,
+        "flow_populations_max_abs": 3.5575383784680614e-19
+      },
+      "diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 16.0,
+        "mixture_mass_after": 16.0,
+        "max_speed": 0.001666666666666667,
+        "max_mach": 0.0028867513459481294,
+        "max_divergence": 4.336808689942018e-19,
+        "min_phi": 0.17998571851851852,
+        "max_phi": 0.22000561481481476
+      }
+    },
+    {
+      "reference_densities_liquid_gas": [
+        10.0,
+        1.0
+      ],
+      "density_ratio": 10.0,
+      "dynamic_viscosities_liquid_gas": [
+        0.05,
+        0.07
+      ],
+      "kinematic_viscosity_range": [
+        0.008906009244992297,
+        0.009223454833597464
+      ],
+      "tau_flow_range": [
+        0.5267180277349769,
+        0.5276703645007924
+      ],
+      "tau_phase": 0.53,
+      "max_abs_difference_to_scalar_reference": {
+        "phase_populations_max_abs": 5.551115123125783e-17,
+        "flow_populations_max_abs": 4.54009659728305e-19
+      },
+      "diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0016668553723611112,
+        "max_mach": 0.0028870781937985843,
+        "max_divergence": 1.73695300782804e-08,
+        "min_phi": 0.17998571851851855,
+        "max_phi": 0.22000561481481473
+      }
+    },
+    {
+      "reference_densities_liquid_gas": [
+        100.0,
+        1.0
+      ],
+      "density_ratio": 100.0,
+      "dynamic_viscosities_liquid_gas": [
+        0.05,
+        0.07
+      ],
+      "kinematic_viscosity_range": [
+        0.0009415214204267796,
+        0.0009796330584076756
+      ],
+      "tau_flow_range": [
+        0.5028245642612803,
+        0.502938899175223
+      ],
+      "tau_phase": 0.53,
+      "max_abs_difference_to_scalar_reference": {
+        "phase_populations_max_abs": 5.551115123125783e-17,
+        "flow_populations_max_abs": 4.777265822514254e-19
+      },
+      "diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 966.4,
+        "mixture_mass_after": 966.4,
+        "max_speed": 0.0016666898720100972,
+        "max_mach": 0.002886791538781958,
+        "max_divergence": 2.0245238297545724e-08,
+        "min_phi": 0.17998571851851852,
+        "max_phi": 0.22000561481481473
+      }
+    },
+    {
+      "reference_densities_liquid_gas": [
+        1000.0,
+        1.2
+      ],
+      "density_ratio": 833.3333333333334,
+      "dynamic_viscosities_liquid_gas": [
+        0.05,
+        0.07
+      ],
+      "kinematic_viscosity_range": [
+        9.468145750473409e-05,
+        9.856187721425524e-05
+      ],
+      "tau_flow_range": [
+        0.5002840443725142,
+        0.5002956856316427
+      ],
+      "tau_phase": 0.53,
+      "max_abs_difference_to_scalar_reference": {
+        "phase_populations_max_abs": 5.551115123125783e-17,
+        "flow_populations_max_abs": 4.811147140404426e-19
+      },
+      "diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 9607.68,
+        "mixture_mass_after": 9607.68,
+        "max_speed": 0.0016666689328135816,
+        "max_mach": 0.002886755271029723,
+        "max_divergence": 2.054492358211812e-08,
+        "min_phi": 0.17998571851851855,
+        "max_phi": 0.22000561481481476
+      }
+    }
+  ],
+  "maximum_across_cases_abs_difference": {
+    "phase_populations": 5.551115123125783e-17,
+    "flow_populations": 4.811147140404426e-19
+  },
+  "comparison_tolerances": {
+    "phase_populations_max_abs": 2e-13,
+    "flow_populations_max_abs": 2e-13
+  },
+  "scope_limitations": [
+    "one step per case on a 4x4 periodic grid with a smooth weak-composition field",
+    "not a resolved interface, static-drop, Laplace-pressure, contact-angle, dam-break, or convergence result",
+    "BGK low-Mach scheme; no claim of large-density-ratio stability for developed interfaces",
+    "no wall boundary condition, quantum state preparation, signed-population readout, circuit streaming, QPU job, or physical measurement"
+  ],
+  "raw_arrays": "kinetic_step_4x4.npz"
+}

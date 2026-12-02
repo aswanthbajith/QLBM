@@ -1,10 +1,10 @@
 """Two-distribution D2Q9 phase-field lattice-Boltzmann solver.
 
-This is a low-Mach, periodic, equal-density/equal-viscosity first kinetic
-backend for the NSCH model. It uses one pressure distribution and one
-Cahn--Hilliard order-parameter distribution. It is classically simulated;
-quantum state preparation, signed-population measurement, and circuit streaming
-are not implemented here.
+This is a low-Mach, periodic, variable-density/viscosity BGK kinetic backend
+for the NSCH model. It uses one pressure distribution and one Cahn--Hilliard
+order-parameter distribution. High-density-ratio stability has not been
+established. It is classically simulated; quantum state preparation,
+signed-population measurement, and circuit streaming are not implemented here.
 """
 from __future__ import annotations
 
@@ -33,37 +33,57 @@ W = np.asarray((4.0 / 9.0, *(1.0 / 9.0 for _ in range(4)), *(1.0 / 36.0 for _ in
 
 @dataclass(frozen=True)
 class LBMParameters:
-    density: float = 1.0
-    kinematic_viscosity: float = 0.05
+    rho_liquid: float = 1.0
+    rho_gas: float = 1.0
+    dynamic_viscosity_liquid: float = 0.05
+    dynamic_viscosity_gas: float = 0.05
     mobility: float = 0.01
     phase_coupling: float = 1.0
     bulk_energy: float = 0.04
     gradient_energy: float = 0.02
     gravity: tuple[float, float] = (0.0, 0.0)
     max_mach: float = 0.2
+    force_tolerance: float = 1e-12
+    force_max_iterations: int = 100
 
     def __post_init__(self) -> None:
         positive = (
-            self.density,
-            self.kinematic_viscosity,
+            self.rho_liquid,
+            self.rho_gas,
+            self.dynamic_viscosity_liquid,
+            self.dynamic_viscosity_gas,
             self.mobility,
             self.phase_coupling,
             self.bulk_energy,
             self.gradient_energy,
             self.max_mach,
+            self.force_tolerance,
         )
         if not np.isfinite(positive).all() or min(positive) <= 0.0:
             raise ValueError("density, transport, free-energy and Mach parameters must be positive")
         if len(self.gravity) != 2 or not np.isfinite(self.gravity).all():
             raise ValueError("gravity must contain two finite components")
+        if self.force_max_iterations < 1:
+            raise ValueError("force_max_iterations must be positive")
 
-    @property
-    def tau_flow(self) -> float:
-        return 0.5 + self.kinematic_viscosity / CS2
+    def density(self, phi: np.ndarray) -> np.ndarray:
+        return 0.5 * (self.rho_liquid * (1.0 + phi) + self.rho_gas * (1.0 - phi))
+
+    def dynamic_viscosity(self, phi: np.ndarray) -> np.ndarray:
+        return 0.5 * (
+            self.dynamic_viscosity_liquid * (1.0 + phi)
+            + self.dynamic_viscosity_gas * (1.0 - phi)
+        )
+
+    def kinematic_viscosity(self, phi: np.ndarray) -> np.ndarray:
+        return self.dynamic_viscosity(phi) / self.density(phi)
 
     @property
     def tau_phase(self) -> float:
         return 0.5 + self.mobility / (self.phase_coupling * CS2)
+
+    def tau_flow(self, phi: np.ndarray) -> np.ndarray:
+        return 0.5 + self.kinematic_viscosity(phi) / CS2
 
 
 @dataclass(frozen=True)
@@ -79,7 +99,8 @@ class LBMState:
 class LBMDiagnostics:
     order_parameter_before: float
     order_parameter_after: float
-    mixture_mass: float
+    mixture_mass_before: float
+    mixture_mass_after: float
     max_speed: float
     max_mach: float
     max_divergence: float
@@ -128,6 +149,23 @@ def laplacian(field: np.ndarray) -> np.ndarray:
     for i in range(1, 9):
         result += W[i] * (_shift(a, i, 1) - a)
     return 2.0 * result / CS2
+
+
+def _velocity_gradient(velocity: np.ndarray) -> np.ndarray:
+    result = np.empty(velocity.shape[:2] + (2, 2), dtype=np.float64)
+    for component in range(2):
+        result[..., component, :] = gradient(velocity[..., component])
+    return result
+
+
+def _divergence_tensor(tensor: np.ndarray) -> np.ndarray:
+    result = np.empty(tensor.shape[:2] + (2,), dtype=np.float64)
+    for component in range(2):
+        result[..., component] = (
+            gradient(tensor[..., component, 0])[..., 0]
+            + gradient(tensor[..., component, 1])[..., 1]
+        )
+    return result
 
 
 def chemical_potential(phi: np.ndarray, params: LBMParameters) -> np.ndarray:
@@ -182,17 +220,59 @@ def _flow_source(
     velocity: np.ndarray,
     force: np.ndarray,
     grad_pressure: np.ndarray,
-    density: float,
+    density: np.ndarray | float,
 ) -> np.ndarray:
-    """Guo-type pressure-distribution source for constant density."""
+    """Guo-type pressure-distribution source for local mixture density."""
     force_minus_grad_pressure = force - grad_pressure
     cu = np.einsum("...d,id->...i", velocity, C)
     cu_force = np.einsum("...d,id->...i", force, C)
     cu_residual_force = np.einsum("...d,id->...i", force_minus_grad_pressure, C)
     velocity_residual_force = np.sum(velocity * force_minus_grad_pressure, axis=-1)
     double_contraction = cu * cu_residual_force - CS2 * velocity_residual_force[..., None]
-    return W / density * (
+    inverse_density = 1.0 / np.asarray(density, dtype=np.float64)
+    return W * inverse_density[..., None] * (
         cu_force / CS2 + double_contraction / (CS2 * CS2)
+    )
+
+
+def _hydrodynamic_force(
+    phi: np.ndarray,
+    pressure: np.ndarray,
+    velocity: np.ndarray,
+    mu: np.ndarray,
+    params: LBMParameters,
+) -> np.ndarray:
+    """Variable-density force corrections for the incompressible phase-field LBM."""
+    density = params.density(phi)
+    viscosity = params.dynamic_viscosity(phi)
+    nu = viscosity / density
+    grad_density = gradient(density)
+    grad_phi = gradient(phi)
+    grad_mu = gradient(mu)
+    grad_velocity = _velocity_gradient(velocity)
+    strain_twice = grad_velocity + np.swapaxes(grad_velocity, -1, -2)
+
+    capillary_stress = (
+        np.sum(grad_phi * grad_phi, axis=-1)[..., None, None] * np.eye(2)
+        - grad_phi[..., :, None] * grad_phi[..., None, :]
+    )
+    capillary_force = params.gradient_energy * _divergence_tensor(capillary_stress)
+    pressure_density_force = -pressure[..., None] * grad_density
+    viscous_density_force = nu[..., None] * np.einsum(
+        "...ij,...j->...i", strain_twice, grad_density
+    )
+    density_slope = 0.5 * (params.rho_liquid - params.rho_gas)
+    diffusive_mass_flux = density_slope * params.mobility * grad_mu
+    diffusion_momentum_force = np.einsum(
+        "...j,...ij->...i", diffusive_mass_flux, grad_velocity
+    )
+    body_force = density[..., None] * np.asarray(params.gravity, dtype=np.float64)
+    return (
+        pressure_density_force
+        + capillary_force
+        + viscous_density_force
+        + diffusion_momentum_force
+        + body_force
     )
 
 
@@ -204,10 +284,20 @@ def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarr
         raise ValueError("phase populations reconstruct phi outside [-1, 1]")
     pressure = CS2 * np.sum(state.flow, axis=-1)
     mu = chemical_potential(phi, params)
-    force = -phi[..., None] * gradient(mu)
-    force += params.density * np.asarray(params.gravity, dtype=np.float64)
     _, raw_momentum = _moments(state.flow)
-    velocity = raw_momentum + force / (2.0 * params.density)
+    density = params.density(phi)
+    velocity = raw_momentum.copy()
+    for _ in range(params.force_max_iterations):
+        force = _hydrodynamic_force(phi, pressure, velocity, mu, params)
+        next_velocity = raw_momentum + force / (2.0 * density[..., None])
+        difference = float(np.max(np.abs(next_velocity - velocity)))
+        scale = max(1.0, float(np.max(np.abs(next_velocity))))
+        velocity = next_velocity
+        if difference <= params.force_tolerance * scale:
+            break
+    else:
+        raise ArithmeticError("velocity/force fixed point did not converge")
+    force = _hydrodynamic_force(phi, pressure, velocity, mu, params)
     return phi, pressure, velocity, mu, force
 
 
@@ -231,10 +321,10 @@ def initialize(
     if float(np.max(speed)) / np.sqrt(CS2) > params.max_mach:
         raise ValueError("initial velocity exceeds configured low-Mach domain")
     mu = chemical_potential(phi, params)
-    force = -phi[..., None] * gradient(mu)
-    force += params.density * np.asarray(params.gravity, dtype=np.float64)
-    raw_velocity = velocity - force / (2.0 * params.density)
-    flow = _pressure_equilibrium(pressure_array, raw_velocity)
+    density = params.density(phi)
+    force = _hydrodynamic_force(phi, pressure_array, velocity, mu, params)
+    flow_source = _flow_source(velocity, force, gradient(pressure_array), density)
+    flow = _pressure_equilibrium(pressure_array, velocity) - 0.5 * flow_source
     phase = _phase_equilibrium(phi, velocity, mu, params)
     state = LBMState(flow=flow, phase=phase)
     if not np.isfinite(state.flow).all() or not np.isfinite(state.phase).all():
@@ -256,22 +346,26 @@ def step(
         raise ValueError(f"low-Mach limit exceeded: Ma={max_mach:.6g}")
 
     grad_pressure = gradient(pressure)
+    density = params.density(phi)
+    nu = params.kinematic_viscosity(phi)
+    grad_velocity = _velocity_gradient(velocity)
+    strain_twice = grad_velocity + np.swapaxes(grad_velocity, -1, -2)
+    viscous_force = _divergence_tensor(nu[..., None, None] * strain_twice)
     acceleration = (
-        -grad_pressure / params.density
-        + params.kinematic_viscosity * np.stack(
-            (laplacian(velocity[..., 0]), laplacian(velocity[..., 1])), axis=-1
-        )
-        + force / params.density
+        -grad_pressure
+        + viscous_force
+        + force / density[..., None]
     )
     phase_eq = _phase_equilibrium(phi, velocity, mu, params)
     flow_eq = _pressure_equilibrium(pressure, velocity)
     phase_source = _phase_source(phi, acceleration)
-    flow_source = _flow_source(velocity, force, grad_pressure, params.density)
+    flow_source = _flow_source(velocity, force, grad_pressure, density)
 
     phase_post = state.phase - (state.phase - phase_eq) / params.tau_phase
     phase_post += (1.0 - 0.5 / params.tau_phase) * phase_source
-    flow_post = state.flow - (state.flow - flow_eq) / params.tau_flow
-    flow_post += (1.0 - 0.5 / params.tau_flow) * flow_source
+    tau_flow = params.tau_flow(phi)
+    flow_post = state.flow - (state.flow - flow_eq) / tau_flow[..., None]
+    flow_post += (1.0 - 0.5 / tau_flow[..., None]) * flow_source
 
     phase_streamed = np.empty_like(phase_post)
     flow_streamed = np.empty_like(flow_post)
@@ -291,10 +385,15 @@ def step(
     phase_after = float(np.sum(phi_new))
     if abs(phase_after - phase_before) > 1e-10 * max(1.0, abs(phase_before)):
         raise ArithmeticError("periodic D2Q9 phase streaming failed global conservation")
+    mixture_mass_before = float(np.sum(density))
+    mixture_mass_after = float(np.sum(params.density(phi_new)))
+    if abs(mixture_mass_after - mixture_mass_before) > 1e-10 * max(1.0, abs(mixture_mass_before)):
+        raise ArithmeticError("periodic D2Q9 phase update changed total mixture mass")
     diagnostics = LBMDiagnostics(
         order_parameter_before=phase_before,
         order_parameter_after=phase_after,
-        mixture_mass=float(params.density * nx * ny),
+        mixture_mass_before=mixture_mass_before,
+        mixture_mass_after=mixture_mass_after,
         max_speed=float(np.max(np.sqrt(np.sum(velocity_new * velocity_new, axis=-1)))),
         max_mach=max_mach_new,
         max_divergence=float(np.max(np.abs(divergence))),

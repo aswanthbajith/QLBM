@@ -47,7 +47,8 @@ partial_t(phi) + div(phi*u) = M*laplacian(mu).
 ```
 
 Since density depends on `phi`, phase diffusion also induces a mixture mass
-flux. Let `a = (rho_l-rho_g)/2` and `J_rho = -a*M*grad(mu)`. Then
+flux. Let `s_rho = (rho_l-rho_g)/2` and
+`J_rho = -s_rho*M*grad(mu)`. Then
 
 ```text
 partial_t(rho) + div(rho*u + J_rho) = 0
@@ -88,20 +89,39 @@ stability, accuracy, and convergence studies.
 ## Kinetic D2Q9 timestep
 
 `two_phase_lbm.py` is the new two-distribution kinetic implementation. It is
-currently restricted to equal-density, equal-viscosity fluids in lattice units
-(`dx=dt=1`) with periodic boundaries and a low-Mach limit. The pressure
-distribution is `g_i` (`state.flow`); the order-parameter distribution is
-`h_i` (`state.phase`). Their macroscopic definitions are
+currently a periodic, low-Mach, single-relaxation-time (BGK) solver in lattice
+units (`dx=dt=1`). It supports linearly blended density and dynamic viscosity.
+The pressure distribution is `g_i` (`state.flow`); the order-parameter
+distribution is `h_i` (`state.phase`). Define
 
 ```text
+rho(phi) = rho_l*(1+phi)/2 + rho_g*(1-phi)/2
+eta(phi) = eta_l*(1+phi)/2 + eta_g*(1-phi)/2
+nu(phi) = eta(phi)/rho(phi)
 phi = sum_i h_i
 p   = cs^2 * sum_i g_i
 u   = sum_i c_i*g_i + F/(2*rho)
-F   = -phi*grad(mu) + rho*g_body
-a   = -grad(p)/rho + nu*laplacian(u) + F/rho.
+J   = (rho_l-rho_g)/2 * M*grad(mu)
 ```
 
-The hydrodynamic equilibrium and force source are
+The force is split into the pressure-density, capillary, viscosity-density,
+diffusion-momentum, and body-force corrections:
+
+```text
+F_p   = -p*grad(rho)
+F_s   = kappa*div(|grad(phi)|^2 I - grad(phi) outer grad(phi))
+F_nu  = nu*(grad(u)+grad(u)^T) dot grad(rho)
+F_m   = J dot grad(u)
+F_g   = rho*g_body
+F     = F_p + F_s + F_nu + F_m + F_g
+a     = -grad(p) + div(nu*(grad(u)+grad(u)^T)) + F/rho.
+```
+
+In this kinetic section, `J=s_rho*M*grad(mu)=-J_rho`; the sign difference is
+because the kinetic source uses the momentum-flux correction after moving the
+diffusive flux term to the force side of the equation.
+
+The momentum equilibrium and Guo-type force source are
 
 ```text
 g_i^eq = w_i * [ p/cs^2 + (c_i.u)/cs^2
@@ -119,27 +139,32 @@ h_0^eq = phi + (w_0-1)*gamma*mu - w_0*phi*u^2/(2*cs^2)
 H_i = w_i*phi*(c_i.a)/cs^2.
 ```
 
-The mobility and kinematic viscosity mappings are
-`M=gamma*cs^2*(tau_h-1/2)` and `nu=cs^2*(tau_g-1/2)`. Both distributions
-perform BGK collision with the source prefactor `(1-1/(2*tau))`, then stream
-each direction to its periodic neighbor. This is the whole classical kinetic
-timestep. The velocity is low-Mach/weakly incompressible through the pressure
-distribution; unlike the continuum reference above, this LBM path does not
-solve a separate variable-density pressure Poisson projection.
+The mappings are `M=gamma*cs^2*(tau_h-1/2)` and
+`tau_g(x)=1/2+nu(phi(x))/cs^2`. Both distributions perform BGK collision
+with the source prefactor `(1-1/(2*tau))`, then stream each direction to its
+periodic neighbor. A fixed-point iteration reconstructs velocity because the
+variable-density source includes velocity-gradient corrections. This is the
+whole classical kinetic timestep. The velocity is low-Mach/weakly incompressible
+through the pressure distribution; unlike the continuum reference above, this
+LBM path does not solve a separate pressure Poisson projection.
 
 The kinetic equilibrium/source structure follows the phase-field LBM equations
-in Zhang, Guo, and Li (2019), specialized here to single-relaxation-time,
-constant density/viscosity, periodic boundaries, and the `-phi*grad(mu)` force
-form. The published method uses MRT relaxation and also adds profile/flux
-corrections and filtering for large density ratios. Those features and their
-published benchmark validation are **not** claimed as implemented here.
+in Zhang, Guo, and Li (2019), specialized here to single-relaxation-time and
+periodic boundaries. The code includes their density-gradient, capillary,
+viscous, and diffusive-momentum force corrections. The published method uses
+MRT relaxation and also adds phase-profile/flux corrections and filtering for
+large density ratios. Those features and their published benchmark validation
+are **not** claimed as implemented here; SRT stability with density contrast
+has not been established.
 
 `two_phase_lbm_reference.py` performs collision and pull-streaming with scalar
 loops and an independent D2Q9 stencil. Tests compare all 18 post-step
-populations on the 4x4 grid. The reference is intentionally limited to 16
-cells. This is a discrete implementation cross-check, not evidence that the
-4x4 grid resolves an interface or that the continuum NSCH and LBM paths converge
-to one another.
+populations on the 4x4 grid for density ratios 1, 10, 100, and 833.33. The
+reproducible sweep uses a smooth weak-composition field and one step per ratio;
+it checks implementation consistency and mass accounting only. The reference is
+intentionally limited to 16 cells. This is not evidence that the 4x4 grid
+resolves an interface, that BGK is stable for developed high-contrast flow, or
+that the continuum NSCH and LBM paths converge to one another.
 
 ## Current validation
 
@@ -171,8 +196,9 @@ but no quantum circuit implements them. The current D1Q3 collision and reduced
 D2Q9 streaming experiments remain separate and are not silently reused as a
 full NSCH circuit. In particular, both new population distributions can be
 signed, unlike the existing nonnegative-probability encoding. The variable-
-density continuum reference also contains a classical pressure projection;
-that operation is not part of the current equal-density LBM step.
+density continuum reference contains a classical pressure projection; the
+kinetic LBM instead evolves its pressure distribution and force corrections
+without that separate Poisson solve.
 
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a

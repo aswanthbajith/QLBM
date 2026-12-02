@@ -31,28 +31,38 @@ class TestTwoPhaseLBM(unittest.TestCase):
         self.assertAlmostEqual(diagnostics.order_parameter_after, diagnostics.order_parameter_before, places=12)
 
     def test_complete_kinetic_step_matches_independent_scalar_reference(self):
-        params = lbm.LBMParameters(
-            density=1.0,
-            kinematic_viscosity=0.05,
-            mobility=0.01,
-            phase_coupling=1.0,
-            bulk_energy=0.02,
-            gradient_energy=0.005,
-        )
-        state = smooth_initial_state(params)
-        actual, diagnostics = lbm.step(state, params)
-        expected, reference_diagnostics = reference.step(state, params)
-        np.testing.assert_allclose(actual.phase, expected.phase, rtol=2e-12, atol=2e-13)
-        np.testing.assert_allclose(actual.flow, expected.flow, rtol=2e-12, atol=2e-13)
-        self.assertAlmostEqual(diagnostics.order_parameter_after, diagnostics.order_parameter_before, places=12)
-        self.assertAlmostEqual(
-            reference_diagnostics.order_parameter_after,
-            reference_diagnostics.order_parameter_before,
-            places=12,
-        )
-        self.assertLessEqual(diagnostics.max_mach, params.max_mach)
-        self.assertTrue(np.isfinite(actual.flow).all())
-        self.assertTrue(np.isfinite(actual.phase).all())
+        density_pairs = ((1.0, 1.0), (10.0, 1.0), (100.0, 1.0), (1000.0, 1.2))
+        for rho_liquid, rho_gas in density_pairs:
+            with self.subTest(density_ratio=rho_liquid / rho_gas):
+                params = lbm.LBMParameters(
+                    rho_liquid=rho_liquid,
+                    rho_gas=rho_gas,
+                    dynamic_viscosity_liquid=0.05,
+                    dynamic_viscosity_gas=0.07,
+                    mobility=0.01,
+                    phase_coupling=1.0,
+                    bulk_energy=0.02,
+                    gradient_energy=0.005,
+                )
+                state = smooth_initial_state(params)
+                actual, diagnostics = lbm.step(state, params)
+                expected, reference_diagnostics = reference.step(state, params)
+                np.testing.assert_allclose(actual.phase, expected.phase, rtol=2e-12, atol=2e-13)
+                np.testing.assert_allclose(actual.flow, expected.flow, rtol=2e-12, atol=2e-13)
+                self.assertAlmostEqual(
+                    diagnostics.order_parameter_after, diagnostics.order_parameter_before, places=12
+                )
+                self.assertAlmostEqual(
+                    diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=10
+                )
+                self.assertAlmostEqual(
+                    reference_diagnostics.order_parameter_after,
+                    reference_diagnostics.order_parameter_before,
+                    places=12,
+                )
+                self.assertLessEqual(diagnostics.max_mach, params.max_mach)
+                self.assertTrue(np.isfinite(actual.flow).all())
+                self.assertTrue(np.isfinite(actual.phase).all())
 
     def test_equilibria_and_sources_recover_required_d2q9_moments(self):
         params = lbm.LBMParameters()
@@ -94,7 +104,7 @@ class TestTwoPhaseLBM(unittest.TestCase):
         force = np.broadcast_to(np.array((0.004, 0.006)), velocity.shape)
         grad_pressure = np.broadcast_to(np.array((-0.001, 0.002)), velocity.shape)
         phase_source = lbm._phase_source(phi, acceleration)
-        flow_source = lbm._flow_source(velocity, force, grad_pressure, params.density)
+        flow_source = lbm._flow_source(velocity, force, grad_pressure, 1.0)
         phase_source_moment = np.einsum("...i,id->...d", phase_source, lbm.C)
         flow_source_moment = np.einsum("...i,id->...d", flow_source, lbm.C)
         flow_source_second = np.einsum("...i,ia,ib->...ab", flow_source, lbm.C, lbm.C)
@@ -106,7 +116,7 @@ class TestTwoPhaseLBM(unittest.TestCase):
         np.testing.assert_allclose(np.sum(phase_source, axis=-1), 0.0, atol=2e-14)
         np.testing.assert_allclose(phase_source_moment, phi[..., None] * acceleration, atol=2e-14)
         np.testing.assert_allclose(np.sum(flow_source, axis=-1), 0.0, atol=2e-14)
-        np.testing.assert_allclose(flow_source_moment, force / params.density, atol=2e-14)
+        np.testing.assert_allclose(flow_source_moment, force, atol=2e-14)
         np.testing.assert_allclose(flow_source_second, expected_second, atol=3e-14)
 
     def test_signed_populations_are_not_clipped(self):
@@ -116,7 +126,7 @@ class TestTwoPhaseLBM(unittest.TestCase):
 
     def test_parameter_domains_are_checked(self):
         with self.assertRaises(ValueError):
-            lbm.LBMParameters(kinematic_viscosity=0.0)
+            lbm.LBMParameters(dynamic_viscosity_liquid=0.0)
         with self.assertRaises(ValueError):
             lbm.LBMParameters(mobility=0.0)
 

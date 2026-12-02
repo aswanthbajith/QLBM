@@ -77,10 +77,11 @@ two-distribution D2Q9 kinetic timestep in `two_phase_lbm.py`. The continuum
 step includes conserved interface transport, phase-dependent density and
 viscosity, diffusion-induced mixture mass flux, capillary forcing, and a
 variable-density pressure projection. The kinetic step evolves a pressure
-distribution and a Cahn--Hilliard distribution with BGK collision and periodic
-streaming; its current hydrodynamics are limited to equal density and
-viscosity. Separate direct-DFT and scalar-loop references cross-check the two
-implementations on the existing 4×4 gate.
+distribution and a Cahn--Hilliard distribution with BGK collision, variable
+density/viscosity corrections, and periodic streaming. Its four density-ratio
+checks cover only one 4×4 step on a smooth weak-composition field; they do not
+establish high-contrast stability. Separate direct-DFT and scalar-loop
+references cross-check the two implementations on the existing 4×4 gate.
 
 This is the first classical kinetic milestone for new QLBM development. It is
 not yet wired to a two-distribution quantum circuit; it has no wall/wetting
