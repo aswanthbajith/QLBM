@@ -98,6 +98,11 @@ shear wave converges to the analytical Navier--Stokes viscosity limit with
 orders 2.008 and 1.998 on 16², 32², and 64² grids; see
 `increment_results/two_phase_lbm_hydrodynamic/` and reproduce it with
 `python3 two_phase_lbm_hydrodynamic_validation.py`.
+Prescribed-velocity planar-interface transport also moves both interfaces
+0.993 lattice units against a 1.0-unit analytic shift; see
+`increment_results/two_phase_lbm_advection/` and
+`python3 two_phase_lbm_advection_validation.py`. This checks phase advection,
+not capillary-driven interface dynamics.
 The kinetic pressure jump also follows the discrete Laplace trend across five
 drop radii on a fixed 64² grid (R²=0.99994); see
 `increment_results/two_phase_lbm_laplace/`. This radius sweep is not grid

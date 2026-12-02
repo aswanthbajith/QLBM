@@ -1,0 +1,48 @@
+{
+  "generated_at_utc": "2026-12-02T03:43:45.216534+00:00",
+  "status": "periodic planar-interface transport agrees with the prescribed uniform-flow shift",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "model_scope": "phase advection under prescribed uniform velocity; not coupled capillary-flow validation",
+  "grid": [
+    64,
+    64
+  ],
+  "steps": 20,
+  "velocity": [
+    0.05,
+    0.0
+  ],
+  "mach_number": 0.08660254037844388,
+  "interface_scale": 2.5495097567963922,
+  "initial_crossings": [
+    16.0,
+    48.0
+  ],
+  "final_crossings": [
+    16.992979133971446,
+    48.992979133971446
+  ],
+  "expected_displacement": 1.0,
+  "measured_displacements": [
+    0.9929791339714455,
+    0.9929791339714455
+  ],
+  "maximum_crossing_error": 0.007020866028554451,
+  "maximum_profile_error_against_analytic_translation": 0.002604612947936731,
+  "rms_profile_error_against_analytic_translation": 0.0005817504978233256,
+  "maximum_longitudinal_velocity_error": 0.0,
+  "maximum_transverse_velocity": 3.902564894514977e-20,
+  "maximum_speed": 0.05,
+  "maximum_per_step_phase_mass_error": 6.394884621840902e-14,
+  "total_phase_mass_error": -8.881784197001252e-14,
+  "final_phase_range": [
+    -0.9893296252986082,
+    0.9893296252986082
+  ],
+  "limitations": [
+    "equal-density planar interface with externally prescribed uniform flow",
+    "does not test capillary-driven motion, variable-density pressure coupling, curved interfaces, or wetting",
+    "not a Qiskit simulator or physical QPU result"
+  ],
+  "raw_arrays": "planar_translation_fields.npz"
+}

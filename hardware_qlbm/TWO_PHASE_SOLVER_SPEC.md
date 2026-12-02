@@ -225,6 +225,21 @@ This is a radius sweep at one lattice spacing, not spatial grid refinement.
 It remains an equal-density equilibrium check and does not establish
 high-density-ratio stability, dynamic interface transport, or wetting.
 
+## Prescribed-velocity interface transport check
+
+A periodic planar slab with two interfaces was advected at constant velocity
+`u=(0.05,0)` for 20 D2Q9 steps on 64x64. The analytic translation is one
+lattice unit. Both measured zero crossings moved `0.99298` lattice units; the
+maximum row-profile error against the analytically shifted tanh profile was
+`0.00261`. The velocity remained uniform to machine precision and total
+phase-mass error was `-8.88e-14`; the maximum Mach number was `0.0866`.
+Evidence is in
+`increment_results/two_phase_lbm_advection/two-phase-lbm-advection-20261202T034344Z/`.
+
+This checks Cahn--Hilliard phase transport under a prescribed uniform flow. It
+does not validate capillary-driven motion, variable-density pressure coupling,
+curved-interface deformation, wall wetting, or a coupled hydrodynamic benchmark.
+
 ## Variable-density static-drop check
 
 The same 64x64, radius-12 drop was run for 200 steps at nominal density ratios
@@ -291,8 +306,8 @@ This establishes a static interface-force balance for the continuum spectral
 backend at density ratio 1:1. The kinetic D2Q9 backend now also has bounded
 static-drop evidence through a resolved density ratio near 800, but pressure
 accuracy degrades at high contrast and no interface grid convergence is shown.
-Neither backend has validated dynamic interface transport, wall wetting, or a
-dam-break solution.
+Neither backend has validated capillary-coupled interface dynamics, wall wetting,
+or a dam-break solution.
 
 ## Current validation
 
@@ -314,8 +329,10 @@ described in the preceding section. Run them from
 Run the resolved-interface workflows with
 `python3 two_phase_interface_validation.py` and
 `python3 two_phase_lbm_interface_validation.py` to reproduce the continuum and
-kinetic interface runs. Run `python3 two_phase_lbm_hydrodynamic_validation.py`
-for the kinetic shear-wave convergence check. The scripts
+kinetic interface runs. Run `python3 two_phase_lbm_advection_validation.py`
+for the prescribed-velocity interface transport check, and
+`python3 two_phase_lbm_hydrodynamic_validation.py` for the kinetic shear-wave
+convergence check. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`
