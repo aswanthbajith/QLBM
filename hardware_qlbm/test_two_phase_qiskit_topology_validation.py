@@ -47,6 +47,28 @@ class TestTwoPhaseSyntheticTopology(unittest.TestCase):
         self.assertLessEqual(float(np.max(np.abs(actual - expected))), 2e-8)
         self.assertEqual(topology._metrics(compiled)["cx_count"], compiled.count_ops()["cx"])
 
+    def test_8x8_qiskit_statevector_matches_generalized_logical_streaming(self):
+        from qiskit.quantum_info import Statevector
+
+        layout = transport.GridLayout(nx=8, ny=8)
+        state, params = initial_state(layout.shape)
+        collided = lbm.collide(state, params)
+        amplitudes, _normalization = transport.encode_signed_populations(
+            collided.flow, collided.phase
+        )
+        gates = transport.periodic_streaming_gates(layout)
+        circuit = qiskit_streaming.build_circuit(amplitudes, gates)
+        actual = np.abs(Statevector.from_instruction(circuit).data) ** 2
+        expected = np.abs(
+            transport.apply_streaming(amplitudes, gates, layout)
+        ) ** 2
+
+        self.assertEqual(circuit.num_qubits, 12)
+        self.assertLessEqual(
+            float(np.max(np.abs(actual - expected))),
+            2e-8,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

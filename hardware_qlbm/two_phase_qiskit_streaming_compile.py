@@ -32,8 +32,12 @@ def build_circuit(
     from qiskit import QuantumCircuit
     from qiskit.circuit.library import StatePreparation, XGate
 
-    circuit = QuantumCircuit(transport.N_QUBITS)
-    circuit.append(StatePreparation(amplitudes), range(transport.N_QUBITS))
+    amplitudes = np.asarray(amplitudes, dtype=np.complex128)
+    if amplitudes.ndim != 1 or amplitudes.size == 0 or amplitudes.size & (amplitudes.size - 1):
+        raise ValueError("amplitudes must be a nonempty power-of-two vector")
+    n_qubits = amplitudes.size.bit_length() - 1
+    circuit = QuantumCircuit(n_qubits)
+    circuit.append(StatePreparation(amplitudes), range(n_qubits))
     if gates:
         # Preserve state-preparation and streaming blocks during generic synthesis.
         circuit.barrier()

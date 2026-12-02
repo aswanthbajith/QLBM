@@ -17,12 +17,15 @@ SHOTS = 8192
 SEED = 20261202
 
 
-def initial_state() -> tuple[lbm.LBMState, lbm.LBMParameters]:
-    y, x = np.indices((4, 4), dtype=np.float64)
-    angle_x = 2.0 * np.pi * x / 4.0
-    angle_y = 2.0 * np.pi * y / 4.0
+def initial_state(
+    grid_shape: tuple[int, int] = (4, 4),
+) -> tuple[lbm.LBMState, lbm.LBMParameters]:
+    ny, nx = transport.layout_for_shape(grid_shape).shape
+    y, x = np.indices((ny, nx), dtype=np.float64)
+    angle_x = 2.0 * np.pi * x / nx
+    angle_y = 2.0 * np.pi * y / ny
     phi = 0.2 + 0.02 * np.cos(angle_x) * np.sin(angle_y)
-    velocity = np.empty((4, 4, 2), dtype=np.float64)
+    velocity = np.empty((ny, nx, 2), dtype=np.float64)
     velocity[..., 0] = 0.005 * np.sin(angle_x) * np.cos(angle_y)
     velocity[..., 1] = -0.005 * np.cos(angle_x) * np.sin(angle_y)
     params = lbm.LBMParameters(
@@ -55,7 +58,9 @@ def validate_exact_hybrid_trajectory(
             hybrid_state, params
         )
         reference_state, reference_diagnostics = lbm_reference.step(
-            reference_state, params
+            reference_state,
+            params,
+            max_cells=initial.flow.shape[0] * initial.flow.shape[1],
         )
         flow_error = float(np.max(np.abs(hybrid_state.flow - reference_state.flow)))
         phase_error = float(np.max(np.abs(hybrid_state.phase - reference_state.phase)))

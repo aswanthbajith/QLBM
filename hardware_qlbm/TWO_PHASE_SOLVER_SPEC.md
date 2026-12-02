@@ -673,17 +673,19 @@ contains a classical pressure projection; the kinetic LBM instead evolves its
 pressure distribution and force corrections without that separate Poisson
 solve.
 
-A separate logical periodic-streaming map now targets the signed flow/phase
-populations on 4x4. It uses L1-normalized probabilities for population
-magnitudes, a sign bit, a distribution selector, four direction bits, and four
-cell-address bits. Independent x/y direction codes give an eight-operation
-multi-controlled-X logical list with at most three controls. A conventional
-direction-index encoding needs 24 such operations and up to five controls for
-the same 4x4 shifts; both maps pass the same exhaustive checks. This is a
-logical gate-count comparison only, not a native-cost comparison. An
-independent coordinate reference checks all 1024 basis labels, inverse
-streaming, four periodic steps, complex superpositions, and exact
-signed-population decoding. The 448 unused direction labels receive a
+A separate logical periodic-streaming map now targets signed flow/phase
+populations on rectangular power-of-two grids. It uses L1-normalized
+probabilities for population magnitudes, a sign bit, a distribution selector,
+four direction bits, and grid-address bits. Independent x/y direction codes
+use `2*(log2(Nx)+log2(Ny))` controlled-X operations, with no work ancillas;
+the 4x4 map uses eight operations and at most three controls, while the 8x8
+map uses twelve operations and at most four controls. A conventional
+direction-index encoding uses 24 and 36 operations on those grids,
+respectively, with greater control counts. These are logical gate counts, not
+native hardware costs. The independent coordinate reference exhaustively
+checks all 1,024 4x4 and 4,096 8x8 basis labels, inverse streaming, the full
+grid-period return, and complex superpositions. Signed encode/stream/decode
+matches coordinate streaming on 8x8. The padded direction labels receive a
 reversible extension but are not populated by the encoder.
 
 For one 4x4 post-collision field, Qiskit 2.6.2 compiles the known-state
@@ -719,11 +721,12 @@ the independent scalar reference within `8.33e-17`. Iterating this exact
 logical step ten times from the same initial state agrees after every step
 with the independent scalar-loop reference to maximum absolute errors
 `2.17e-18` in flow populations, `2.78e-16` in phase populations, and
-`1.78e-15` in the compared diagnostics. This is a NumPy logical-statevector
-trajectory with exact probabilities in place of measurement; its counts are
-not fed into a following timestep. The separate
-`two_phase_qiskit_hybrid.py` simulator loop does use ideal sampled counts as the
-next timestep's input.
+`1.78e-15` in the compared diagnostics. On 8x8, a complete logical timestep
+agrees with the vectorized update and the explicitly enabled 64-cell scalar
+reference within `4.6e-19` flow and `5.6e-17` phase populations. These are
+NumPy logical-statevector checks with exact probabilities, not physical
+validation. The separate `two_phase_qiskit_hybrid.py` path also feeds ideal
+Qiskit Statevector sample counts into the next classical timestep.
 
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a
@@ -748,15 +751,23 @@ projection changes sampled local phase values.
 Reconstructing every small
 population from finite shots is governed by its probability under the common
 L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate
-sampling cost. The 8192-shot example in
-`increment_results/two_phase_quantum_streaming/` is one ideal multinomial
-sample, not a noise or hardware result. In the 4x4 logical comparison, the
-factorized direction code reduces the controlled-X operation count from 24 to
-8 and maximum control count from five to three. The existing 9-qubit
-single-distribution D2Q9 streaming result is not the circuit for this
-two-distribution signed state. The ten-step measured-count feedback loop uses
-ideal Qiskit Statevector sampling only. No physical QPU job, noisy-hardware
-result, or quantum advantage is claimed.
+sampling cost. The 8192-shot examples in
+`increment_results/two_phase_quantum_streaming/` are ideal multinomial samples,
+not noise or hardware results. In the 8x8, 8,192-shot, one-step Qiskit sample,
+maximum differences from the scalar update were `0.00544` in flow populations,
+`0.06118` in phase populations, `0.06230` in order parameter, and `0.00690` in
+velocity. The sample reports physical-momentum residual `(-2.27e-4, 5.73e-3)`;
+the deterministic kinetic step reports `(approximately 0, 1.35e-3)`, so the
+global population-moment correction does not establish physical-momentum
+conservation. The existing 9-qubit single-distribution D2Q9 streaming result is
+not the circuit for this two-distribution signed state. The ten-step 4x4 and
+one-step 8x8 measured-count feedback runs use ideal Qiskit Statevector sampling
+only. Before sampling, the 8x8 Qiskit Statevector probabilities match the
+logical NumPy stream within `6.51e-10` (declared tolerance `2e-8`); the ten-step
+4x4 feedback run stays within `1.83e-11`. No physical QPU job, noisy-hardware
+result, or quantum advantage is claimed. The corresponding records are in
+`increment_results/two_phase_qiskit_hybrid/qiskit-two-phase-hybrid-20261202T080232Z/`
+and `qiskit-two-phase-hybrid-20261202T075748Z/`.
 
 ## Primary model source
 

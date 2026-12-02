@@ -126,22 +126,24 @@ reduced D2Q9 quantum artifacts remain separate experiments.
 
 ## Signed two-distribution logical periodic streaming
 
-`two_phase_quantum_streaming.py` adds a 10-qubit label map for the new signed
-flow and phase populations on a periodic 4×4 grid. Magnitudes use a common
-L1-normalized probability, with separate sign and distribution bits. Eight
-logical controlled-X operations stream all valid populations; the independent
-coordinate map checks all 1,024 basis labels, inverse streaming, four-step
-periodicity, and complex superpositions. The factorized direction code uses
-eight controlled-X operations and at most three controls, compared with 24
-operations and five controls for a direct direction-index baseline; both are
+`two_phase_quantum_streaming.py` maps signed flow and phase populations on
+rectangular power-of-two periodic grids. Magnitudes use a common L1-normalized
+probability, with separate sign and distribution bits. The factorized
+direction code uses `2*(log2(Nx)+log2(Ny))` logical controlled-X operations
+and no work ancillas: eight operations / at most three controls on 4×4, and
+twelve operations / at most four controls on 8×8. The independent coordinate
+map checks all 1,024 4×4 and 4,096 8×8 basis labels, inverse streaming,
+full-grid periodic return, and complex superpositions. A direct
+direction-index baseline uses 24 operations on 4×4 and 36 on 8×8. These are
 logical counts, not device costs. Run
 `python3 -m unittest test_two_phase_quantum_streaming.py -v` and
 `python3 two_phase_quantum_streaming_validation.py` to reproduce the checks and
 an ideal seeded 8,192-shot sample. `logical_hybrid_step_exact` additionally
 compares a complete classical-collision/logical-streaming/exact-decode step to
-the vectorized kinetic solver and independent scalar reference. This is a
-NumPy logical-gate simulation. A separate Qiskit script compiles one known
-post-collision state and checks its generic-basis measurement probabilities:
+the vectorized kinetic solver and independent scalar reference, including an
+8×8 one-step cross-check. This is a NumPy logical-gate simulation. A separate
+Qiskit script compiles one known 4×4 post-collision state and checks its
+generic-basis measurement probabilities:
 
 ```sh
 /home/aswa/.venvs/qlbm-quantum-20261201/bin/python two_phase_qiskit_streaming_compile.py
@@ -156,7 +158,16 @@ feedback loop with:
 /home/aswa/.venvs/qlbm-quantum-20261201/bin/python two_phase_qiskit_hybrid_validation.py --shots 8192 --steps 10
 ```
 
-This is not a physical measurement, noisy run, or complete hardware result.
+The 4×4 ten-step ideal Statevector feedback run with 8,192 shots is recorded in
+`increment_results/two_phase_qiskit_hybrid/qiskit-two-phase-hybrid-20261202T080232Z/`.
+An 8×8 one-step ideal Statevector run with 8,192 shots is recorded in
+`increment_results/two_phase_qiskit_hybrid/qiskit-two-phase-hybrid-20261202T075748Z/`.
+Its maximum order-parameter sample error was `0.0623`; the measured population
+moments are reconciled classically, while the reported physical-momentum
+residual remains nonzero. Its 12-qubit Qiskit Statevector probability output
+matches the logical NumPy stream within `6.51e-10` against a `2e-8` comparison
+tolerance. This is not a physical measurement, noisy run, or complete hardware
+result.
 
 ## References
 

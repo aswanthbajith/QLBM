@@ -1,0 +1,3 @@
+# 4x4 finite-shot ideal Qiskit hybrid feedback
+
+This experiment runs ten classical BGK collision, known-state Qiskit preparation, logical signed-population streaming, ideal Qiskit Statevector sampling, and classical reconstruction steps on a 4x4 grid. The maximum statevector-probability difference from the logical NumPy stream was 1.823e-11 (tolerance 2.0e-08). Samples from steps 1–9 are fed into the next classical collision; the final sample defines the returned state. Uniform corrections restore global phase mass and flow moments, with no local clipping. The report compares every sampled step with both vectorized and scalar classical LBM updates. No backend, noise model, QPU job, or quantum-advantage claim is involved.

@@ -17,6 +17,9 @@ import two_phase_lbm as lbm
 import two_phase_quantum_streaming as transport
 
 
+QISKIT_LOGICAL_PROBABILITY_TOLERANCE = 2e-8
+
+
 @dataclass(frozen=True)
 class SampledHybridStep:
     state: lbm.LBMState
@@ -47,8 +50,12 @@ def reconcile_global_moments(
     corrected_flow = np.asarray(flow, dtype=np.float64).copy()
     corrected_phase = np.asarray(phase, dtype=np.float64).copy()
     target_momentum = np.asarray(target_flow_momentum, dtype=np.float64)
-    if corrected_flow.shape != (4, 4, 9) or corrected_phase.shape != (4, 4, 9):
-        raise ValueError("flow and phase must both have shape (4, 4, 9)")
+    if (
+        corrected_flow.ndim != 3
+        or corrected_flow.shape[-1] != 9
+        or corrected_phase.shape != corrected_flow.shape
+    ):
+        raise ValueError("flow and phase must have the same shape (ny, nx, 9)")
     if target_momentum.shape != (2,) or not np.isfinite(target_momentum).all():
         raise ValueError("target flow momentum must contain two finite components")
     if not (
@@ -125,6 +132,7 @@ def sampled_logical_step(
     """Run one ideal finite-shot Qiskit simulation and classical feedback step."""
     if shots <= 0:
         raise ValueError("shots must be positive")
+    layout = transport.layout_for_shape(state.flow.shape[:2])
     try:
         from qiskit.quantum_info import Statevector
     except ImportError as error:
@@ -144,12 +152,24 @@ def sampled_logical_step(
     amplitudes, normalization = transport.encode_signed_populations(
         collided.flow, collided.phase
     )
-    circuit = build_circuit(amplitudes, transport.periodic_streaming_gates())
+    streaming_gates = transport.periodic_streaming_gates(layout)
+    circuit = build_circuit(amplitudes, streaming_gates)
     statevector = Statevector.from_instruction(circuit)
+    expected_streamed = transport.apply_streaming(
+        amplitudes, streaming_gates, layout
+    )
+    ideal_probability_error = float(
+        np.max(np.abs(np.abs(statevector.data) ** 2 - np.abs(expected_streamed) ** 2))
+    )
+    if ideal_probability_error > QISKIT_LOGICAL_PROBABILITY_TOLERANCE:
+        raise ArithmeticError(
+            "Qiskit logical circuit probabilities disagree with the independent NumPy stream: "
+            f"{ideal_probability_error:.3e}"
+        )
     statevector.seed(int(seed))
     raw_counts = statevector.sample_counts(shots=int(shots))
 
-    counts = np.zeros(transport.STATE_DIMENSION, dtype=np.int64)
+    counts = np.zeros(layout.state_dimension, dtype=np.int64)
     for bitstring, count in raw_counts.items():
         # Qiskit displays q_(n-1)...q_0, so base-2 parsing recovers the
         # repository's little-endian integer label (q0 is its least-significant bit).
@@ -158,7 +178,7 @@ def sampled_logical_step(
         raise ArithmeticError("Qiskit simulator returned the wrong shot total")
 
     sampled_flow, sampled_phase = transport.decode_signed_probabilities(
-        counts / float(shots), normalization
+        counts / float(shots), normalization, layout.shape
     )
     raw_sampled_state = lbm.LBMState(
         flow=sampled_flow,
@@ -199,9 +219,16 @@ def sampled_logical_step(
         "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
         "shots": int(shots),
         "seed": int(seed),
-        "qubits": transport.N_QUBITS,
-        "classical_measurement_bits_per_shot": transport.N_QUBITS,
+        "grid": [layout.ny, layout.nx],
+        "qubits": layout.n_qubits,
+        "classical_measurement_bits_per_shot": layout.n_qubits,
         "l1_population_normalization": normalization,
+        "ideal_qiskit_probability_max_abs_error_vs_logical_reference": (
+            ideal_probability_error
+        ),
+        "ideal_qiskit_probability_comparison_tolerance": (
+            QISKIT_LOGICAL_PROBABILITY_TOLERANCE
+        ),
         "raw_sampled_phase_range": [
             float(np.min(np.sum(sampled_phase, axis=-1))),
             float(np.max(np.sum(sampled_phase, axis=-1))),
@@ -210,7 +237,7 @@ def sampled_logical_step(
         "phase_bounds_projection": projection.__dict__,
         "diagnostics": diagnostics.__dict__,
         "phase_range_after": [diagnostics.min_phi, diagnostics.max_phi],
-        "finite_shot_counts_fed_into_next_classical_timestep": True,
+        "sampled_counts_decoded_into_returned_state_for_classical_feedback": True,
     }
     return SampledHybridStep(
         state=result,

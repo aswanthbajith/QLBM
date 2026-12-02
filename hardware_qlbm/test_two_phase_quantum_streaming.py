@@ -38,6 +38,86 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
         self.assertEqual(report["baseline_complex_superposition_max_amplitude_error"], 0.0)
         self.assertFalse(report["qiskit_transpilation_or_hardware_target_used"])
 
+    def test_power_of_two_streaming_layouts_are_exact_and_reversible(self):
+        square = transport.GridLayout(nx=8, ny=8)
+        square_report = transport.verify_streaming_permutation(square)
+        self.assertEqual(square_report["grid"], [8, 8])
+        self.assertEqual(square_report["qubits"], 12)
+        self.assertEqual(square_report["basis_states_checked"], 4096)
+        self.assertEqual(square_report["valid_population_label_states"], 2304)
+        self.assertEqual(square_report["logical_controlled_x_count"], 12)
+        self.assertEqual(square_report["max_logical_controls"], 4)
+        self.assertEqual(square_report["periodic_return_steps"], 8)
+        self.assertTrue(square_report["periodic_return_checked_on_all_basis_states"])
+        self.assertFalse(
+            square_report["four_step_periodic_return_checked_on_all_basis_states"]
+        )
+        self.assertEqual(
+            square_report["direct_direction_code_baseline"]["controlled_x_count"],
+            36,
+        )
+
+        rectangular = transport.GridLayout(nx=8, ny=4)
+        rectangular_report = transport.verify_streaming_permutation(rectangular)
+        self.assertEqual(rectangular_report["grid"], [4, 8])
+        self.assertEqual(rectangular_report["qubits"], 11)
+        self.assertEqual(rectangular_report["logical_controlled_x_count"], 10)
+        self.assertEqual(rectangular_report["periodic_return_steps"], 8)
+
+        with self.assertRaises(ValueError):
+            transport.GridLayout(nx=6, ny=8)
+        with self.assertRaises(ValueError):
+            transport.layout_for_shape((8, 4, 2))
+
+    def test_8x8_logical_streaming_matches_coordinate_reference(self):
+        rng = np.random.default_rng(77)
+        flow = rng.normal(size=(8, 8, 9))
+        phase = rng.normal(size=(8, 8, 9))
+        layout = transport.GridLayout(nx=8, ny=8)
+        amplitudes, normalization = transport.encode_signed_populations(flow, phase)
+        self.assertEqual(amplitudes.size, 1 << 12)
+        streamed = transport.apply_streaming(
+            amplitudes, transport.periodic_streaming_gates(layout), layout
+        )
+        decoded_flow, decoded_phase = transport.decode_signed_probabilities(
+            np.abs(streamed) ** 2, normalization, layout.shape
+        )
+        reference_flow, reference_phase = transport.classical_stream(flow, phase)
+        np.testing.assert_allclose(decoded_flow, reference_flow, rtol=2e-14, atol=2e-14)
+        np.testing.assert_allclose(decoded_phase, reference_phase, rtol=2e-14, atol=2e-14)
+
+    def test_8x8_logical_hybrid_step_matches_classical_and_scalar_references(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+            mobility=0.002,
+            phase_coupling=1.0,
+            bulk_energy=0.02,
+            gradient_energy=0.005,
+        )
+        y, x = np.indices((8, 8), dtype=np.float64)
+        phi = 0.1 + 0.01 * np.cos(2.0 * np.pi * x / 8.0) * np.sin(
+            2.0 * np.pi * y / 8.0
+        )
+        velocity = np.empty((8, 8, 2), dtype=np.float64)
+        velocity[..., 0] = 0.002 * np.sin(2.0 * np.pi * x / 8.0)
+        velocity[..., 1] = -0.002 * np.cos(2.0 * np.pi * y / 8.0)
+        state = lbm.initialize(phi, velocity, pressure=0.0, params=params)
+
+        classical, _ = lbm.step(state, params)
+        scalar, _ = lbm_reference.step(state, params, max_cells=64)
+        logical, diagnostics = transport.logical_hybrid_step_exact(state, params)
+
+        self.assertEqual(logical.step, 1)
+        self.assertEqual(logical.flow.shape, (8, 8, 9))
+        np.testing.assert_allclose(logical.flow, classical.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.phase, classical.phase, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.flow, scalar.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.phase, scalar.phase, rtol=2e-12, atol=2e-14)
+        self.assertLessEqual(diagnostics.max_mach, params.max_mach)
+
     def test_signed_populations_stream_and_decode_against_coordinate_reference(self):
         state = signed_state()
         self.assertLess(float(np.min(state.flow)), 0.0)
