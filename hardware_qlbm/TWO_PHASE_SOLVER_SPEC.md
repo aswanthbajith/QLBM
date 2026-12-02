@@ -166,17 +166,21 @@ The published method uses MRT relaxation and also adds phase-profile/flux
 corrections and filtering for large density ratios. Those features and their
 published benchmark validation are **not** claimed as implemented here. Static
 equilibrium boundedness is checked through an effective density ratio near
-800, but high-contrast Laplace-pressure accuracy and dynamic-flow stability
-are not established.
+800. One geometrically similar 128² static-drop case passes the 5% discrete
+Laplace-pressure tolerance, while 64² and 96² cases fail; this is one
+resolution-sensitivity result, not general high-contrast accuracy. Dynamic
+high-density stability remains unestablished.
 
 `two_phase_lbm_reference.py` performs collision and pull-streaming with scalar
 loops and an independent D2Q9 stencil. Tests compare all 18 post-step
-populations on the 4x4 grid for density ratios 1, 10, 100, and 833.33. The
-reproducible sweep uses a smooth weak-composition field and one step per ratio;
-it checks implementation consistency and mass accounting only. The reference is
-intentionally limited to 16 cells. This is not evidence that the 4x4 grid
-resolves an interface, that BGK is stable for developed high-contrast flow, or
-that the continuum NSCH and LBM paths converge to one another.
+populations on the 4x4 grid for density ratios 1, 10, 100, and 833.33, both for
+a single step and for a ten-step smooth weak-composition trajectory. Across the
+ten-step cases, maximum flow-population difference is `5.47e-19` and maximum
+phase-population difference is `5.00e-16`. The reference is intentionally
+limited to 16 cells. This checks repeated implementation consistency and mass
+accounting; it does not show that the 4x4 grid resolves an interface, that BGK
+is stable for developed high-contrast flow, or that continuum NSCH and LBM
+paths converge to one another.
 
 For capillary-equilibrium initialization, `capillary_pressure_balance(phi,
 params)` solves for the transformed pressure potential `q=rho*p`, then returns

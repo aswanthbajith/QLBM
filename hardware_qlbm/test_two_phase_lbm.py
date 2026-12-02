@@ -145,6 +145,47 @@ class TestTwoPhaseLBM(unittest.TestCase):
                 self.assertTrue(np.isfinite(actual.flow).all())
                 self.assertTrue(np.isfinite(actual.phase).all())
 
+    def test_ten_step_trajectory_matches_independent_scalar_reference(self):
+        density_pairs = ((1.0, 1.0), (10.0, 1.0), (100.0, 1.0), (1000.0, 1.2))
+        for rho_liquid, rho_gas in density_pairs:
+            with self.subTest(density_ratio=rho_liquid / rho_gas):
+                params = lbm.LBMParameters(
+                    rho_liquid=rho_liquid,
+                    rho_gas=rho_gas,
+                    dynamic_viscosity_liquid=0.05 * rho_liquid,
+                    dynamic_viscosity_gas=0.07 * rho_gas,
+                    mobility=0.01,
+                    phase_coupling=1.0,
+                    bulk_energy=0.02,
+                    gradient_energy=0.005,
+                )
+                vectorized = smooth_initial_state(params)
+                scalar = vectorized
+                for step_index in range(10):
+                    vectorized, vectorized_diagnostics = lbm.step(vectorized, params)
+                    scalar, scalar_diagnostics = reference.step(scalar, params)
+                    self.assertEqual(vectorized.step, step_index + 1)
+                    self.assertEqual(scalar.step, step_index + 1)
+                    np.testing.assert_allclose(
+                        vectorized.flow, scalar.flow, rtol=2e-12, atol=2e-14
+                    )
+                    np.testing.assert_allclose(
+                        vectorized.phase, scalar.phase, rtol=2e-12, atol=2e-14
+                    )
+                    self.assertAlmostEqual(
+                        vectorized_diagnostics.order_parameter_after,
+                        scalar_diagnostics.order_parameter_after,
+                        places=12,
+                    )
+                    self.assertAlmostEqual(
+                        vectorized_diagnostics.mixture_mass_after,
+                        scalar_diagnostics.mixture_mass_after,
+                        places=10,
+                    )
+                    self.assertLessEqual(
+                        vectorized_diagnostics.max_mach, params.max_mach
+                    )
+
     def test_equilibria_and_sources_recover_required_d2q9_moments(self):
         params = lbm.LBMParameters()
         y, x = np.indices((4, 4), dtype=np.float64)
