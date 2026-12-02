@@ -59,6 +59,80 @@ class TestTwoPhaseSolver(unittest.TestCase):
             momentum_after - momentum_before, expected_impulse, atol=2e-14
         )
 
+    def test_high_density_static_drop_pressure_matches_diffuse_reference(self):
+        dx = 0.5
+        grid = 128
+        radius = 12.0
+        bulk_energy = 0.01
+        gradient_energy = 0.0325
+        interface_scale = np.sqrt(2.0 * gradient_energy / bulk_energy)
+        y, x = np.indices((grid, grid), dtype=np.float64)
+        x = (x - grid // 2) * dx
+        y = (y - grid // 2) * dx
+        radial_distance = np.hypot(x, y)
+        phi = np.tanh((radius - radial_distance) / interface_scale)
+        state = solver.TwoPhaseState(
+            phi=phi,
+            velocity=np.zeros(phi.shape + (2,), dtype=np.float64),
+            pressure=np.zeros_like(phi),
+        )
+        params = solver.TwoPhaseParameters(
+            rho_liquid=1000.0,
+            rho_gas=1.2,
+            viscosity_liquid=100.0,
+            viscosity_gas=0.12,
+            mobility=0.01,
+            bulk_energy=bulk_energy,
+            gradient_energy=gradient_energy,
+            dx=dx,
+            dt=1e-3 * dx**4,
+            pressure_tolerance=1e-10,
+        )
+
+        advanced, diagnostics = solver.step(state, params)
+
+        inside = radial_distance < radius - 3.0 * interface_scale
+        outside = radial_distance > radius + 3.0 * interface_scale
+        pressure_jump = float(
+            np.mean(advanced.pressure[inside]) - np.mean(advanced.pressure[outside])
+        )
+        offset = np.linspace(
+            -4.5 * interface_scale,
+            7.0 * interface_scale,
+            100_001,
+            dtype=np.float64,
+        )
+        profile_derivative = -1.0 / (
+            interface_scale * np.cosh(offset / interface_scale) ** 2
+        )
+        diffuse_pressure_reference = float(
+            np.trapezoid(
+                gradient_energy
+                * profile_derivative**2
+                / (radius + offset),
+                offset,
+            )
+        )
+
+        self.assertLess(
+            abs(pressure_jump - diffuse_pressure_reference) / diffuse_pressure_reference,
+            5e-5,
+        )
+        self.assertLess(
+            float(np.max(np.linalg.norm(advanced.velocity, axis=-1))), 1e-10
+        )
+        self.assertLess(diagnostics.max_divergence, 1e-10)
+        self.assertLessEqual(
+            diagnostics.pressure_residual, params.pressure_tolerance * 1.1
+        )
+        self.assertLess(diagnostics.pressure_iterations, params.pressure_max_iterations)
+        self.assertAlmostEqual(
+            diagnostics.phase_mass_after, diagnostics.phase_mass_before, places=10
+        )
+        self.assertAlmostEqual(
+            diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=9
+        )
+
     def test_chemical_potential_is_discrete_free_energy_variational_derivative(self):
         y, x = np.indices((4, 4), dtype=np.float64)
         phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(
@@ -135,26 +209,43 @@ class TestTwoPhaseSolver(unittest.TestCase):
 
     def test_complete_step_matches_independent_scalar_reference_on_4x4(self):
         state = smooth_state()
-        params = solver.TwoPhaseParameters(
-            rho_liquid=10.0,
-            rho_gas=1.0,
-            viscosity_liquid=0.05,
-            viscosity_gas=0.07,
-            mobility=0.001,
-            bulk_energy=0.02,
-            gradient_energy=0.005,
-            dt=1e-5,
-        )
-        actual, diagnostics = solver.step(state, params)
-        expected, reference_diagnostics = reference.step(state, params)
-        np.testing.assert_allclose(actual.phi, expected.phi, rtol=2e-11, atol=2e-12)
-        np.testing.assert_allclose(actual.velocity, expected.velocity, rtol=2e-9, atol=2e-11)
-        np.testing.assert_allclose(actual.pressure, expected.pressure, rtol=2e-8, atol=2e-9)
-        self.assertLess(diagnostics.max_divergence, 1e-9)
-        self.assertLess(diagnostics.pressure_residual, 1e-8)
-        self.assertLess(reference_diagnostics.pressure_residual, 1e-8)
-        self.assertAlmostEqual(diagnostics.phase_mass_after, diagnostics.phase_mass_before, places=12)
-        self.assertAlmostEqual(diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=10)
+        density_pairs = ((1.0, 1.0), (10.0, 1.0), (100.0, 1.0), (1000.0, 1.2))
+        for rho_liquid, rho_gas in density_pairs:
+            with self.subTest(density_ratio=rho_liquid / rho_gas):
+                params = solver.TwoPhaseParameters(
+                    rho_liquid=rho_liquid,
+                    rho_gas=rho_gas,
+                    viscosity_liquid=0.1 * rho_liquid,
+                    viscosity_gas=0.1 * rho_gas,
+                    mobility=0.001,
+                    bulk_energy=0.02,
+                    gradient_energy=0.005,
+                    dt=1e-5,
+                )
+                actual, diagnostics = solver.step(state, params)
+                expected, reference_diagnostics = reference.step(state, params)
+                np.testing.assert_allclose(
+                    actual.phi, expected.phi, rtol=2e-11, atol=2e-12
+                )
+                np.testing.assert_allclose(
+                    actual.velocity, expected.velocity, rtol=2e-9, atol=2e-11
+                )
+                np.testing.assert_allclose(
+                    actual.pressure, expected.pressure, rtol=2e-8, atol=2e-9
+                )
+                self.assertLess(diagnostics.max_divergence, 1e-9)
+                self.assertLess(diagnostics.pressure_residual, 1e-8)
+                self.assertLess(reference_diagnostics.pressure_residual, 1e-8)
+                self.assertAlmostEqual(
+                    diagnostics.phase_mass_after,
+                    diagnostics.phase_mass_before,
+                    places=12,
+                )
+                self.assertAlmostEqual(
+                    diagnostics.mixture_mass_after,
+                    diagnostics.mixture_mass_before,
+                    places=10,
+                )
 
     def test_state_bound_is_enforced_without_clipping(self):
         state = solver.TwoPhaseState(

@@ -1,0 +1,137 @@
+{
+  "generated_at_utc": "2026-12-02T05:25:01.560387+00:00",
+  "status": "high-density static-drop pressure validated against an independent diffuse-stress integral at three resolutions",
+  "execution": "classical NumPy spectral NSCH solver; no quantum circuit, simulator, or QPU",
+  "model": "periodic incompressible Navier--Stokes/Cahn--Hilliard with variable density, projection, and conservative Korteweg stress",
+  "density_pair_liquid_gas": [
+    1000.0,
+    1.2
+  ],
+  "nominal_density_ratio": 833.3333333333334,
+  "grid_spacings": [
+    1.0,
+    0.5,
+    0.25
+  ],
+  "relative_pressure_refinement_spread": 2.7236862255326175e-05,
+  "diffuse_korteweg_pressure_reference": 0.0014382308099027564,
+  "cases": [
+    {
+      "grid": [
+        64,
+        64
+      ],
+      "dx": 1.0,
+      "dt": 0.001,
+      "nominal_density_ratio": 833.3333333333334,
+      "effective_initial_density_ratio": 833.265409974099,
+      "drop_radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.001438242511498585,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_pressure_error": 8.13610426645073e-06,
+      "maximum_speed": 6.826149747626988e-11,
+      "maximum_divergence": 1.2152665644720995e-14,
+      "pressure_iterations": 180,
+      "pressure_iteration_limit": 2000,
+      "pressure_residual": 9.472869928512408e-11,
+      "pressure_residual_target": 1e-10,
+      "phase_mass_error": -4.547473508864641e-13,
+      "mixture_mass_error": -5.820766091346741e-11,
+      "phase_range_after": [
+        -0.9999999999914844,
+        0.9998367946120255
+      ],
+      "gates": {
+        "pressure_matches_diffuse_reference": true,
+        "pressure_solver_met_declared_tolerance": true,
+        "pressure_solver_did_not_hit_iteration_limit": true,
+        "maximum_speed_below_1e-8": true,
+        "maximum_divergence_below_1e-10": true,
+        "phase_field_remains_bounded": true,
+        "phase_mass_error_below_1e-9": true,
+        "mixture_mass_error_below_1e-8": true
+      }
+    },
+    {
+      "grid": [
+        128,
+        128
+      ],
+      "dx": 0.5,
+      "dt": 6.25e-05,
+      "nominal_density_ratio": 833.3333333333334,
+      "effective_initial_density_ratio": 833.265409974099,
+      "drop_radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.001438203338988315,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_pressure_error": 1.9100490861613905e-05,
+      "maximum_speed": 2.2747692136661724e-14,
+      "maximum_divergence": 2.6156224340513426e-16,
+      "pressure_iterations": 208,
+      "pressure_iteration_limit": 2000,
+      "pressure_residual": 9.63775295293175e-11,
+      "pressure_residual_target": 1e-10,
+      "phase_mass_error": -4.547473508864641e-13,
+      "mixture_mass_error": -5.820766091346741e-11,
+      "phase_range_after": [
+        -0.999999999990735,
+        0.9998367952011886
+      ],
+      "gates": {
+        "pressure_matches_diffuse_reference": true,
+        "pressure_solver_met_declared_tolerance": true,
+        "pressure_solver_did_not_hit_iteration_limit": true,
+        "maximum_speed_below_1e-8": true,
+        "maximum_divergence_below_1e-10": true,
+        "phase_field_remains_bounded": true,
+        "phase_mass_error_below_1e-9": true,
+        "mixture_mass_error_below_1e-8": true
+      }
+    },
+    {
+      "grid": [
+        256,
+        256
+      ],
+      "dx": 0.25,
+      "dt": 3.90625e-06,
+      "nominal_density_ratio": 833.3333333333334,
+      "effective_initial_density_ratio": 833.265409974099,
+      "drop_radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.0014382042626005218,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_pressure_error": 1.845830450283303e-05,
+      "maximum_speed": 1.3893680141903119e-15,
+      "maximum_divergence": 1.2615891029720474e-17,
+      "pressure_iterations": 228,
+      "pressure_iteration_limit": 2000,
+      "pressure_residual": 9.212806643981824e-11,
+      "pressure_residual_target": 1e-10,
+      "phase_mass_error": -4.547473508864641e-13,
+      "mixture_mass_error": 5.820766091346741e-11,
+      "phase_range_after": [
+        -0.9999999999906481,
+        0.9998367955365157
+      ],
+      "gates": {
+        "pressure_matches_diffuse_reference": true,
+        "pressure_solver_met_declared_tolerance": true,
+        "pressure_solver_did_not_hit_iteration_limit": true,
+        "maximum_speed_below_1e-8": true,
+        "maximum_divergence_below_1e-10": true,
+        "phase_field_remains_bounded": true,
+        "phase_mass_error_below_1e-9": true,
+        "mixture_mass_error_below_1e-8": true
+      }
+    }
+  ],
+  "scope_limitations": [
+    "one static periodic circular drop and one material-density pair",
+    "this validates the continuum NSCH backend, not the separate D2Q9 kinetic population backend",
+    "does not establish dynamic high-density flow, wetting, dam-break agreement, or quantum execution"
+  ],
+  "raw_arrays": "density_contrast_interface_fields.npz"
+}

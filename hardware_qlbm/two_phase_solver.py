@@ -221,7 +221,7 @@ def _pressure_projection(
     density: np.ndarray,
     params: TwoPhaseParameters,
 ) -> tuple[np.ndarray, np.ndarray, int, float]:
-    """Variable-density periodic projection using conjugate gradients."""
+    """Variable-density periodic projection with a Fourier-PCG pressure solve."""
     inverse_density = 1.0 / density
     rhs = -divergence(velocity_star, params.dx) / params.dt
     rhs -= np.mean(rhs)
@@ -229,28 +229,68 @@ def _pressure_projection(
     def operator(pressure: np.ndarray) -> np.ndarray:
         return -divergence(inverse_density[..., None] * gradient(pressure, params.dx), params.dx)
 
+    # Approximate A=-div((1/rho) grad) by -mean(1/rho)*laplacian and invert
+    # that periodic operator spectrally. Zero derivative/Nyquist modes retain
+    # the same gauge convention as the production gradient and divergence.
+    kx, ky = _wave_numbers(density.shape, float(params.dx))
+    preconditioner_eigenvalues = float(np.mean(inverse_density)) * (kx * kx + ky * ky)
+    invertible_modes = preconditioner_eigenvalues > 0.0
+
+    def precondition(residual: np.ndarray) -> np.ndarray:
+        """Apply the inverse mean-coefficient Fourier Laplacian on its range."""
+        spectrum = np.fft.fft2(residual)
+        preconditioned_spectrum = np.zeros_like(spectrum)
+        np.divide(
+            spectrum,
+            preconditioner_eigenvalues,
+            out=preconditioned_spectrum,
+            where=invertible_modes,
+        )
+        return np.fft.ifft2(preconditioned_spectrum).real
+
     pressure = np.zeros_like(density)
     residual = rhs.copy()
-    direction = residual.copy()
-    rr = float(np.vdot(residual, residual).real)
-    rhs_norm = max(float(np.sqrt(rr)), 1.0)
+    residual_squared = float(np.vdot(residual, residual).real)
+    rhs_norm = max(float(np.sqrt(residual_squared)), 1.0)
     target = params.pressure_tolerance * rhs_norm
+    preconditioned_residual = precondition(residual)
+    residual_preconditioned_inner = float(
+        np.vdot(residual, preconditioned_residual).real
+    )
+    if residual_squared > target * target and (
+        residual_preconditioned_inner <= 0.0
+        or not np.isfinite(residual_preconditioned_inner)
+    ):
+        raise ArithmeticError("pressure preconditioner lost positive definiteness")
+    direction = preconditioned_residual.copy()
     iterations = 0
-    while np.sqrt(rr) > target and iterations < params.pressure_max_iterations:
+    while np.sqrt(residual_squared) > target and iterations < params.pressure_max_iterations:
         image = operator(direction)
         denominator = float(np.vdot(direction, image).real)
         if denominator <= 0.0 or not np.isfinite(denominator):
             raise ArithmeticError("pressure operator lost positive semidefiniteness")
-        step_scale = rr / denominator
+        step_scale = residual_preconditioned_inner / denominator
         pressure += step_scale * direction
         residual -= step_scale * image
-        next_rr = float(np.vdot(residual, residual).real)
+        next_residual_squared = float(np.vdot(residual, residual).real)
         iterations += 1
-        if next_rr <= target * target:
-            rr = next_rr
+        if next_residual_squared <= target * target:
+            residual_squared = next_residual_squared
             break
-        direction = residual + (next_rr / rr) * direction
-        rr = next_rr
+        next_preconditioned_residual = precondition(residual)
+        next_residual_preconditioned_inner = float(
+            np.vdot(residual, next_preconditioned_residual).real
+        )
+        if (
+            next_residual_preconditioned_inner <= 0.0
+            or not np.isfinite(next_residual_preconditioned_inner)
+        ):
+            raise ArithmeticError("pressure preconditioner lost positive definiteness")
+        direction = next_preconditioned_residual + (
+            next_residual_preconditioned_inner / residual_preconditioned_inner
+        ) * direction
+        residual_preconditioned_inner = next_residual_preconditioned_inner
+        residual_squared = next_residual_squared
 
     pressure -= np.mean(pressure)
     residual_norm = float(np.linalg.norm(operator(pressure) - rhs))

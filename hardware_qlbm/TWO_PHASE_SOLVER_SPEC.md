@@ -8,7 +8,8 @@ for developing the hardware-oriented solver. It does not modify or reproduce
 the parent QLBM implementations, and it is not yet a quantum-circuit timestep.
 The model currently uses periodic boundaries, an explicit first-order time
 update, and periodic Fourier derivatives. There is no wall wetting/contact-angle
-model, gravity benchmark, or physical QPU execution in this milestone.
+model, validated gravity-driven interface benchmark, or physical QPU execution
+in this milestone.
 
 The independent small-grid oracle in `two_phase_reference.py` evaluates the
 same discrete equations using direct scalar DFT sums and a dense pressure
@@ -82,8 +83,10 @@ Given `(phi^n, u^n)`:
    stress divergence, conservative Korteweg capillary stress, and gravity;
    update provisional momentum and divide by `rho^(n+1)`.
 5. Solve the variable-coefficient periodic pressure equation
-   `-div((1/rho^(n+1))*grad(p^(n+1))) = -div(u*)/dt` by conjugate gradients.
-   Subtract the mean pressure to fix the periodic gauge.
+   `-div((1/rho^(n+1))*grad(p^(n+1))) = -div(u*)/dt` with preconditioned
+   conjugate gradients. The Fourier preconditioner approximates the operator
+   by `-mean(1/rho)*laplacian` and uses the solver's zero/Nyquist-mode gauge.
+   Subtract the mean pressure to fix the constant periodic gauge.
 6. Project `u^(n+1)=u*-(dt/rho^(n+1))*grad(p^(n+1))`, retain the zero-mean
    pressure as a diagnostic field, and report phase/mass balance, pressure
    residual, and maximum divergence.
@@ -94,6 +97,17 @@ symmetry. The update is explicit and first order in time; the code does not
 apply nonlinear spectral dealiasing and does not claim unconditional stability
 or free-energy monotonicity. The caller must choose `dt` and resolution from
 stability, accuracy, and convergence studies.
+
+The variable-density pressure projection was checked on one static radius-12
+drop at nominal density ratio `1000:1.2` on 64², 128², and 256² grids. The
+pressure jump agrees with an independent radial diffuse-Korteweg stress
+integral within `1.92e-5`; the three-grid pressure spread is `2.73e-5`. The
+preconditioned solve reaches residuals below `1e-10` in 180, 208, and 228
+iterations, and maximum speed stays below `6.83e-11`. This is a static,
+periodic continuum result for one geometry and material pair. It does not
+validate dynamic high-density flow, kinetic-LBM behavior, wetting, or a
+dam-break case. Reproduce it with
+`python3 two_phase_solver_density_contrast_validation.py`.
 
 ## Kinetic D2Q9 timestep
 
@@ -453,7 +467,9 @@ Run the resolved-interface workflows with
 kinetic interface runs. Run `python3 two_phase_lbm_advection_validation.py`
 for the prescribed-velocity interface transport check, and
 `python3 two_phase_lbm_hydrodynamic_validation.py` for the kinetic shear-wave
-convergence check. The scripts
+convergence check. Run
+`python3 two_phase_solver_density_contrast_validation.py` for the static
+high-density continuum pressure check. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`

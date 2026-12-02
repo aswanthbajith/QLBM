@@ -1,0 +1,125 @@
+{
+  "generated_at_utc": "2026-12-02T05:25:16.053261+00:00",
+  "status": "continuum periodic planar interface and static-drop pressure validated under spatial refinement",
+  "execution": "classical NumPy spectral NSCH solver; no quantum circuit, simulator, or QPU",
+  "model": "incompressible periodic Navier--Stokes/Cahn--Hilliard with variable phase field and Korteweg stress",
+  "free_energy": {
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325,
+    "mobility": 0.01,
+    "interface_scale": 2.5495097567963922,
+    "surface_tension": 0.016996731711975955,
+    "surface_tension_formula": "(2*sqrt(2)/3)*sqrt(bulk_energy*gradient_energy)"
+  },
+  "planar_interface": {
+    "grid": [
+      64,
+      64
+    ],
+    "dx": 1.0,
+    "dt": 0.001,
+    "interface_scale": 2.5495097567963922,
+    "initial_crossings": [
+      16.0,
+      48.0
+    ],
+    "final_crossings": [
+      16.0,
+      48.0
+    ],
+    "maximum_crossing_shift": 0.0,
+    "maximum_speed": 0.0,
+    "maximum_divergence": 0.0,
+    "phase_mass_error": 3.552713678800501e-15,
+    "maximum_phase_change": 1.886613143486926e-09,
+    "phase_range_after": [
+      -0.9993228932532381,
+      0.9993228932532381
+    ]
+  },
+  "static_drop_spatial_refinement": [
+    {
+      "grid": [
+        64,
+        64
+      ],
+      "dx": 1.0,
+      "dt": 0.001,
+      "radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.0014382242792806304,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_error_to_diffuse_reference": 4.54073301796282e-06,
+      "surface_tension_from_planar_profile": 0.016996731711975955,
+      "sharp_interface_laplace_prediction": 0.0014163943093313295,
+      "relative_difference_to_sharp_laplace": 0.01541235361190263,
+      "maximum_speed": 1.340825414771444e-09,
+      "maximum_divergence": 4.260574690713365e-21,
+      "pressure_residual": 4.6499201821290904e-17,
+      "pressure_iterations": 1,
+      "phase_mass_error": -4.547473508864641e-13,
+      "phase_range_after": [
+        -0.9999999999914844,
+        0.9998367946120255
+      ]
+    },
+    {
+      "grid": [
+        128,
+        128
+      ],
+      "dx": 0.5,
+      "dt": 6.25e-05,
+      "radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.0014382033759043817,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_error_to_diffuse_reference": 1.9074823168695304e-05,
+      "surface_tension_from_planar_profile": 0.016996731711975955,
+      "sharp_interface_laplace_prediction": 0.0014163943093313295,
+      "relative_difference_to_sharp_laplace": 0.01539759545020214,
+      "maximum_speed": 4.294625158882938e-12,
+      "maximum_divergence": 1.0084154859153224e-21,
+      "pressure_residual": 3.4924529879329724e-16,
+      "pressure_iterations": 1,
+      "phase_mass_error": -4.547473508864641e-13,
+      "phase_range_after": [
+        -0.999999999990735,
+        0.9998367952011886
+      ]
+    },
+    {
+      "grid": [
+        256,
+        256
+      ],
+      "dx": 0.25,
+      "dt": 3.90625e-06,
+      "radius": 12.0,
+      "interface_scale": 2.5495097567963922,
+      "pressure_jump": 0.0014382043057619125,
+      "diffuse_korteweg_reference": 0.0014382308099027564,
+      "relative_error_to_diffuse_reference": 1.8428294444366093e-05,
+      "surface_tension_from_planar_profile": 0.016996731711975955,
+      "sharp_interface_laplace_prediction": 0.0014163943093313295,
+      "relative_difference_to_sharp_laplace": 0.015398251946436625,
+      "maximum_speed": 2.7799060296086206e-13,
+      "maximum_divergence": 3.364519055354936e-22,
+      "pressure_residual": 3.094107437195481e-15,
+      "pressure_iterations": 1,
+      "phase_mass_error": -4.547473508864641e-13,
+      "phase_range_after": [
+        -0.9999999999906481,
+        0.9998367955365157
+      ]
+    }
+  ],
+  "pressure_refinement_relative_spread": 1.4534293843292275e-05,
+  "scope_limitations": [
+    "validates the continuum spectral backend, not the separate D2Q9 kinetic population backend",
+    "static periodic interface only; no dynamic coalescence, wall wetting, or dam-break comparison",
+    "one declared density ratio of 1:1 for the curved-drop balance",
+    "no Qiskit circuit, measurement-driven feedback, noisy simulator, or physical QPU result"
+  ],
+  "raw_arrays": "interface_fields.npz"
+}
