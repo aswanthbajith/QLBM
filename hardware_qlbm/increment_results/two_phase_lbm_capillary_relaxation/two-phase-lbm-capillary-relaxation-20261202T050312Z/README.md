@@ -1,0 +1,3 @@
+# Equal-density capillary-driven D2Q9 drop relaxation
+
+A weakly elliptical drop is released from rest without capillary-pressure balancing and evolved for 100 periodic D2Q9 steps. Two mobility values are compared at fixed phase relaxation time; a pressure-balanced circular drop is the static-current control. The report retains phase bounds/mass, aspect ratio, kinetic momentum, free energy, speed, and Mach number. This is an equal-density, single-grid capillary-flow check, not high-density dynamic validation, formal convergence, or QPU evidence. Raw fields are in `capillary_relaxation_fields.npz`.

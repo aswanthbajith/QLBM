@@ -303,6 +303,25 @@ The reproducible script and raw fields are in
 `two_phase_lbm_momentum_convergence_validation.py` and
 `increment_results/two_phase_lbm_momentum_convergence/two-phase-lbm-momentum-convergence-20261202T044451Z/`.
 
+## Equal-density capillary-driven shape relaxation
+
+A circular and a weakly elliptical drop were evolved on 64² for 100 steps at
+equal density. The ellipse starts at principal-axis ratio `1.08333` and reaches
+`1.07751`; its discrete free energy decreases by `0.001014`, the maximum speed
+is `0.001454`, phase mass error is below `5e-13`, and maximum Mach is
+`0.00252`. A pressure-balanced circular control retains aspect ratio
+`1.0000015` with maximum speed `1.03e-4`. Two mobilities, `1e-6` and `1e-4`,
+at fixed `tau_phase=0.8` give nearly identical ellipse relaxation. This supports
+a capillary-driven hydrodynamic response for this equal-density case, but the
+aspect ratio is a second-moment diagnostic rather than an analytic transient
+solution.
+
+This is one grid and one drop shape; it does not validate dynamic high-density
+interface motion or provide spatial convergence. The reproducible script and
+raw fields are in
+`two_phase_lbm_capillary_relaxation_validation.py` and
+`increment_results/two_phase_lbm_capillary_relaxation/two-phase-lbm-capillary-relaxation-20261202T050400Z/`.
+
 ## Variable-density static-drop check
 
 The same 64x64, radius-12 drop was run for 200 steps at nominal density ratios

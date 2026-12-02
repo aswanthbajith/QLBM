@@ -1,0 +1,1 @@
+This is the first report from the capillary-relaxation script. Its solver runs and field data remain valid, but it predates explicit pass/fail gates for the pressure-balanced circular control. Use the later 20261202T050400Z report for the full gate record.

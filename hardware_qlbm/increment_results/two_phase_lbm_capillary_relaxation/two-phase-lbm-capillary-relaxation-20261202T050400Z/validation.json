@@ -1,0 +1,198 @@
+{
+  "generated_at_utc": "2026-12-02T05:04:12.902588+00:00",
+  "status": "elliptical drop relaxes toward a circle while bounded and low-Mach",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "grid": [
+    64,
+    64
+  ],
+  "drop_radius": 12.0,
+  "ellipticity_parameter": 0.04,
+  "phase_amplitude": 0.99,
+  "free_energy_parameters": {
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325
+  },
+  "nominal_density_ratio": 1.0,
+  "steps": 100,
+  "circle_control": {
+    "steps": 100,
+    "initial_aspect_ratio": 1.000000000000239,
+    "final_aspect_ratio": 1.000001542358776,
+    "phase_mass_error": 0.0,
+    "maximum_speed": 0.00010255327957421777,
+    "maximum_mach": 0.00017762749070536076,
+    "final_phase_range": [
+      -0.9900257563130812,
+      0.9898774339234779
+    ],
+    "pressure_balance": {
+      "max_capillary_force": 0.00034139878086223997,
+      "max_unbalanced_force": 5.087080009635257e-06,
+      "max_unbalanced_force_divergence": 2.4800529125564876e-19,
+      "pressure_mean": 2.0328790734103208e-20
+    },
+    "scope": "pressure-balanced circular static-current control",
+    "gates": {
+      "phase_field_bounded": true,
+      "phase_mass_error_below_1e-8": true,
+      "circular_aspect_error_below_0p005": true,
+      "spurious_speed_below_2e-4": true,
+      "low_mach_below_0p05": true
+    }
+  },
+  "ellipse_cases": [
+    {
+      "mobility": 1e-06,
+      "phase_coupling": 9.999999999999999e-06,
+      "phase_relaxation_time": 0.8,
+      "flow_relaxation_time": 0.53,
+      "steps": 100,
+      "initial_aspect_ratio": 1.0833329459044254,
+      "final_aspect_ratio": 1.0775057082008885,
+      "aspect_ratio_change": -0.0058272377035368805,
+      "initial_free_energy": 1.2601345434682583,
+      "final_free_energy": 1.2591203966652642,
+      "free_energy_change": -0.0010141468029940537,
+      "initial_momentum": [
+        -9.958275030423857e-19,
+        1.6788053270420064e-19
+      ],
+      "final_momentum": [
+        -1.633079522306291e-18,
+        3.4935026876556363e-16
+      ],
+      "momentum_change": [
+        -6.372520192639053e-19,
+        3.491823882328594e-16
+      ],
+      "relative_global_momentum_error": 3.491823882328594e-16,
+      "phase_mass_error": 0.0,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_speed": 0.0014535321094328766,
+      "maximum_mach": 0.002517591463970508,
+      "final_phase_range": [
+        -0.9924564232979393,
+        0.991147119154871
+      ],
+      "pressure_balance_initially_applied": false,
+      "capillary_force_initial_max_abs": 0.0003576772104618925,
+      "history": [
+        {
+          "step": 25.0,
+          "aspect_ratio": 1.0830154192920882,
+          "max_speed": 0.0010346586765143323,
+          "min_phi": -0.9900000862894607,
+          "max_phi": 0.9980265906777286
+        },
+        {
+          "step": 50.0,
+          "aspect_ratio": 1.08120185732555,
+          "max_speed": 0.000793014200422195,
+          "min_phi": -0.9899147899826618,
+          "max_phi": 0.9943295984473304
+        },
+        {
+          "step": 75.0,
+          "aspect_ratio": 1.0799518025901251,
+          "max_speed": 0.001160937178550286,
+          "min_phi": -0.9915468331517111,
+          "max_phi": 0.9940867355872011
+        },
+        {
+          "step": 100.0,
+          "aspect_ratio": 1.0775057082008885,
+          "max_speed": 0.001378092447921334,
+          "min_phi": -0.9924564232979393,
+          "max_phi": 0.991147119154871
+        }
+      ],
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "low_mach_below_0p05": true,
+        "aspect_ratio_decreased_by_more_than_1e-4": true
+      }
+    },
+    {
+      "mobility": 0.0001,
+      "phase_coupling": 0.001,
+      "phase_relaxation_time": 0.8,
+      "flow_relaxation_time": 0.53,
+      "steps": 100,
+      "initial_aspect_ratio": 1.0833329459044256,
+      "final_aspect_ratio": 1.0775056521487245,
+      "aspect_ratio_change": -0.005827293755701124,
+      "initial_free_energy": 1.2601345434682583,
+      "final_free_energy": 1.2591197140335442,
+      "free_energy_change": -0.001014829434714093,
+      "initial_momentum": [
+        5.334836972392688e-19,
+        7.377637218301442e-19
+      ],
+      "final_momentum": [
+        -7.987859505786954e-17,
+        -4.525866443769178e-16
+      ],
+      "momentum_change": [
+        -8.04120787551088e-17,
+        -4.533244080987479e-16
+      ],
+      "relative_global_momentum_error": 4.533244080987479e-16,
+      "phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_speed": 0.0014535325854218384,
+      "maximum_mach": 0.0025175922884075734,
+      "final_phase_range": [
+        -0.9924564277429982,
+        0.9911462879021506
+      ],
+      "pressure_balance_initially_applied": false,
+      "capillary_force_initial_max_abs": 0.0003576772104618926,
+      "history": [
+        {
+          "step": 25.0,
+          "aspect_ratio": 1.0830154159317613,
+          "max_speed": 0.0010346585928846465,
+          "min_phi": -0.9900000862897159,
+          "max_phi": 0.9980264010762092
+        },
+        {
+          "step": 50.0,
+          "aspect_ratio": 1.081201842331781,
+          "max_speed": 0.0007930120688703245,
+          "min_phi": -0.9899147903621403,
+          "max_phi": 0.9943292168286187
+        },
+        {
+          "step": 75.0,
+          "aspect_ratio": 1.079951767828389,
+          "max_speed": 0.0011609341459636164,
+          "min_phi": -0.9915468327515964,
+          "max_phi": 0.9940861381594078
+        },
+        {
+          "step": 100.0,
+          "aspect_ratio": 1.0775056521487245,
+          "max_speed": 0.0013780436401798332,
+          "min_phi": -0.9924564277429982,
+          "max_phi": 0.9911462879021506
+        }
+      ],
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "low_mach_below_0p05": true,
+        "aspect_ratio_decreased_by_more_than_1e-4": true
+      }
+    }
+  ],
+  "interpretation": "Nonzero velocity and decreasing aspect ratio show capillary-driven hydrodynamic response for this equal-density case. The mobility sweep is a sensitivity check, not an independent physical reference.",
+  "limitations": [
+    "one grid and one drop shape; no spatial convergence study",
+    "equal phase densities only; high-density dynamic shape relaxation remains unvalidated",
+    "aspect ratio is a second-moment diagnostic rather than an analytic transient solution",
+    "no Qiskit execution, noisy simulator, or physical QPU result"
+  ],
+  "raw_arrays": "capillary_relaxation_fields.npz"
+}
