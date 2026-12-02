@@ -67,9 +67,14 @@ class LBMParameters:
             raise ValueError("gravity must contain two finite components")
         if self.force_max_iterations < 1:
             raise ValueError("force_max_iterations must be positive")
-        if self.phase_bounds_policy not in ("reject", "mass_conservative_l2"):
+        if self.phase_bounds_policy not in (
+            "reject",
+            "mass_conservative_l2",
+            "mass_conservative_flux",
+        ):
             raise ValueError(
-                "phase_bounds_policy must be 'reject' or 'mass_conservative_l2'"
+                "phase_bounds_policy must be 'reject', 'mass_conservative_l2', "
+                "or 'mass_conservative_flux'"
             )
         if self.profile_correction_width is not None and (
             isinstance(self.profile_correction_width, (bool, np.bool_))
@@ -125,6 +130,10 @@ class PhaseBoundsProjectionDiagnostics:
     mass_residual: float = 0.0
     iterations: int = 0
     free_energy_change: float = 0.0
+    flux_reconstruction_applied: bool = False
+    max_abs_face_flux: float = 0.0
+    flux_reconstruction_residual: float = 0.0
+    momentum_flux_correction_applied: bool = False
 
 
 @dataclass(frozen=True)
@@ -167,7 +176,12 @@ class LBMDiagnostics:
     phase_bounds_projection_l1_change: float = 0.0
     phase_bounds_projection_l2_change: float = 0.0
     phase_bounds_projection_mass_residual: float = 0.0
+    phase_bounds_projection_iterations: int = 0
     phase_bounds_projection_free_energy_change: float = 0.0
+    phase_bounds_projection_flux_reconstruction_applied: bool = False
+    phase_bounds_projection_max_abs_face_flux: float = 0.0
+    phase_bounds_projection_flux_reconstruction_residual: float = 0.0
+    phase_bounds_projection_momentum_flux_correction_applied: bool = False
     profile_flux_correction_applied: bool = False
     profile_flux_correction_width: float | None = None
     profile_flux_correction_max_abs_change: float = 0.0
@@ -898,6 +912,162 @@ def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarr
     return phi, pressure, velocity, mu, force
 
 
+def _periodic_flux_for_phase_increment(
+    increment: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Find periodic face fluxes whose divergence gives a zero-mean increment.
+
+    The face flux is the minimum-norm gradient solution of the periodic
+    nearest-neighbor Poisson equation. It is local in its conservative update,
+    while solving the potential is a global classical operation.
+    """
+    values = np.asarray(increment, dtype=np.float64)
+    if values.ndim != 2 or min(values.shape) < 4 or not np.isfinite(values).all():
+        raise ValueError("phase increment must be a finite 2D grid of at least 4x4")
+    values = values - float(np.mean(values))
+    ny, nx = values.shape
+    ky = 2.0 * np.pi * np.fft.fftfreq(ny)
+    kx = 2.0 * np.pi * np.fft.fftfreq(nx)
+    eigenvalues = (
+        4.0 * np.sin(ky[:, None] / 2.0) ** 2
+        + 4.0 * np.sin(kx[None, :] / 2.0) ** 2
+    )
+    increment_spectrum = np.fft.fft2(values)
+    potential_spectrum = np.zeros_like(increment_spectrum)
+    resolvable = eigenvalues > 1e-14
+    potential_spectrum[resolvable] = (
+        increment_spectrum[resolvable] / eigenvalues[resolvable]
+    )
+    potential = np.fft.ifft2(potential_spectrum).real
+    flux_x = np.roll(potential, -1, axis=1) - potential
+    flux_y = np.roll(potential, -1, axis=0) - potential
+    reconstructed = -(
+        flux_x
+        - np.roll(flux_x, 1, axis=1)
+        + flux_y
+        - np.roll(flux_y, 1, axis=0)
+    )
+    residual = float(np.max(np.abs(reconstructed - values)))
+    return values, flux_x, flux_y, residual
+
+
+def apply_phase_bounds_flux_correction(
+    state: LBMState,
+    params: LBMParameters,
+) -> tuple[LBMState, PhaseBoundsProjectionDiagnostics]:
+    """Bound the streamed phase field through conservative periodic face fluxes.
+
+    First, the existing mass-constrained Euclidean box target is computed.
+    The zero-mean difference from the streamed field is then represented as
+    the divergence of periodic nearest-neighbor face fluxes. Phase populations
+    receive the zeroth-moment change with D2Q9 weights, preserving each cell's
+    phase first moment. The density change is associated with a matching
+    diffusive mass flux; its face momentum transfer is applied conservatively
+    to the flow populations. The target solve remains global and classical,
+    so this is an opt-in numerical stabilization, not a local collision law or
+    a physical constitutive phase flux.
+    """
+    _validate_state(state)
+    phi_raw = np.sum(state.phase, axis=-1)
+    raw_mass = float(np.sum(phi_raw))
+    projected_phi, target_diagnostics = project_phase_field_mass_conservatively(
+        phi_raw, raw_mass
+    )
+    if not target_diagnostics.applied:
+        return state, target_diagnostics
+
+    # A periodic face divergence has exactly zero mean. The helper removes only
+    # bisection roundoff in the target projection before solving for its flux.
+    phase_increment, flux_x, flux_y, flux_residual = (
+        _periodic_flux_for_phase_increment(projected_phi - phi_raw)
+    )
+    corrected_phi = phi_raw + phase_increment
+    if np.min(corrected_phi) < -1.0 or np.max(corrected_phi) > 1.0:
+        raise ArithmeticError(
+            "zero-mean flux correction failed to keep phase inside [-1, 1]"
+        )
+    if flux_residual > 2e-10 * max(1.0, float(np.max(np.abs(phase_increment)))):
+        raise ArithmeticError(
+            f"periodic phase-flux reconstruction residual is too large: {flux_residual:.3e}"
+        )
+
+    phase = state.phase.copy()
+    phase += W[None, None, :] * phase_increment[..., None]
+    phase[..., 0] += corrected_phi - np.sum(phase, axis=-1)
+    corrected_phi = np.sum(phase, axis=-1)
+    if np.min(corrected_phi) < -1.0 or np.max(corrected_phi) > 1.0:
+        raise ArithmeticError("phase-population re-anchoring failed to enforce bounds")
+
+    bounded_state = LBMState(flow=state.flow.copy(), phase=phase, step=state.step)
+    _phi_bounded, _pressure_bounded, velocity_bounded, _mu, _force = macros(
+        bounded_state, params
+    )
+    density_after = params.density(corrected_phi)
+    density_slope = 0.5 * (params.rho_liquid - params.rho_gas)
+    # The raw streamed phase can imply nonpositive mixture density. Establish
+    # the physical momentum baseline only after the bounded phase has been
+    # reconstructed. The correction flux then transfers momentum by a
+    # periodic divergence, whose global sum is zero.
+    momentum_target = density_after[..., None] * velocity_bounded
+    for component in range(2):
+        x_face_velocity = 0.5 * (
+            velocity_bounded[..., component]
+            + np.roll(velocity_bounded[..., component], -1, axis=1)
+        )
+        y_face_velocity = 0.5 * (
+            velocity_bounded[..., component]
+            + np.roll(velocity_bounded[..., component], -1, axis=0)
+        )
+        x_momentum_flux = density_slope * flux_x * x_face_velocity
+        y_momentum_flux = density_slope * flux_y * y_face_velocity
+        momentum_target[..., component] -= (
+            x_momentum_flux
+            - np.roll(x_momentum_flux, 1, axis=1)
+            + y_momentum_flux
+            - np.roll(y_momentum_flux, 1, axis=0)
+        )
+    target_velocity = momentum_target / density_after[..., None]
+
+    flow = state.flow.copy()
+    for _ in range(params.force_max_iterations):
+        candidate = LBMState(flow=flow, phase=phase, step=state.step)
+        _phi, _pressure, current_velocity, _mu, _force = macros(candidate, params)
+        velocity_delta = target_velocity - current_velocity
+        scale = max(1.0, float(np.max(np.abs(target_velocity))))
+        if float(np.max(np.abs(velocity_delta))) <= params.force_tolerance * scale:
+            break
+        flow += (
+            np.einsum("...d,id->...i", velocity_delta, C)
+            * W
+            / CS2
+        )
+    else:
+        raise ArithmeticError("flux-corrected flow momentum did not converge")
+
+    result = LBMState(flow=flow, phase=phase, step=state.step)
+    actual_increment = np.sum(result.phase, axis=-1) - phi_raw
+    diagnostics = PhaseBoundsProjectionDiagnostics(
+        applied=True,
+        max_abs_change=float(np.max(np.abs(actual_increment))),
+        l1_change=float(np.sum(np.abs(actual_increment))),
+        l2_change=float(np.linalg.norm(actual_increment)),
+        mass_residual=float(np.sum(np.sum(result.phase, axis=-1)) - raw_mass),
+        iterations=target_diagnostics.iterations,
+        free_energy_change=phase_free_energy(corrected_phi, params)
+        - phase_free_energy(phi_raw, params),
+        flux_reconstruction_applied=True,
+        max_abs_face_flux=float(
+            max(np.max(np.abs(flux_x)), np.max(np.abs(flux_y)))
+        ),
+        flux_reconstruction_residual=flux_residual,
+        momentum_flux_correction_applied=bool(
+            density_slope != 0.0
+            and (np.any(flux_x != 0.0) or np.any(flux_y != 0.0))
+        ),
+    )
+    return result, diagnostics
+
+
 def initialize(
     phi: np.ndarray,
     velocity: np.ndarray,
@@ -1038,7 +1208,18 @@ def _step_diagnostics(
         phase_bounds_projection_l1_change=projection.l1_change,
         phase_bounds_projection_l2_change=projection.l2_change,
         phase_bounds_projection_mass_residual=projection.mass_residual,
+        phase_bounds_projection_iterations=projection.iterations,
         phase_bounds_projection_free_energy_change=projection.free_energy_change,
+        phase_bounds_projection_flux_reconstruction_applied=(
+            projection.flux_reconstruction_applied
+        ),
+        phase_bounds_projection_max_abs_face_flux=projection.max_abs_face_flux,
+        phase_bounds_projection_flux_reconstruction_residual=(
+            projection.flux_reconstruction_residual
+        ),
+        phase_bounds_projection_momentum_flux_correction_applied=(
+            projection.momentum_flux_correction_applied
+        ),
         profile_flux_correction_applied=profile_correction.applied,
         profile_flux_correction_width=profile_correction.interface_width,
         profile_flux_correction_max_abs_change=profile_correction.max_abs_change,
@@ -1054,9 +1235,12 @@ def step(
 ) -> tuple[LBMState, LBMDiagnostics]:
     """Apply local BGK collision and periodic streaming.
 
-    ``phase_bounds_policy='mass_conservative_l2'`` adds an explicit global
-    mass-constrained box projection after streaming. The default ``'reject'``
-    policy preserves the unmodified kinetic update and rejects phase overshoot.
+    ``phase_bounds_policy='mass_conservative_l2'`` adds a global
+    mass-constrained box projection after streaming. The
+    ``'mass_conservative_flux'`` policy realizes its bounded target through
+    periodic conservative face fluxes and corresponding momentum transfer.
+    The default ``'reject'`` policy preserves the unmodified kinetic update and
+    rejects phase overshoot.
     ``profile_correction_width`` enables the separate local profile/flux
     correction substep; it cannot be combined with the global projection.
     """
@@ -1077,6 +1261,8 @@ def step(
                 )
                 - phase_free_energy(raw_phi, params),
             )
+    elif params.phase_bounds_policy == "mass_conservative_flux":
+        result, projection = apply_phase_bounds_flux_correction(result, params)
     diagnostics = _step_diagnostics(
         phi, density, velocity, result, params, projection, profile_correction
     )

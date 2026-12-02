@@ -213,6 +213,8 @@ def sampled_logical_step(
                 )
                 - lbm.phase_free_energy(raw_phi, params),
             )
+    elif params.phase_bounds_policy == "mass_conservative_flux":
+        result, projection = lbm.apply_phase_bounds_flux_correction(result, params)
     if params.profile_correction_width is not None:
         result, profile_correction = lbm.apply_profile_flux_correction(
             result, params

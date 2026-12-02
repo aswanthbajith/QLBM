@@ -1,4 +1,5 @@
 """Tests for the explicit local two-phase solver run modes."""
+from dataclasses import replace
 import importlib.util
 import json
 import unittest
@@ -90,6 +91,32 @@ class TestTwoPhaseSolverRunner(unittest.TestCase):
             result.report["execution"]["statevector_simulation"],
             "not executed (zero steps)",
         )
+
+    def test_flux_bounds_work_is_counted_as_classical_in_hybrid_report(self):
+        params = replace(
+            mild_parameters(), phase_bounds_policy="mass_conservative_flux"
+        )
+        initial = lbm.initialize(
+            np.full((4, 4), 0.99), np.zeros((4, 4, 2)), params=params
+        )
+        phase = initial.phase.copy()
+        phase[1, 1, 3] += 2.0
+        phase[1, 1, 0] -= 2.0
+        initial = lbm.LBMState(initial.flow, phase)
+
+        result = runner.run_solver(
+            initial, params, steps=1, mode="logical_exact"
+        )
+        resources = result.report["resources"]
+        execution = result.report["execution"]
+
+        self.assertEqual(resources["phase_bounds_policy"], "mass_conservative_flux")
+        self.assertEqual(resources["phase_bounds_correction_applied_steps"], 1)
+        self.assertEqual(resources["classical_flux_reconstruction_fft_pairs"], 1)
+        self.assertGreater(resources["classical_phase_bounds_bisection_iterations"], 0)
+        self.assertIn("classical global box target", execution["phase_bounds_correction"])
+        self.assertFalse(execution["physical_hardware_execution"])
+        self.assertEqual(resources["physical_qpu_jobs"], 0)
 
     def test_invalid_run_inputs_are_rejected(self):
         params = mild_parameters()

@@ -126,17 +126,34 @@ but this bounded run uses phase amplitude 0.99; the near-pure effective-800:1
 case still fails after 16 steps. This is one grid and has no independent
 transient oracle or convergence study. Reproduce the response and parameter
 probes with `python3 two_phase_lbm_high_density_capillary_validation.py`.
+An experimental `mass_conservative_flux` phase-bounds policy was also tested
+at effective density ratio about 800:1. Its ellipse completed 200 steps, but
+the matched pressure-balanced circle reached Mach 0.883 on attempted step 11.
+It is a global classical projection/FFT stabilization, not a validated local
+interface flux. See `two_phase_lbm_flux_bounds_validation.py` and its saved
+failure/control report before using the option.
 Wall/wetting, high-contrast dynamic accuracy and convergence, full dynamic
 interface validation, noisy-device simulation, and physical QPU results remain
 open. The previous D1Q3 and reduced D2Q9 quantum artifacts remain separate
 experiments.
 
+The 64x64 effective-160.6:1 ellipse and pressure-balanced circle also complete
+200 steps in both `classical` and `logical_exact` modes. Maximum final phase
+population differences are `8.0e-15` and `8.8e-15`; the exact-logical run
+reports 18 qubits, a 4 MiB statevector lower bound, and 24 logical streaming
+operations per step. Collision, force evaluation, and known-state preparation
+remain classical. This is exact NumPy logical streaming, not finite-shot or
+physical QPU execution. Reproduce it with
+`python3 two_phase_lbm_hybrid_capillary_validation.py`; the report and fields
+are under `increment_results/two_phase_lbm_hybrid_capillary/`.
+
 `two_phase_solver_runner.py` exposes reusable full-timestep loops in
 `classical`, `logical_exact`, and optional ideal `qiskit_sampled` modes, plus a
 separate scalar-reference runner and population/macroscopic comparison. Its
 per-run report records parameters, diagnostics, logical state size, shots and
-measurement bits, and states explicitly that no physical QPU job, device
-target, or noise model was used. Usage and the execution boundary are in
+measurement bits, classical correction-step counts and projection/FFT work,
+and states explicitly that no physical QPU job, device target, or noise model
+was used. Usage and the execution boundary are in
 [`TWO_PHASE_SOLVER_SPEC.md`](TWO_PHASE_SOLVER_SPEC.md). Focused orchestration
 checks run with `python3 -m unittest test_two_phase_solver_runner.py -v` from
 this directory. Passing these checks verifies implementation agreement for

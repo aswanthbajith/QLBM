@@ -397,6 +397,126 @@ class TestTwoPhaseLBM(unittest.TestCase):
         np.testing.assert_allclose(projected, scalar, rtol=0.0, atol=2e-14)
         self.assertAlmostEqual(float(np.sum(projected)), target_mass, places=13)
 
+    def test_periodic_face_flux_reconstructs_zero_mean_phase_increment(self):
+        rng = np.random.default_rng(411)
+        increment = rng.normal(size=(8, 8))
+        increment -= np.mean(increment)
+
+        actual_increment, flux_x, flux_y, residual = (
+            lbm._periodic_flux_for_phase_increment(increment)
+        )
+        reconstructed = -(
+            flux_x
+            - np.roll(flux_x, 1, axis=1)
+            + flux_y
+            - np.roll(flux_y, 1, axis=0)
+        )
+
+        np.testing.assert_allclose(actual_increment, increment, atol=2e-15, rtol=0.0)
+        np.testing.assert_allclose(reconstructed, actual_increment, atol=2e-14, rtol=0.0)
+        self.assertLess(residual, 2e-14)
+        self.assertAlmostEqual(float(np.sum(actual_increment)), 0.0, places=13)
+
+    def test_mass_conservative_flux_bounds_repair_matches_scalar_reference(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+            phase_bounds_policy="mass_conservative_flux",
+        )
+        phi = np.full((4, 4), 0.99)
+        velocity = np.zeros((4, 4, 2), dtype=np.float64)
+        velocity[..., 0] = 0.005
+        initial = lbm.initialize(phi, velocity, params=params)
+        phase = initial.phase.copy()
+        phase[1, 1, 3] += 2.0
+        phase[1, 1, 0] -= 2.0
+        initial = lbm.LBMState(initial.flow, phase)
+
+        with self.assertRaises(ValueError):
+            lbm.step(initial, replace(params, phase_bounds_policy="reject"))
+
+        streamed = lbm.stream(lbm.collide(initial, params))
+        streamed_phase_momentum = np.einsum(
+            "...i,id->...d", streamed.phase, lbm.C
+        )
+        actual, diagnostics = lbm.step(initial, params)
+        expected, reference_diagnostics = reference.step(initial, params)
+        actual_phi = np.sum(actual.phase, axis=-1)
+        actual_phase_momentum = np.einsum("...i,id->...d", actual.phase, lbm.C)
+
+        self.assertEqual(actual.step, initial.step + 1)
+        self.assertGreaterEqual(float(np.min(actual_phi)), -1.0)
+        self.assertLessEqual(float(np.max(actual_phi)), 1.0)
+        self.assertAlmostEqual(float(np.sum(actual_phi)), float(np.sum(phi)), places=12)
+        self.assertTrue(diagnostics.phase_bounds_projection_applied)
+        self.assertTrue(
+            diagnostics.phase_bounds_projection_flux_reconstruction_applied
+        )
+        self.assertTrue(
+            diagnostics.phase_bounds_projection_momentum_flux_correction_applied
+        )
+        self.assertGreater(diagnostics.phase_bounds_projection_max_abs_face_flux, 0.0)
+        self.assertLess(
+            diagnostics.phase_bounds_projection_flux_reconstruction_residual,
+            2e-12,
+        )
+        self.assertAlmostEqual(
+            diagnostics.phase_bounds_projection_mass_residual, 0.0, places=12
+        )
+        np.testing.assert_allclose(
+            actual_phase_momentum, streamed_phase_momentum, rtol=0.0, atol=2e-14
+        )
+        np.testing.assert_allclose(actual.flow, expected.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(actual.phase, expected.phase, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(
+            diagnostics.momentum_balance_residual,
+            reference_diagnostics.momentum_balance_residual,
+            rtol=2e-10,
+            atol=2e-13,
+        )
+
+    def test_flux_bounds_repair_does_not_decode_negative_raw_mixture_density(self):
+        params = lbm.LBMParameters(
+            rho_liquid=1.0,
+            rho_gas=0.0012,
+            dynamic_viscosity_liquid=0.001,
+            dynamic_viscosity_gas=1.2e-6,
+            mobility=1e-8,
+            phase_coupling=1.0,
+            bulk_energy=1e-10,
+            gradient_energy=1e-10,
+            phase_bounds_policy="mass_conservative_flux",
+        )
+        initial = lbm.initialize(
+            np.full((4, 4), 0.9), np.zeros((4, 4, 2)), params=params
+        )
+        raw_phi = np.full((4, 4), 0.9)
+        raw_phi[1, 1] = -1.0033
+        self.assertLess(float(np.min(params.density(raw_phi))), 0.0)
+        streamed = lbm.LBMState(
+            flow=initial.flow,
+            phase=lbm.W[None, None, :] * raw_phi[..., None],
+            step=initial.step,
+        )
+
+        actual, diagnostics = lbm.apply_phase_bounds_flux_correction(
+            streamed, params
+        )
+        expected, reference_diagnostics = (
+            reference._apply_phase_bounds_flux_correction_scalar(streamed, params)
+        )
+        actual_phi = np.sum(actual.phase, axis=-1)
+
+        self.assertGreaterEqual(float(np.min(actual_phi)), -1.0)
+        self.assertLessEqual(float(np.max(actual_phi)), 1.0)
+        self.assertAlmostEqual(float(np.sum(actual_phi)), float(np.sum(raw_phi)), places=12)
+        self.assertTrue(diagnostics.flux_reconstruction_applied)
+        np.testing.assert_allclose(actual.phase, expected.phase, rtol=2e-11, atol=2e-13)
+        np.testing.assert_allclose(actual.flow, expected.flow, rtol=2e-11, atol=2e-13)
+        self.assertTrue(reference_diagnostics.flux_reconstruction_applied)
+
     def test_d2q9_phase_free_energy_has_the_declared_chemical_potential(self):
         y, x = np.indices((8, 8), dtype=np.float64)
         phi = 0.1 + 0.1 * np.cos(2.0 * np.pi * x / 8.0) * np.sin(

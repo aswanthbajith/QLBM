@@ -148,6 +148,38 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
         np.testing.assert_allclose(actual.phase, expected.phase, rtol=3e-12, atol=3e-13)
         np.testing.assert_allclose(actual.flow, expected.flow, rtol=3e-12, atol=3e-13)
 
+    def test_exact_logical_flux_bounds_mode_matches_scalar_and_classical(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+            phase_bounds_policy="mass_conservative_flux",
+        )
+        phi = np.full((4, 4), 0.99)
+        velocity = np.zeros((4, 4, 2), dtype=np.float64)
+        velocity[..., 0] = 0.005
+        initial = lbm.initialize(phi, velocity, params=params)
+        phase = initial.phase.copy()
+        phase[1, 1, 3] += 2.0
+        phase[1, 1, 0] -= 2.0
+        initial = lbm.LBMState(initial.flow, phase)
+
+        classical, _ = lbm.step(initial, params)
+        scalar, scalar_diagnostics = lbm_reference.step(initial, params)
+        logical, diagnostics = transport.logical_hybrid_step_exact(initial, params)
+
+        self.assertTrue(
+            diagnostics.phase_bounds_projection_flux_reconstruction_applied
+        )
+        self.assertTrue(
+            scalar_diagnostics.phase_bounds_projection_flux_reconstruction_applied
+        )
+        np.testing.assert_allclose(logical.flow, classical.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.phase, classical.phase, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.flow, scalar.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(logical.phase, scalar.phase, rtol=2e-12, atol=2e-14)
+
     def test_signed_populations_stream_and_decode_against_coordinate_reference(self):
         state = signed_state()
         self.assertLess(float(np.min(state.flow)), 0.0)

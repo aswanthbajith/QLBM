@@ -608,6 +608,50 @@ The underlying profile and bulk-diffusion correction terms are described in
 fractional-step solver also includes an MRT hydrodynamic model and selective
 filtering, which are not part of this experiment.
 
+## Experimental mass-conservative flux bounds policy
+
+`phase_bounds_policy="mass_conservative_flux"` is a separate, opt-in
+stabilization experiment. It first computes the same global mass-constrained
+box target as `mass_conservative_l2`. For the zero-mean increment
+`delta_phi=phi_target-phi_streamed`, it solves the periodic discrete Poisson
+problem and forms nearest-neighbor face fluxes `F=grad_d(psi)` such that
+`delta_phi=-div_d(F)`. The phase populations receive
+`w_i*delta_phi`, which changes their zeroth moment while preserving each
+cell's phase first moment. With mixture-density slope
+`s_rho=(rho_l-rho_g)/2`, the phase correction implies density flux
+`s_rho*F`; a face-averaged velocity transports the corresponding momentum
+flux, and the flow populations are re-anchored by a classical force/velocity
+iteration.
+
+The target projection and periodic Poisson solve are global classical
+operations. Reconstructing the increment as a conservative face update does
+not make the target a local kinetic law or establish that this flux is the
+physical constitutive Cahn--Hilliard flux. In the hybrid runner, the same
+classical correction occurs after logical or sampled streaming; it is not a
+quantum operation. Resource reports count active correction steps, projection
+bisection iterations, and FFT reconstruction pairs separately from logical
+streaming operations.
+
+An independent loop-based implementation uses direct DFT sums for the
+periodic Poisson solve. Tests cover zero-mean flux reconstruction, bounded
+mass-preserving repair, local phase first-moment preservation, a raw streamed
+field whose mixture-density model is negative before correction, and
+agreement of the classical and exact-logical paths with the scalar reference.
+These are numerical implementation checks, not physical validation.
+
+The 64x64 near-pure `0.9999` ellipse completed 200 steps at nominal material
+density ratio 833.33:1 and measured effective initial ratio about 799.93:1.
+Its aspect ratio decreased from 1.08333 to 1.07437, discrete free energy
+decreased by `8.26e-5`, phase-mass error was `1.4e-12`, relative global
+momentum error was `1.51e-16`, and maximum Mach was `0.00134`. The matched
+pressure-balanced circle failed on attempted step 11 when maximum Mach reached
+`0.883`; it completed only 10 steps. Thus the ellipse-only result is not
+evidence of stable high-density capillary dynamics, and the policy is not
+promoted as a solver fix. The reproducible probe and fields are in
+`increment_results/two_phase_lbm_flux_bounds_probe/two-phase-flux-bounds-amplitude-0p9999-20261202T093217Z/`;
+run `python3 two_phase_lbm_flux_bounds_validation.py` to create a fresh,
+timestamped copy.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the
@@ -859,6 +903,24 @@ NumPy logical-statevector checks with exact probabilities, not physical
 validation. The separate `two_phase_qiskit_hybrid.py` path also feeds ideal
 Qiskit Statevector sample counts into the next classical timestep.
 
+The full 200-step 64x64 capillary case was also run in `classical` and
+`logical_exact` modes for both the amplitude-0.99 ellipse and its
+pressure-balanced circle control. Both modes completed every timestep and
+passed the same phase-bound, phase-mass, low-Mach, momentum, ellipse-relaxation,
+and circle-symmetry gates. The maximum final phase-population differences
+between modes were `8.0e-15` for the ellipse and `8.8e-15` for the circle;
+maximum flow-population differences were `7.2e-17` and `3.3e-16`. The 64x64
+logical layout reports 18 qubits, a 262,144-entry statevector with a 4 MiB
+complex128 storage lower bound, and 24 logical controlled-X operations per
+streaming step. Each step still has 73,728 classical population values,
+classical collision/force evaluation, and direct loading of a known state.
+General state-preparation cost is not estimated. The complete comparison is in
+`increment_results/two_phase_lbm_hybrid_capillary/two-phase-lbm-hybrid-capillary-20261202T094623Z/`;
+reproduce it with `python3 two_phase_lbm_hybrid_capillary_validation.py`. This
+validates the hybrid implementation in the effective-160.6:1 case only. The
+logical path is an exact NumPy permutation, not a Qiskit circuit, finite-shot
+measurement, or physical QPU result.
+
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a
 documented normalization scale, and finite-shot error accounting. At minimum,
@@ -874,11 +936,14 @@ has a 10-qubit label register for 288 signed population values (576 possible
 sign-labeled basis states, with unused direction codes). Generic-basis
 state-preparation and streaming counts have been measured for one known field,
 but general state-loading cost, collision gates, measurement/readout overhead,
-When enabled, the optional phase-bound projection adds 64 global clip/sum
-iterations, or O(64*Nx*Ny) classical cell work per active step, followed by
-population reanchoring. It activated on 24–84 of 100 steps in the four
-recorded 64² ellipse runs. This cost is not a quantum gate count, and the
-projection changes sampled local phase values.
+When enabled, `mass_conservative_l2` adds 64 global clip/sum iterations, or
+O(64*Nx*Ny) classical cell work per active step, followed by population
+reanchoring. The runner reports applied steps and summed bisection iterations.
+The experimental `mass_conservative_flux` adds the same target projection
+plus one forward/inverse FFT pair for each active flux reconstruction and a
+classical flow-momentum re-anchoring solve. These costs are not quantum gate
+counts. Both policies change sampled local phase values, and the flux variant
+failed its near-pure pressure-balanced circle control as documented above.
 Reconstructing every small
 population from finite shots is governed by its probability under the common
 L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate

@@ -1,0 +1,333 @@
+{
+  "generated_at_utc": "2026-12-02T09:49:15.392333+00:00",
+  "status": "complete periodic D2Q9 hybrid timestep comparison within the tested effective-160.6:1 capillary regime",
+  "model": "two-distribution D2Q9 Cahn-Hilliard phase-field LBM with SRT collision, variable density/viscosity force corrections, and periodic streaming",
+  "execution_boundary": "logical_exact uses classical collision/forces, direct known-state NumPy amplitude loading, exact NumPy logical streaming and probability decode; no Qiskit circuit, finite-shot sample, backend, noise model, or QPU is used",
+  "parameters": {
+    "rho_liquid": 1.0,
+    "rho_gas": 0.0012,
+    "dynamic_viscosity_liquid": 0.1,
+    "dynamic_viscosity_gas": 0.00011999999999999999,
+    "mobility": 1e-06,
+    "phase_coupling": 9.999999999999999e-06,
+    "bulk_energy": 0.001,
+    "gradient_energy": 0.00325,
+    "gravity": [
+      0.0,
+      0.0
+    ],
+    "max_mach": 0.2,
+    "force_tolerance": 1e-12,
+    "force_max_iterations": 100,
+    "phase_bounds_policy": "reject",
+    "profile_correction_width": null
+  },
+  "grid": [
+    64,
+    64
+  ],
+  "phase_amplitude": 0.99,
+  "nominal_material_density_ratio": 833.3333333333334,
+  "pressure_balanced_circle_diagnostics": {
+    "max_capillary_force": 3.413987808622399e-05,
+    "max_unbalanced_force": 2.1942378256736203e-06,
+    "max_unbalanced_force_divergence": 1.2638920909229286e-06,
+    "pressure_mean": -0.0017264410985052539
+  },
+  "cases": {
+    "ellipse": {
+      "classical": {
+        "label": "ellipse",
+        "steps_requested": 200,
+        "steps_completed": 200,
+        "initial_effective_density_ratio": 160.62726997485936,
+        "phase_mass_error": 0.0,
+        "initial_aspect_ratio": 1.0833329459044254,
+        "final_aspect_ratio": 1.0768681715733606,
+        "initial_free_energy": 0.12601345434682582,
+        "final_free_energy": 0.1259519749901625,
+        "free_energy_change": -6.147935666331317e-05,
+        "relative_global_momentum_error": 4.9568158202066416e-18,
+        "maximum_mach": 0.0012845960046140314,
+        "maximum_speed": 0.0007416618490638287,
+        "final_phase_range": [
+          -0.9905417374100838,
+          0.9905366677794306
+        ],
+        "gates": {
+          "completed_200_steps": true,
+          "phase_bounded": true,
+          "phase_mass_error_below_1e-8": true,
+          "maximum_mach_below_0p05": true,
+          "global_momentum_error_below_1e-8": true,
+          "aspect_ratio_decreased": true,
+          "free_energy_decreased": true,
+          "classical_vs_logical_exact_below_2e-12": true
+        }
+      },
+      "logical_exact": {
+        "label": "ellipse",
+        "steps_requested": 200,
+        "steps_completed": 200,
+        "initial_effective_density_ratio": 160.62726997485936,
+        "phase_mass_error": 0.0,
+        "initial_aspect_ratio": 1.0833329459044254,
+        "final_aspect_ratio": 1.0768681715733617,
+        "initial_free_energy": 0.12601345434682582,
+        "final_free_energy": 0.1259519749901625,
+        "free_energy_change": -6.147935666331317e-05,
+        "relative_global_momentum_error": 1.1198167126741798e-17,
+        "maximum_mach": 0.0012845960046140611,
+        "maximum_speed": 0.0007416618490638459,
+        "final_phase_range": [
+          -0.9905417374100854,
+          0.9905366677794298
+        ],
+        "gates": {
+          "completed_200_steps": true,
+          "phase_bounded": true,
+          "phase_mass_error_below_1e-8": true,
+          "maximum_mach_below_0p05": true,
+          "global_momentum_error_below_1e-8": true,
+          "aspect_ratio_decreased": true,
+          "free_energy_decreased": true,
+          "classical_vs_logical_exact_below_2e-12": true
+        }
+      },
+      "classical_vs_logical_max_abs_errors": {
+        "flow_population_max_abs": 7.123208273229764e-17,
+        "phase_population_max_abs": 7.993605777301127e-15,
+        "order_parameter_max_abs": 7.993605777301127e-15,
+        "pressure_max_abs": 4.5211230592645535e-17,
+        "velocity_max_abs": 4.6024382222009663e-17
+      },
+      "logical_resource_report": {
+        "execution": {
+          "mode": "logical_exact",
+          "state_preparation": "direct amplitude loading from a classically known population state",
+          "collision_and_force_evaluation": "classical",
+          "streaming": "signed reversible logical periodic permutation",
+          "measurement_feedback": false,
+          "physical_hardware_execution": false,
+          "phase_bounds_correction": "none; an out-of-range streamed phase is rejected",
+          "profile_correction": "disabled",
+          "statevector_simulation": "NumPy exact logical amplitude permutation"
+        },
+        "resources": {
+          "grid": [
+            64,
+            64
+          ],
+          "cells": 4096,
+          "population_values_in_classical_state": 73728,
+          "classical_collision_and_force_steps": 200,
+          "phase_bounds_policy": "reject",
+          "phase_bounds_correction_applied_steps": 0,
+          "classical_phase_bounds_bisection_iterations": 0,
+          "classical_flux_reconstruction_fft_pairs": 0,
+          "classical_profile_correction_applied_steps": 0,
+          "physical_qpu_jobs": 0,
+          "backend_target": null,
+          "noise_model": null,
+          "quantum_advantage_claimed": false,
+          "logical_qubits": 18,
+          "statevector_dimension": 262144,
+          "complex128_statevector_bytes_lower_bound": 4194304,
+          "logical_streaming_controlled_x_operations_per_step": 24,
+          "logical_streaming_max_controls": 7,
+          "population_state_preparation_gate_cost": "not estimated; direct known-state loading is not a scalable preparation algorithm"
+        },
+        "model_parameters": {
+          "rho_liquid": 1.0,
+          "rho_gas": 0.0012,
+          "dynamic_viscosity_liquid": 0.1,
+          "dynamic_viscosity_gas": 0.00011999999999999999,
+          "mobility": 1e-06,
+          "phase_coupling": 9.999999999999999e-06,
+          "bulk_energy": 0.001,
+          "gradient_energy": 0.00325,
+          "gravity": [
+            0.0,
+            0.0
+          ],
+          "max_mach": 0.2,
+          "force_tolerance": 1e-12,
+          "force_max_iterations": 100,
+          "phase_bounds_policy": "reject",
+          "profile_correction_width": null
+        },
+        "steps_requested": 200,
+        "steps_completed": 200
+      }
+    },
+    "circle_control": {
+      "classical": {
+        "label": "circle_control",
+        "steps_requested": 200,
+        "steps_completed": 200,
+        "initial_effective_density_ratio": 160.62726996503898,
+        "phase_mass_error": -4.547473508864641e-13,
+        "initial_aspect_ratio": 1.000000000000239,
+        "final_aspect_ratio": 1.0000027088337957,
+        "initial_free_energy": 0.12594399487222985,
+        "final_free_energy": 0.12594880107038214,
+        "free_energy_change": 4.806198152296215e-06,
+        "relative_global_momentum_error": 2.625578549752197e-17,
+        "maximum_mach": 0.0002323526659191563,
+        "maximum_speed": 0.00013414887421535208,
+        "final_phase_range": [
+          -0.9899738964574033,
+          0.9898728125589268
+        ],
+        "gates": {
+          "completed_200_steps": true,
+          "phase_bounded": true,
+          "phase_mass_error_below_1e-8": true,
+          "maximum_mach_below_0p05": true,
+          "global_momentum_error_below_1e-8": true,
+          "circle_round_within_0p005": true,
+          "maximum_speed_below_2e-4": true,
+          "classical_vs_logical_exact_below_2e-12": true
+        }
+      },
+      "logical_exact": {
+        "label": "circle_control",
+        "steps_requested": 200,
+        "steps_completed": 200,
+        "initial_effective_density_ratio": 160.62726996503898,
+        "phase_mass_error": -9.094947017729282e-13,
+        "initial_aspect_ratio": 1.000000000000239,
+        "final_aspect_ratio": 1.0000027088337957,
+        "initial_free_energy": 0.12594399487222985,
+        "final_free_energy": 0.12594880107038212,
+        "free_energy_change": 4.806198152268459e-06,
+        "relative_global_momentum_error": 1.7824427808690008e-17,
+        "maximum_mach": 0.00023235266591918472,
+        "maximum_speed": 0.00013414887421536848,
+        "final_phase_range": [
+          -0.9899738964574032,
+          0.9898728125589268
+        ],
+        "gates": {
+          "completed_200_steps": true,
+          "phase_bounded": true,
+          "phase_mass_error_below_1e-8": true,
+          "maximum_mach_below_0p05": true,
+          "global_momentum_error_below_1e-8": true,
+          "circle_round_within_0p005": true,
+          "maximum_speed_below_2e-4": true,
+          "classical_vs_logical_exact_below_2e-12": true
+        }
+      },
+      "classical_vs_logical_max_abs_errors": {
+        "flow_population_max_abs": 3.2526065174565133e-16,
+        "phase_population_max_abs": 8.770761894538737e-15,
+        "order_parameter_max_abs": 8.770761894538737e-15,
+        "pressure_max_abs": 2.437286483747414e-16,
+        "velocity_max_abs": 1.161739568477163e-16
+      },
+      "logical_resource_report": {
+        "execution": {
+          "mode": "logical_exact",
+          "state_preparation": "direct amplitude loading from a classically known population state",
+          "collision_and_force_evaluation": "classical",
+          "streaming": "signed reversible logical periodic permutation",
+          "measurement_feedback": false,
+          "physical_hardware_execution": false,
+          "phase_bounds_correction": "none; an out-of-range streamed phase is rejected",
+          "profile_correction": "disabled",
+          "statevector_simulation": "NumPy exact logical amplitude permutation"
+        },
+        "resources": {
+          "grid": [
+            64,
+            64
+          ],
+          "cells": 4096,
+          "population_values_in_classical_state": 73728,
+          "classical_collision_and_force_steps": 200,
+          "phase_bounds_policy": "reject",
+          "phase_bounds_correction_applied_steps": 0,
+          "classical_phase_bounds_bisection_iterations": 0,
+          "classical_flux_reconstruction_fft_pairs": 0,
+          "classical_profile_correction_applied_steps": 0,
+          "physical_qpu_jobs": 0,
+          "backend_target": null,
+          "noise_model": null,
+          "quantum_advantage_claimed": false,
+          "logical_qubits": 18,
+          "statevector_dimension": 262144,
+          "complex128_statevector_bytes_lower_bound": 4194304,
+          "logical_streaming_controlled_x_operations_per_step": 24,
+          "logical_streaming_max_controls": 7,
+          "population_state_preparation_gate_cost": "not estimated; direct known-state loading is not a scalable preparation algorithm"
+        },
+        "model_parameters": {
+          "rho_liquid": 1.0,
+          "rho_gas": 0.0012,
+          "dynamic_viscosity_liquid": 0.1,
+          "dynamic_viscosity_gas": 0.00011999999999999999,
+          "mobility": 1e-06,
+          "phase_coupling": 9.999999999999999e-06,
+          "bulk_energy": 0.001,
+          "gradient_energy": 0.00325,
+          "gravity": [
+            0.0,
+            0.0
+          ],
+          "max_mach": 0.2,
+          "force_tolerance": 1e-12,
+          "force_max_iterations": 100,
+          "phase_bounds_policy": "reject",
+          "profile_correction_width": null
+        },
+        "steps_requested": 200,
+        "steps_completed": 200
+      }
+    }
+  },
+  "gates": {
+    "ellipse_classical_completed_200_steps": true,
+    "ellipse_classical_phase_bounded": true,
+    "ellipse_classical_phase_mass_error_below_1e-8": true,
+    "ellipse_classical_maximum_mach_below_0p05": true,
+    "ellipse_classical_global_momentum_error_below_1e-8": true,
+    "ellipse_classical_aspect_ratio_decreased": true,
+    "ellipse_classical_free_energy_decreased": true,
+    "ellipse_classical_classical_vs_logical_exact_below_2e-12": true,
+    "ellipse_logical_exact_completed_200_steps": true,
+    "ellipse_logical_exact_phase_bounded": true,
+    "ellipse_logical_exact_phase_mass_error_below_1e-8": true,
+    "ellipse_logical_exact_maximum_mach_below_0p05": true,
+    "ellipse_logical_exact_global_momentum_error_below_1e-8": true,
+    "ellipse_logical_exact_aspect_ratio_decreased": true,
+    "ellipse_logical_exact_free_energy_decreased": true,
+    "ellipse_logical_exact_classical_vs_logical_exact_below_2e-12": true,
+    "circle_control_classical_completed_200_steps": true,
+    "circle_control_classical_phase_bounded": true,
+    "circle_control_classical_phase_mass_error_below_1e-8": true,
+    "circle_control_classical_maximum_mach_below_0p05": true,
+    "circle_control_classical_global_momentum_error_below_1e-8": true,
+    "circle_control_classical_circle_round_within_0p005": true,
+    "circle_control_classical_maximum_speed_below_2e-4": true,
+    "circle_control_classical_classical_vs_logical_exact_below_2e-12": true,
+    "circle_control_logical_exact_completed_200_steps": true,
+    "circle_control_logical_exact_phase_bounded": true,
+    "circle_control_logical_exact_phase_mass_error_below_1e-8": true,
+    "circle_control_logical_exact_maximum_mach_below_0p05": true,
+    "circle_control_logical_exact_global_momentum_error_below_1e-8": true,
+    "circle_control_logical_exact_circle_round_within_0p005": true,
+    "circle_control_logical_exact_maximum_speed_below_2e-4": true,
+    "circle_control_logical_exact_classical_vs_logical_exact_below_2e-12": true,
+    "all_gates_pass": true
+  },
+  "limitations": [
+    "the effective initial density ratio is about 160.6:1 even though the material pair is nominally 833.33:1",
+    "one grid, one interface width and one 200-step horizon are tested",
+    "the circle control is pressure-balanced and does not establish a general dynamic transient reference",
+    "the scalar reference is an independent implementation of the same discrete equations, not an independent continuum solution",
+    "Qiskit finite-shot and physical hardware execution are not part of this exact-logical experiment",
+    "the near-pure effective-800:1 capillary case remains unvalidated and has separate documented failures"
+  ],
+  "raw_arrays": "fields.npz"
+}

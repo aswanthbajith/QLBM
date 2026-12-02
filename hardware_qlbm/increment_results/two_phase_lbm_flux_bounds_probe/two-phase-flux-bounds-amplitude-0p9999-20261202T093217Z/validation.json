@@ -1,0 +1,177 @@
+{
+  "generated_at_utc": "2026-12-02T09:32:17.876197+00:00",
+  "status": "experimental opt-in mass-conservative flux phase-bounds correction; ellipse completed 200 steps but the pressure-balanced circle failed the low-Mach gate on attempted step 11",
+  "execution": "classical NumPy D2Q9; no quantum simulator, backend, noise model, or QPU",
+  "model": "two-distribution D2Q9 Cahn-Hilliard phase-field LBM, SRT collision, periodic streaming; global bounded mass-constrained target realized via periodic face flux and momentum transfer",
+  "parameters": {
+    "rho_liquid": 1.0,
+    "rho_gas": 0.0012,
+    "nominal_material_density_ratio": 833.3333333333334,
+    "phase_amplitude": 0.9999,
+    "phase_bounds_policy": "mass_conservative_flux",
+    "mobility": 1e-06,
+    "phase_coupling": 9.999999999999999e-06,
+    "bulk_energy": 0.001,
+    "gradient_energy": 0.00325
+  },
+  "circle_pressure_balance_diagnostics": {
+    "max_capillary_force": 3.4826089635757084e-05,
+    "max_unbalanced_force": 2.2557868462650895e-06,
+    "max_unbalanced_force_divergence": 1.2207775078421827e-06,
+    "pressure_mean": -0.008060237051820386
+  },
+  "cases": {
+    "ellipse": {
+      "label": "ellipse",
+      "requested_steps": 200,
+      "completed_steps": 200,
+      "failure": null,
+      "grid": [
+        64,
+        64
+      ],
+      "phase_amplitude": 0.9999,
+      "nominal_material_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "initial_aspect_ratio": 1.0833329459044259,
+      "final_aspect_ratio": 1.0743740036495064,
+      "initial_free_energy": 0.12561261033598162,
+      "final_free_energy": 0.125530002019276,
+      "free_energy_change": -8.260831670561797e-05,
+      "phase_mass_error": 1.8189894035458565e-12,
+      "maximum_step_phase_mass_error": 9.094947017729282e-13,
+      "initial_momentum": [
+        2.207717618816423e-20,
+        -3.190094289524648e-20
+      ],
+      "final_momentum": [
+        4.6366186486006375e-18,
+        1.5081818672556843e-16
+      ],
+      "relative_global_momentum_error": 1.5085008766846367e-16,
+      "maximum_speed": 0.0007727609491252478,
+      "maximum_mach": 0.0013384612259900778,
+      "maximum_divergence": 0.00023397432804966672,
+      "maximum_step_momentum_residual": 1.2072130616461022e-16,
+      "final_phase_range": [
+        -0.999990181426905,
+        0.9990675415468703
+      ],
+      "history": [
+        {
+          "step": 25,
+          "aspect_ratio": 1.0833211737768957,
+          "free_energy": 0.125571949766486,
+          "max_speed": 0.00043564541895000627,
+          "phase_range": [
+            -0.9999665576705631,
+            0.999999999999
+          ]
+        },
+        {
+          "step": 50,
+          "aspect_ratio": 1.0831806055344284,
+          "free_energy": 0.12559412913777157,
+          "max_speed": 0.0006193296772130979,
+          "phase_range": [
+            -0.999999999999,
+            0.9986489763743401
+          ]
+        },
+        {
+          "step": 100,
+          "aspect_ratio": 1.0786654838451988,
+          "free_energy": 0.12556864625185654,
+          "max_speed": 0.0007727609491252478,
+          "phase_range": [
+            -0.9999999999990002,
+            0.9986421371658565
+          ]
+        },
+        {
+          "step": 200,
+          "aspect_ratio": 1.0743740036495064,
+          "free_energy": 0.125530002019276,
+          "max_speed": 0.0005927874765808283,
+          "phase_range": [
+            -0.999990181426905,
+            0.9990675415468703
+          ]
+        }
+      ],
+      "gates": {
+        "completed_requested_horizon": true,
+        "phase_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "maximum_mach_below_0p05": true,
+        "maximum_global_momentum_error_below_1e-8": true,
+        "aspect_ratio_decreased_by_more_than_1e-4": true,
+        "free_energy_decreased": true
+      }
+    },
+    "circle_control": {
+      "label": "circle_control",
+      "requested_steps": 200,
+      "completed_steps": 10,
+      "failure": {
+        "attempted_step": 11,
+        "last_completed_step": 10,
+        "exception_type": "ValueError",
+        "message": "low-Mach limit exceeded after streaming: Ma=0.882735"
+      },
+      "grid": [
+        64,
+        64
+      ],
+      "phase_amplitude": 0.9999,
+      "nominal_material_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.93324501622,
+      "initial_aspect_ratio": 1.000000000000239,
+      "final_aspect_ratio": 1.0000025938151043,
+      "initial_free_energy": 0.12553771590310997,
+      "final_free_energy": 0.1255036085463876,
+      "free_energy_change": -3.41073567223793e-05,
+      "phase_mass_error": 0.0,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "initial_momentum": [
+        -6.638210460908497e-20,
+        4.337665260387317e-20
+      ],
+      "final_momentum": [
+        -1.3191134338030334e-14,
+        -1.9172946341231006e-15
+      ],
+      "relative_global_momentum_error": 1.3191067955925725e-14,
+      "maximum_speed": 0.05596937361175517,
+      "maximum_mach": 0.09694179876336476,
+      "maximum_divergence": 0.02902568650104003,
+      "maximum_step_momentum_residual": 9.099697183245501e-15,
+      "final_phase_range": [
+        -0.999999999999,
+        0.9982709854377064
+      ],
+      "history": [],
+      "gates": {
+        "completed_requested_horizon": false,
+        "phase_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "maximum_mach_below_0p05": false,
+        "maximum_global_momentum_error_below_1e-8": true,
+        "circular_aspect_error_below_0p005": true,
+        "maximum_speed_below_2e-4": false
+      }
+    }
+  },
+  "gates": {
+    "ellipse_all_gates_pass": true,
+    "circle_control_all_gates_pass": false,
+    "all_controls_pass": false
+  },
+  "limitations": [
+    "the mass-constrained box target is a global classical projection, not a local kinetic collision or constitutive Cahn-Hilliard flux",
+    "the periodic flux potential is solved globally by FFT",
+    "phase correction preserves order-parameter mass and first moment, and applies a diffusive density momentum flux; continuum consistency of this stabilization is not established",
+    "no independent transient NSCH continuum reference is compared",
+    "not evidence of quantum advantage or physical QPU execution"
+  ]
+}

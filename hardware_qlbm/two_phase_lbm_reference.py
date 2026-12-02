@@ -129,6 +129,8 @@ def _macros(state: lbm.LBMState, params: lbm.LBMParameters):
         raise ValueError("phase populations reconstruct phi outside [-1, 1]")
     mu = params.bulk_energy * phi * (phi * phi - 1.0) - params.gradient_energy * _laplacian(phi)
     rho = _density(phi, params)
+    if not np.isfinite(rho).all() or np.min(rho) <= 0.0:
+        raise ArithmeticError("scalar mixture density must be positive and finite")
     velocity = raw_velocity.copy()
     for _ in range(params.force_max_iterations):
         force = _force(phi, pressure, velocity, mu, params)
@@ -228,6 +230,199 @@ def _project_phase_mass_scalar(
         mass_residual=residual,
         iterations=64,
     )
+
+
+def _periodic_flux_for_increment_scalar(
+    increment: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, float]:
+    """Direct-DFT reference for periodic face flux reconstruction."""
+    field = np.asarray(increment, dtype=np.float64).copy()
+    if field.ndim != 2 or min(field.shape) < 4 or not np.isfinite(field).all():
+        raise ValueError("scalar phase increment must be a finite 2D grid of at least 4x4")
+    ny, nx = field.shape
+    count = ny * nx
+    mean = sum(float(value) for value in field.flat) / count
+    for y in range(ny):
+        for x in range(nx):
+            field[y, x] -= mean
+
+    potential = np.zeros((ny, nx), dtype=np.complex128)
+    for ky in range(ny):
+        angle_y = 2.0 * np.pi * ky / ny
+        for kx in range(nx):
+            angle_x = 2.0 * np.pi * kx / nx
+            eigenvalue = 4.0 * np.sin(angle_y / 2.0) ** 2 + 4.0 * np.sin(
+                angle_x / 2.0
+            ) ** 2
+            if eigenvalue <= 1e-14:
+                continue
+            coefficient = 0.0j
+            for y in range(ny):
+                for x in range(nx):
+                    angle = angle_y * y + angle_x * x
+                    coefficient += float(field[y, x]) * np.exp(-1j * angle)
+            coefficient /= count * eigenvalue
+            for y in range(ny):
+                for x in range(nx):
+                    angle = angle_y * y + angle_x * x
+                    potential[y, x] += coefficient * np.exp(1j * angle)
+    potential = potential.real
+
+    flux_x = np.zeros_like(field)
+    flux_y = np.zeros_like(field)
+    reconstructed = np.zeros_like(field)
+    for y in range(ny):
+        for x in range(nx):
+            flux_x[y, x] = potential[y, (x + 1) % nx] - potential[y, x]
+            flux_y[y, x] = potential[(y + 1) % ny, x] - potential[y, x]
+    for y in range(ny):
+        for x in range(nx):
+            divergence = (
+                flux_x[y, x]
+                - flux_x[y, (x - 1) % nx]
+                + flux_y[y, x]
+                - flux_y[(y - 1) % ny, x]
+            )
+            reconstructed[y, x] = -divergence
+    residual = float(
+        max(
+            abs(float(reconstructed[y, x] - field[y, x]))
+            for y in range(ny)
+            for x in range(nx)
+        )
+    )
+    return field, flux_x, flux_y, residual
+
+
+def _apply_phase_bounds_flux_correction_scalar(
+    state: lbm.LBMState,
+    params: lbm.LBMParameters,
+) -> tuple[lbm.LBMState, lbm.PhaseBoundsProjectionDiagnostics]:
+    """Independent loop-based mass, face-flux, and momentum correction."""
+    ny, nx, _directions = state.phase.shape
+    raw_phi = np.zeros((ny, nx), dtype=np.float64)
+    raw_mass = 0.0
+    for y in range(ny):
+        for x in range(nx):
+            raw_phi[y, x] = sum(float(state.phase[y, x, i]) for i in range(9))
+            raw_mass += float(raw_phi[y, x])
+    projected_phi, target_diagnostics = _project_phase_mass_scalar(raw_phi, raw_mass)
+    if not target_diagnostics.applied:
+        return state, target_diagnostics
+
+    target_increment = projected_phi - raw_phi
+    increment, flux_x, flux_y, flux_residual = _periodic_flux_for_increment_scalar(
+        target_increment
+    )
+    corrected_phi = raw_phi + increment
+    if float(np.min(corrected_phi)) < -1.0 or float(np.max(corrected_phi)) > 1.0:
+        raise ArithmeticError("scalar flux correction failed to keep phase bounded")
+
+    phase = state.phase.copy()
+    for y in range(ny):
+        for x in range(nx):
+            for i in range(9):
+                phase[y, x, i] += WEIGHTS[i] * float(increment[y, x])
+            reconstructed = sum(float(phase[y, x, i]) for i in range(9))
+            phase[y, x, 0] += float(corrected_phi[y, x]) - reconstructed
+
+    bounded_state = lbm.LBMState(flow=state.flow.copy(), phase=phase, step=state.step)
+    _phi_bounded, _pressure_bounded, velocity_bounded, _mu, _force = _macros(
+        bounded_state, params
+    )
+    density_after = _density(corrected_phi, params)
+    density_slope = 0.5 * (params.rho_liquid - params.rho_gas)
+    # Define the physical momentum baseline from bounded phase and the
+    # unchanged streamed flow populations. The raw phase can imply negative
+    # mixture density, so it is not a valid hydrodynamic state for this step.
+    momentum_target = density_after[..., None] * velocity_bounded
+    for y in range(ny):
+        for x in range(nx):
+            x_next = (x + 1) % nx
+            y_next = (y + 1) % ny
+            x_prev = (x - 1) % nx
+            y_prev = (y - 1) % ny
+            for component in range(2):
+                velocity_x_here = 0.5 * (
+                    float(velocity_bounded[y, x, component])
+                    + float(velocity_bounded[y, x_next, component])
+                )
+                velocity_x_prev = 0.5 * (
+                    float(velocity_bounded[y, x_prev, component])
+                    + float(velocity_bounded[y, x, component])
+                )
+                velocity_y_here = 0.5 * (
+                    float(velocity_bounded[y, x, component])
+                    + float(velocity_bounded[y_next, x, component])
+                )
+                velocity_y_prev = 0.5 * (
+                    float(velocity_bounded[y_prev, x, component])
+                    + float(velocity_bounded[y, x, component])
+                )
+                momentum_flux_x = density_slope * (
+                    float(flux_x[y, x]) * velocity_x_here
+                    - float(flux_x[y, x_prev]) * velocity_x_prev
+                )
+                momentum_flux_y = density_slope * (
+                    float(flux_y[y, x]) * velocity_y_here
+                    - float(flux_y[y_prev, x]) * velocity_y_prev
+                )
+                momentum_target[y, x, component] -= momentum_flux_x + momentum_flux_y
+    target_velocity = momentum_target / density_after[..., None]
+
+    flow = state.flow.copy()
+    for _iteration in range(params.force_max_iterations):
+        candidate = lbm.LBMState(flow=flow, phase=phase, step=state.step)
+        _phi, _pressure, current_velocity, _mu, _force = _macros(candidate, params)
+        velocity_delta = target_velocity - current_velocity
+        max_delta = float(np.max(np.abs(velocity_delta)))
+        scale = max(1.0, float(np.max(np.abs(target_velocity))))
+        if max_delta <= params.force_tolerance * scale:
+            break
+        for y in range(ny):
+            for x in range(nx):
+                du_x = float(velocity_delta[y, x, 0])
+                du_y = float(velocity_delta[y, x, 1])
+                for i, (cx, cy) in enumerate(VELOCITIES):
+                    flow[y, x, i] += WEIGHTS[i] * (cx * du_x + cy * du_y) / CS2
+    else:
+        raise ArithmeticError("scalar flux-corrected flow momentum did not converge")
+
+    result = lbm.LBMState(flow=flow, phase=phase, step=state.step)
+    actual_increment = np.sum(result.phase, axis=-1) - raw_phi
+    diagnostics = lbm.PhaseBoundsProjectionDiagnostics(
+        applied=True,
+        max_abs_change=float(np.max(np.abs(actual_increment))),
+        l1_change=float(sum(abs(float(value)) for value in actual_increment.flat)),
+        l2_change=float(
+            np.sqrt(sum(float(value) ** 2 for value in actual_increment.flat))
+        ),
+        mass_residual=float(
+            sum(float(value) for value in np.sum(result.phase, axis=-1).flat)
+            - raw_mass
+        ),
+        iterations=target_diagnostics.iterations,
+        free_energy_change=(
+            _phase_free_energy_scalar(np.sum(result.phase, axis=-1), params)
+            - _phase_free_energy_scalar(raw_phi, params)
+        ),
+        flux_reconstruction_applied=True,
+        max_abs_face_flux=float(
+            max(
+                max(abs(float(value)) for value in flux_x.flat),
+                max(abs(float(value)) for value in flux_y.flat),
+            )
+        ),
+        flux_reconstruction_residual=flux_residual,
+        momentum_flux_correction_applied=bool(
+            density_slope != 0.0
+            and (
+                np.any(flux_x != 0.0)
+                or np.any(flux_y != 0.0)
+            )
+        ),
+    )
+    return result, diagnostics
 
 
 def _derivative_fourth_order_scalar(
@@ -649,6 +844,15 @@ def step(
                 else 0.0
             ),
         )
+    elif params.phase_bounds_policy == "mass_conservative_flux":
+        streamed_state = lbm.LBMState(
+            flow=flow_new, phase=phase_new, step=state.step + 1
+        )
+        corrected_state, projection = _apply_phase_bounds_flux_correction_scalar(
+            streamed_state, params
+        )
+        flow_new = corrected_state.flow
+        phase_new = corrected_state.phase
 
     result = lbm.LBMState(flow=flow_new, phase=phase_new, step=state.step + 1)
     phi_new, _, velocity_new, _, _ = _macros(result, params)
@@ -704,7 +908,18 @@ def step(
         phase_bounds_projection_l1_change=projection.l1_change,
         phase_bounds_projection_l2_change=projection.l2_change,
         phase_bounds_projection_mass_residual=projection.mass_residual,
+        phase_bounds_projection_iterations=projection.iterations,
         phase_bounds_projection_free_energy_change=projection.free_energy_change,
+        phase_bounds_projection_flux_reconstruction_applied=(
+            projection.flux_reconstruction_applied
+        ),
+        phase_bounds_projection_max_abs_face_flux=projection.max_abs_face_flux,
+        phase_bounds_projection_flux_reconstruction_residual=(
+            projection.flux_reconstruction_residual
+        ),
+        phase_bounds_projection_momentum_flux_correction_applied=(
+            projection.momentum_flux_correction_applied
+        ),
         profile_flux_correction_applied=profile_correction.applied,
         profile_flux_correction_width=profile_correction.interface_width,
         profile_flux_correction_max_abs_change=profile_correction.max_abs_change,

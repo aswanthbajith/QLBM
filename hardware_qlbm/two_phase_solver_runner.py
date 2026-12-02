@@ -112,6 +112,20 @@ def run_solver(
         "cells": int(np.prod(initial_state.flow.shape[:2])),
         "population_values_in_classical_state": int(initial_state.flow.size + initial_state.phase.size),
         "classical_collision_and_force_steps": count,
+        "phase_bounds_policy": params.phase_bounds_policy,
+        "phase_bounds_correction_applied_steps": sum(
+            int(item.phase_bounds_projection_applied) for item in diagnostics
+        ),
+        "classical_phase_bounds_bisection_iterations": sum(
+            item.phase_bounds_projection_iterations for item in diagnostics
+        ),
+        "classical_flux_reconstruction_fft_pairs": sum(
+            int(item.phase_bounds_projection_flux_reconstruction_applied)
+            for item in diagnostics
+        ),
+        "classical_profile_correction_applied_steps": sum(
+            int(item.profile_flux_correction_applied) for item in diagnostics
+        ),
         "physical_qpu_jobs": 0,
         "backend_target": None,
         "noise_model": None,
@@ -124,6 +138,16 @@ def run_solver(
         "streaming": "classical periodic permutation" if mode == "classical" else "signed reversible logical periodic permutation",
         "measurement_feedback": mode == "qiskit_sampled" and count > 0,
         "physical_hardware_execution": False,
+        "phase_bounds_correction": {
+            "reject": "none; an out-of-range streamed phase is rejected",
+            "mass_conservative_l2": "classical global mass-constrained box projection after streaming",
+            "mass_conservative_flux": "classical global box target, periodic FFT face-flux reconstruction, and flow-momentum re-anchoring after streaming",
+        }[params.phase_bounds_policy],
+        "profile_correction": (
+            "classical finite-difference substep"
+            if params.profile_correction_width is not None
+            else "disabled"
+        ),
     }
     if mode != "classical":
         layout = transport.layout_for_shape(initial_state.flow.shape[:2])
