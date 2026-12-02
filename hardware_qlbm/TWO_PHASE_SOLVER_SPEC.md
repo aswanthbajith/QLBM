@@ -692,6 +692,19 @@ classically known `StatePreparation` example, not general data loading. No
 backend target, coupling map, routing, noise, or QPU was used; see
 `increment_results/two_phase_qiskit_streaming/qiskit-two-phase-streaming-20261202T023900Z/`.
 
+A separate local topology sweep transpiled the same known-state preparation
+and 8-operation streamer under line, ring, and 2x5 grid graphs with identity,
+axis-paired, and SABRE layouts. Across 18 circuits, all two-qubit gates
+matched their synthetic graph and maximum aligned ideal-state probability
+error was `1.2701e-8`, within the `2e-8` check. The grid/SABRE circuit used
+1,668 CX at depth 6,673 versus 1,084 generic-basis CX; line/ring results used
+2,082–2,154 CX. These counts include known-state preparation, and the CX
+delta is a separately transpiled-circuit difference, not a literal SWAP
+count. These graphs are synthetic, not device targets; no hardware calibration,
+noise, or QPU was used. Full table, layouts, and limits are in
+[`TWO_PHASE_QISKIT_TOPOLOGY_STUDY.md`](TWO_PHASE_QISKIT_TOPOLOGY_STUDY.md) and
+`increment_results/two_phase_qiskit_topology/two-phase-qiskit-topology-20261202T072901Z/`.
+
 `logical_hybrid_step_exact` connects the LBM stages: classical BGK collision
 and force evaluation, direct NumPy amplitude loading, logical periodic
 streaming, and exact probability/sign/L1 decoding. On the saved 4x4 case its
