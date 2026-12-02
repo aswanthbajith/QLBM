@@ -169,6 +169,17 @@ matches the logical NumPy stream within `6.51e-10` against a `2e-8` comparison
 tolerance. This is not a physical measurement, noisy run, or complete hardware
 result.
 
+## 8×8 synthetic topology compile
+
+`two_phase_qiskit_scaled_topology_validation.py` routes the 12-qubit signed
+streaming permutation plus a 12-RY product-state verification probe over
+synthetic 12-node line, ring, and 3×4-grid graphs. All nine layouts preserve
+the NumPy logical-stream probabilities within `1.67e-16`; the grid SABRE route
+uses 244 CX gates at depth 453. The compiled circuit does not contain
+population loading, collision, noise, or device-specific calibration. Full
+setup, results, and resource boundaries are in
+[`TWO_PHASE_QISKIT_SCALED_TOPOLOGY_STUDY.md`](TWO_PHASE_QISKIT_SCALED_TOPOLOGY_STUDY.md).
+
 ## References
 
 - IBM Quantum Sampler quickstart: https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/get-started-with-sampler

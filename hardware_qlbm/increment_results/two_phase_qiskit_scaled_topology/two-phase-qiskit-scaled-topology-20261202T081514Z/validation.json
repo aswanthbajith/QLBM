@@ -1,0 +1,1057 @@
+{
+  "generated_at_utc": "2026-12-02T08:15:16.186241+00:00",
+  "status": "12-qubit 8x8 logical D2Q9 streaming passed synthetic topology connectivity and ideal-state checks",
+  "execution": "local Qiskit 2.6.2 transpilation and ideal Statevector only; no IBM account, backend target, QPU job, or physical measurement",
+  "software": {
+    "qiskit": "2.6.2",
+    "numpy": "2.5.5"
+  },
+  "grid": [
+    8,
+    8
+  ],
+  "logical_qubits": 12,
+  "valid_population_labels": 2304,
+  "padded_labels": 1792,
+  "logical_streaming": {
+    "controlled_x_operations": 12,
+    "control_counts": [
+      4,
+      3,
+      2,
+      4,
+      3,
+      2,
+      4,
+      3,
+      2,
+      4,
+      3,
+      2
+    ],
+    "maximum_controls": 4,
+    "work_ancillas": 0
+  },
+  "probe_state": "deterministic 12-qubit product state created with 12 RY gates; not the population state",
+  "transpilation": {
+    "basis_gates": [
+      "rz",
+      "sx",
+      "x",
+      "cx"
+    ],
+    "optimization_level": 2,
+    "seed_transpiler": 17,
+    "probability_error_tolerance": 2e-08,
+    "synthetic_only": true,
+    "real_backend_target": null,
+    "topologies": {
+      "line12": {
+        "nodes": 12,
+        "directed_edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            10
+          ]
+        ]
+      },
+      "ring12": {
+        "nodes": 12,
+        "directed_edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            3,
+            4
+          ],
+          [
+            4,
+            3
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            7,
+            8
+          ],
+          [
+            8,
+            7
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            11,
+            0
+          ],
+          [
+            0,
+            11
+          ]
+        ]
+      },
+      "grid3x4": {
+        "nodes": 12,
+        "directed_edges": [
+          [
+            0,
+            1
+          ],
+          [
+            1,
+            0
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            2,
+            3
+          ],
+          [
+            3,
+            2
+          ],
+          [
+            4,
+            5
+          ],
+          [
+            5,
+            4
+          ],
+          [
+            5,
+            6
+          ],
+          [
+            6,
+            5
+          ],
+          [
+            6,
+            7
+          ],
+          [
+            7,
+            6
+          ],
+          [
+            8,
+            9
+          ],
+          [
+            9,
+            8
+          ],
+          [
+            9,
+            10
+          ],
+          [
+            10,
+            9
+          ],
+          [
+            10,
+            11
+          ],
+          [
+            11,
+            10
+          ],
+          [
+            0,
+            4
+          ],
+          [
+            4,
+            0
+          ],
+          [
+            1,
+            5
+          ],
+          [
+            5,
+            1
+          ],
+          [
+            2,
+            6
+          ],
+          [
+            6,
+            2
+          ],
+          [
+            3,
+            7
+          ],
+          [
+            7,
+            3
+          ],
+          [
+            4,
+            8
+          ],
+          [
+            8,
+            4
+          ],
+          [
+            5,
+            9
+          ],
+          [
+            9,
+            5
+          ],
+          [
+            6,
+            10
+          ],
+          [
+            10,
+            6
+          ],
+          [
+            7,
+            11
+          ],
+          [
+            11,
+            7
+          ]
+        ]
+      }
+    },
+    "layouts_logical_to_physical": {
+      "identity": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11
+      ],
+      "axis_paired": [
+        6,
+        11,
+        0,
+        1,
+        4,
+        8,
+        2,
+        3,
+        7,
+        5,
+        9,
+        10
+      ],
+      "sabre_automatic": "Qiskit SABRE automatic layout"
+    }
+  },
+  "circuit_count": 9,
+  "generic_metrics": {
+    "qubits": 12,
+    "depth": 304,
+    "gate_count": 494,
+    "operation_counts": {
+      "rz": 246,
+      "cx": 160,
+      "sx": 76,
+      "x": 12
+    },
+    "cx_count": 160,
+    "two_qubit_gate_count": 160
+  },
+  "circuits": [
+    {
+      "topology": "line12",
+      "topology_is_synthetic": true,
+      "layout_name": "identity",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 669,
+        "gate_count": 1129,
+        "operation_counts": {
+          "rz": 431,
+          "cx": 380,
+          "sx": 306,
+          "x": 12
+        },
+        "cx_count": 380,
+        "two_qubit_gate_count": 380
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 220,
+      "layout": {
+        "initial_logical_to_physical": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "final_logical_to_output_wire": [
+          10,
+          0,
+          3,
+          4,
+          8,
+          9,
+          2,
+          1,
+          5,
+          7,
+          6,
+          11
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 1.6653345369377348e-16,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "line12",
+      "topology_is_synthetic": true,
+      "layout_name": "axis_paired",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 612,
+        "gate_count": 1049,
+        "operation_counts": {
+          "rz": 406,
+          "cx": 358,
+          "sx": 274,
+          "x": 11
+        },
+        "cx_count": 358,
+        "two_qubit_gate_count": 358
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 198,
+      "layout": {
+        "initial_logical_to_physical": [
+          6,
+          11,
+          0,
+          1,
+          4,
+          8,
+          2,
+          3,
+          7,
+          5,
+          9,
+          10
+        ],
+        "final_logical_to_output_wire": [
+          9,
+          11,
+          2,
+          3,
+          6,
+          7,
+          1,
+          0,
+          4,
+          8,
+          5,
+          10
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 8.847089727481716e-17,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "line12",
+      "topology_is_synthetic": true,
+      "layout_name": "sabre_automatic",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 599,
+        "gate_count": 1039,
+        "operation_counts": {
+          "rz": 428,
+          "sx": 307,
+          "cx": 293,
+          "x": 11
+        },
+        "cx_count": 293,
+        "two_qubit_gate_count": 293
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 133,
+      "layout": {
+        "initial_logical_to_physical": [
+          1,
+          11,
+          5,
+          4,
+          10,
+          9,
+          3,
+          2,
+          0,
+          8,
+          7,
+          6
+        ],
+        "final_logical_to_output_wire": [
+          6,
+          11,
+          2,
+          1,
+          8,
+          7,
+          3,
+          4,
+          0,
+          9,
+          10,
+          5
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 9.367506770274758e-17,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "ring12",
+      "topology_is_synthetic": true,
+      "layout_name": "identity",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 658,
+        "gate_count": 1114,
+        "operation_counts": {
+          "rz": 434,
+          "cx": 362,
+          "sx": 306,
+          "x": 12
+        },
+        "cx_count": 362,
+        "two_qubit_gate_count": 362
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 202,
+      "layout": {
+        "initial_logical_to_physical": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "final_logical_to_output_wire": [
+          0,
+          2,
+          5,
+          6,
+          9,
+          10,
+          4,
+          3,
+          7,
+          11,
+          8,
+          1
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 8.500145032286355e-17,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "ring12",
+      "topology_is_synthetic": true,
+      "layout_name": "axis_paired",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 603,
+        "gate_count": 1035,
+        "operation_counts": {
+          "rz": 405,
+          "cx": 345,
+          "sx": 273,
+          "x": 12
+        },
+        "cx_count": 345,
+        "two_qubit_gate_count": 345
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 185,
+      "layout": {
+        "initial_logical_to_physical": [
+          6,
+          11,
+          0,
+          1,
+          4,
+          8,
+          2,
+          3,
+          7,
+          5,
+          9,
+          10
+        ],
+        "final_logical_to_output_wire": [
+          10,
+          0,
+          2,
+          3,
+          8,
+          9,
+          4,
+          1,
+          5,
+          7,
+          6,
+          11
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 7.28583859910259e-17,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "ring12",
+      "topology_is_synthetic": true,
+      "layout_name": "sabre_automatic",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 602,
+        "gate_count": 1035,
+        "operation_counts": {
+          "rz": 424,
+          "sx": 302,
+          "cx": 298,
+          "x": 11
+        },
+        "cx_count": 298,
+        "two_qubit_gate_count": 298
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 138,
+      "layout": {
+        "initial_logical_to_physical": [
+          2,
+          9,
+          10,
+          11,
+          4,
+          5,
+          0,
+          1,
+          3,
+          6,
+          7,
+          8
+        ],
+        "final_logical_to_output_wire": [
+          8,
+          10,
+          1,
+          2,
+          5,
+          6,
+          0,
+          11,
+          3,
+          7,
+          4,
+          9
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 1.1796119636642288e-16,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "grid3x4",
+      "topology_is_synthetic": true,
+      "layout_name": "identity",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 448,
+        "gate_count": 737,
+        "operation_counts": {
+          "cx": 307,
+          "rz": 290,
+          "sx": 130,
+          "x": 10
+        },
+        "cx_count": 307,
+        "two_qubit_gate_count": 307
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 147,
+      "layout": {
+        "initial_logical_to_physical": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11
+        ],
+        "final_logical_to_output_wire": [
+          8,
+          6,
+          11,
+          10,
+          0,
+          1,
+          7,
+          3,
+          2,
+          5,
+          4,
+          9
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 1.214306433183765e-16,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "grid3x4",
+      "topology_is_synthetic": true,
+      "layout_name": "axis_paired",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 434,
+        "gate_count": 731,
+        "operation_counts": {
+          "rz": 300,
+          "cx": 281,
+          "sx": 138,
+          "x": 12
+        },
+        "cx_count": 281,
+        "two_qubit_gate_count": 281
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 121,
+      "layout": {
+        "initial_logical_to_physical": [
+          6,
+          11,
+          0,
+          1,
+          4,
+          8,
+          2,
+          3,
+          7,
+          5,
+          9,
+          10
+        ],
+        "final_logical_to_output_wire": [
+          2,
+          11,
+          4,
+          0,
+          10,
+          9,
+          1,
+          8,
+          3,
+          6,
+          7,
+          5
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 9.71445146547012e-17,
+      "two_qubit_connectivity_verified": true
+    },
+    {
+      "topology": "grid3x4",
+      "topology_is_synthetic": true,
+      "layout_name": "sabre_automatic",
+      "logical_qubits": 12,
+      "streaming_logical_controlled_x_operations": 12,
+      "streaming_max_controls": 4,
+      "probe_state_preparation": "12 single-qubit RY gates; not population state preparation",
+      "metrics": {
+        "qubits": 12,
+        "depth": 453,
+        "gate_count": 730,
+        "operation_counts": {
+          "rz": 316,
+          "cx": 244,
+          "sx": 160,
+          "x": 10
+        },
+        "cx_count": 244,
+        "two_qubit_gate_count": 244
+      },
+      "unconstrained_generic_metrics": {
+        "qubits": 12,
+        "depth": 304,
+        "gate_count": 494,
+        "operation_counts": {
+          "rz": 246,
+          "cx": 160,
+          "sx": 76,
+          "x": 12
+        },
+        "cx_count": 160,
+        "two_qubit_gate_count": 160
+      },
+      "cx_delta_vs_unconstrained_generic": 84,
+      "layout": {
+        "initial_logical_to_physical": [
+          2,
+          8,
+          10,
+          7,
+          4,
+          11,
+          6,
+          3,
+          1,
+          9,
+          5,
+          0
+        ],
+        "final_logical_to_output_wire": [
+          10,
+          0,
+          7,
+          3,
+          8,
+          9,
+          11,
+          6,
+          2,
+          5,
+          1,
+          4
+        ]
+      },
+      "max_abs_probability_error_after_layout_alignment": 1.3530843112619095e-16,
+      "two_qubit_connectivity_verified": true
+    }
+  ],
+  "maximum_aligned_probability_error": 1.6653345369377348e-16,
+  "verification": "Qiskit 12-qubit product-state probe plus streaming probabilities are aligned through final_index_layout and checked against the NumPy logical permutation; each two-qubit instruction is checked against its synthetic graph",
+  "interpretation_limits": [
+    "line, ring, and 3x4 grid are abstract synthetic graphs, not backend Targets",
+    "the 12 RY gates create only a verification probe, not classically known L1-normalized population data",
+    "the reported two-qubit costs cover the streaming block; general population state preparation is not included",
+    "counts omit readout error, noise, scheduling, crosstalk, calibration, queue, and device-specific gate durations",
+    "collision, capillary/chemical-potential evaluation, measurement reconstruction, and finite-shot global corrections remain classical",
+    "no physical QPU result or quantum advantage is claimed"
+  ],
+  "raw_arrays": "aligned_probabilities.npz",
+  "qpy_file": "routed_circuits.qpy"
+}
