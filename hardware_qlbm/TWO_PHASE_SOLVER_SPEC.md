@@ -109,6 +109,20 @@ validate quantitative dynamic high-density capillary behavior, kinetic-LBM
 behavior, wetting, or a dam-break case. Reproduce it with
 `python3 two_phase_solver_density_contrast_validation.py`.
 
+The complete continuum timestep was also advanced for ten consecutive steps
+on a 4×4 smooth periodic field and compared at every step with the independent
+scalar direct-DFT/dense-pressure reference. Density ratios were 1:1, 10:1,
+100:1, and 833.33:1, with equal kinematic viscosity 0.01 and gravity
+`(0,-0.003)`. Maximum trajectory differences were zero in phase,
+`3.56e-17` in velocity, and `1.20e-9` in pressure; maximum projected
+divergence was `1.04e-16`, and maximum phase/mixture mass error per step was
+`2.85e-14`. This is a trajectory implementation cross-check on a smooth
+four-by-four field, not a resolved-interface accuracy or convergence result;
+the independent reference is limited to 16 cells. Reproduce it with
+`python3 two_phase_solver_trajectory_validation.py`. Raw fields and the report
+are in
+`increment_results/two_phase_solver_trajectory/two-phase-continuum-trajectory-20261202T062919Z/`.
+
 A separate freely translating drop was advanced for 100 steps on 64² at
 `dt=0.05` and effective density ratio `799.93`, with no velocity reset between
 steps. At uniform velocity `(0.1,0)`, the drop moved `0.49999996` cells versus
@@ -518,6 +532,9 @@ for the prescribed-velocity interface transport check, and
 convergence check. Run
 `python3 two_phase_solver_density_contrast_validation.py` for the static
 high-density continuum pressure check, run
+`python3 two_phase_solver_trajectory_validation.py` for the ten-step continuum
+trajectory comparison against the independent direct-DFT/dense-solve oracle,
+run
 `python3 two_phase_solver_high_density_advection_validation.py` for the
 high-density translating-drop check, and run
 `python3 two_phase_solver_capillary_relaxation_validation.py` for the

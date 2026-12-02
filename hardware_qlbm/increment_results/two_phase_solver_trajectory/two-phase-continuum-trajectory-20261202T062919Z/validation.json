@@ -1,0 +1,609 @@
+{
+  "generated_at_utc": "2026-12-02T06:29:26.090919+00:00",
+  "status": "Ten-step periodic continuum NSCH trajectories match the independent scalar direct-DFT/dense-solve oracle",
+  "execution": "Classical NumPy vectorized NSCH solver vs independent scalar direct-DFT transforms and dense pressure solve; no quantum circuit, simulator, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "steps": 10,
+  "dt": 1e-05,
+  "gravity": [
+    0.0,
+    -0.003
+  ],
+  "initial_field": "phi=0.15+0.02*cos(2*pi*x/4)*sin(2*pi*y/4), divergence-free periodic velocity of amplitude 0.003",
+  "density_ratios": [
+    1.0,
+    10.0,
+    100.0,
+    833.3333333333334
+  ],
+  "tolerances": {
+    "phase_max_abs": 1e-12,
+    "velocity_max_abs": 2e-10,
+    "pressure_max_abs": 2e-09
+  },
+  "cases": [
+    {
+      "reference_densities_liquid_gas": [
+        1.0,
+        1.0
+      ],
+      "density_ratio": 1.0,
+      "dynamic_viscosities_liquid_gas": [
+        0.01,
+        0.01
+      ],
+      "kinematic_viscosity": 0.01,
+      "maximum_trajectory_difference": {
+        "phase_max_abs": 0.0,
+        "velocity_max_abs": 8.673617379884035e-19,
+        "pressure_max_abs": 5.995020998095952e-14
+      },
+      "maximum_vectorized_divergence": 8.673617379884035e-19,
+      "maximum_scalar_reference_divergence": 2.6020852139652106e-18,
+      "maximum_pressure_residual": 2.0836228723311608e-13,
+      "maximum_step_mass_error": 0.0,
+      "steps": [
+        {
+          "step": 1,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.661517083461047e-19,
+            "pressure_max_abs": 5.995020998095952e-14
+          },
+          "max_divergence": 5.771113999049082e-19,
+          "pressure_residual": 1.1542122010466597e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 2,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.661781781257064e-19,
+            "pressure_max_abs": 4.3941058969530114e-14
+          },
+          "max_divergence": 5.771166684296222e-19,
+          "pressure_residual": 1.154219907921246e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 3,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.661914130155072e-19,
+            "pressure_max_abs": 2.6364635381718072e-14
+          },
+          "max_divergence": 8.673617379884035e-19,
+          "pressure_residual": 2.0836228723311608e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 4,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 7.110433642895913e-19,
+            "pressure_max_abs": 2.6364635381718075e-14
+          },
+          "max_divergence": 5.771168108170434e-19,
+          "pressure_residual": 1.1542191199274565e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 5,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.662178827951089e-19,
+            "pressure_max_abs": 2.6364635381718072e-14
+          },
+          "max_divergence": 5.771409983320952e-19,
+          "pressure_residual": 1.1542266983785734e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 6,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.662443525747106e-19,
+            "pressure_max_abs": 8.788211793906037e-15
+          },
+          "max_divergence": 5.77116953205648e-19,
+          "pressure_residual": 1.1542329713087915e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 7,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.662443525747106e-19,
+            "pressure_max_abs": 8.788211793906035e-15
+          },
+          "max_divergence": 5.771549336798928e-19,
+          "pressure_residual": 1.1542407765541618e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 8,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.662443525747106e-19,
+            "pressure_max_abs": 2.6364635381718072e-14
+          },
+          "max_divergence": 5.771254422664124e-19,
+          "pressure_residual": 1.1542425385190527e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 9,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 8.673617379884035e-19,
+            "pressure_max_abs": 4.394105896953014e-14
+          },
+          "max_divergence": 5.771654979473633e-19,
+          "pressure_residual": 1.154261879113454e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 10,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 6.662443525747106e-19,
+            "pressure_max_abs": 3.5152847175624134e-14
+          },
+          "max_divergence": 5.77236342591766e-19,
+          "pressure_residual": 1.1542912264863767e-13,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        }
+      ]
+    },
+    {
+      "reference_densities_liquid_gas": [
+        10.0,
+        1.0
+      ],
+      "density_ratio": 10.0,
+      "dynamic_viscosities_liquid_gas": [
+        0.1,
+        0.01
+      ],
+      "kinematic_viscosity": 0.01,
+      "maximum_trajectory_difference": {
+        "phase_max_abs": 0.0,
+        "velocity_max_abs": 1.8214596497756474e-17,
+        "pressure_max_abs": 6.5812158106377516e-12
+      },
+      "maximum_vectorized_divergence": 5.204170427930421e-17,
+      "maximum_scalar_reference_divergence": 1.734723475976807e-18,
+      "maximum_pressure_residual": 1.0378635286188211e-11,
+      "maximum_step_mass_error": 2.842170943040401e-14,
+      "steps": [
+        {
+          "step": 1,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.691355389077387e-17,
+            "pressure_max_abs": 6.5812158106377516e-12
+          },
+          "max_divergence": 5.204170427930421e-17,
+          "pressure_residual": 1.0378635286188211e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 2.842170943040401e-14
+        },
+        {
+          "step": 2,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.6046192152785466e-17,
+            "pressure_max_abs": 4.734501420363856e-13
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.0377549855275055e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 3,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.691355389077387e-17,
+            "pressure_max_abs": 2.3196014987370414e-13
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.0377549854557555e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 4,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.734723475976807e-17,
+            "pressure_max_abs": 2.8624387464758594e-13
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.0377567656920305e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 1.4210854715202004e-14
+        },
+        {
+          "step": 5,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.734723475976807e-17,
+            "pressure_max_abs": 1.4788148354130546e-13
+          },
+          "max_divergence": 5.204170427930421e-17,
+          "pressure_residual": 1.0377549853252119e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 1.4210854715202004e-14
+        },
+        {
+          "step": 6,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.7780915628762273e-17,
+            "pressure_max_abs": 9.360851173157505e-14
+          },
+          "max_divergence": 5.204170427930421e-17,
+          "pressure_residual": 1.0377549852611034e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 7,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.7780915628762273e-17,
+            "pressure_max_abs": 2.564258775933986e-13
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.0377514245925171e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 2.842170943040401e-14
+        },
+        {
+          "step": 8,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.7780915628762273e-17,
+            "pressure_max_abs": 1.7769948002639252e-13
+          },
+          "max_divergence": 5.0306980803327406e-17,
+          "pressure_residual": 1.0377532048302473e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 2.842170943040401e-14
+        },
+        {
+          "step": 9,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.7780915628762273e-17,
+            "pressure_max_abs": 1.2342650751521295e-13
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.037753204769485e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 10,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 1.8214596497756474e-17,
+            "pressure_max_abs": 9.364077317836294e-14
+          },
+          "max_divergence": 5.117434254131581e-17,
+          "pressure_residual": 1.0377496440995822e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        }
+      ]
+    },
+    {
+      "reference_densities_liquid_gas": [
+        100.0,
+        1.0
+      ],
+      "density_ratio": 100.0,
+      "dynamic_viscosities_liquid_gas": [
+        1.0,
+        0.01
+      ],
+      "kinematic_viscosity": 0.01,
+      "maximum_trajectory_difference": {
+        "phase_max_abs": 0.0,
+        "velocity_max_abs": 3.2959746043559335e-17,
+        "pressure_max_abs": 1.1441961809593742e-10
+      },
+      "maximum_vectorized_divergence": 9.71445146547012e-17,
+      "maximum_scalar_reference_divergence": 2.6020852139652106e-18,
+      "maximum_pressure_residual": 1.9544016706624886e-11,
+      "maximum_step_mass_error": 0.0,
+      "steps": [
+        {
+          "step": 1,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.122502256758253e-17,
+            "pressure_max_abs": 1.1441961809593742e-10
+          },
+          "max_divergence": 9.627715291671279e-17,
+          "pressure_residual": 1.9544016706624886e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 2,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.122502256758253e-17,
+            "pressure_max_abs": 1.096761545040588e-12
+          },
+          "max_divergence": 9.627715291671279e-17,
+          "pressure_residual": 1.9541360522431256e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 3,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.122502256758253e-17,
+            "pressure_max_abs": 5.090571744482647e-13
+          },
+          "max_divergence": 9.627715291671279e-17,
+          "pressure_residual": 1.9541336348568408e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 4,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.209238430557093e-17,
+            "pressure_max_abs": 1.9191633025255342e-12
+          },
+          "max_divergence": 9.627715291671279e-17,
+          "pressure_residual": 1.954131217544925e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 5,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.165870343657673e-17,
+            "pressure_max_abs": 1.134868710410491e-12
+          },
+          "max_divergence": 9.540979117872439e-17,
+          "pressure_residual": 1.954128800228248e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 6,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.209238430557093e-17,
+            "pressure_max_abs": 9.010625207585054e-13
+          },
+          "max_divergence": 9.71445146547012e-17,
+          "pressure_residual": 1.9541288001065268e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 7,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.252606517456513e-17,
+            "pressure_max_abs": 7.720076332967305e-13
+          },
+          "max_divergence": 9.71445146547012e-17,
+          "pressure_residual": 1.954126382793677e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 8,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.252606517456513e-17,
+            "pressure_max_abs": 1.6438651091904859e-12
+          },
+          "max_divergence": 9.71445146547012e-17,
+          "pressure_residual": 1.9541312170576855e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 9,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.2959746043559335e-17,
+            "pressure_max_abs": 1.1351390422461566e-12
+          },
+          "max_divergence": 9.540979117872439e-17,
+          "pressure_residual": 1.9541239653629327e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 10,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.2959746043559335e-17,
+            "pressure_max_abs": 5.322729962700193e-13
+          },
+          "max_divergence": 9.627715291671279e-17,
+          "pressure_residual": 1.9541287996244983e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        }
+      ]
+    },
+    {
+      "reference_densities_liquid_gas": [
+        1000.0,
+        1.2
+      ],
+      "density_ratio": 833.3333333333334,
+      "dynamic_viscosities_liquid_gas": [
+        10.0,
+        0.012
+      ],
+      "kinematic_viscosity": 0.01,
+      "maximum_trajectory_difference": {
+        "phase_max_abs": 0.0,
+        "velocity_max_abs": 3.5561831257524545e-17,
+        "pressure_max_abs": 1.1964759071114147e-09
+      },
+      "maximum_vectorized_divergence": 1.0321604682062002e-16,
+      "maximum_scalar_reference_divergence": 1.734723475976807e-18,
+      "maximum_pressure_residual": 2.077005897764706e-11,
+      "maximum_step_mass_error": 0.0,
+      "steps": [
+        {
+          "step": 1,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.2959746043559335e-17,
+            "pressure_max_abs": 1.1964759071114147e-09
+          },
+          "max_divergence": 1.0321604682062002e-16,
+          "pressure_residual": 2.077005897764706e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 2,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.2959746043559335e-17,
+            "pressure_max_abs": 6.728715539394345e-12
+          },
+          "max_divergence": 1.0234868508263162e-16,
+          "pressure_residual": 2.0767100425019664e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 3,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.3393426912553537e-17,
+            "pressure_max_abs": 7.929106075063933e-12
+          },
+          "max_divergence": 1.0234868508263162e-16,
+          "pressure_residual": 2.0767100422865004e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 4,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.3393426912553537e-17,
+            "pressure_max_abs": 2.747101139028243e-11
+          },
+          "max_divergence": 1.0234868508263162e-16,
+          "pressure_residual": 2.076710042158415e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 5,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.426078865054194e-17,
+            "pressure_max_abs": 3.321533935686494e-11
+          },
+          "max_divergence": 1.0321604682062002e-16,
+          "pressure_residual": 2.0767100420274917e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 6,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.426078865054194e-17,
+            "pressure_max_abs": 2.2413926492142978e-11
+          },
+          "max_divergence": 1.0148132334464322e-16,
+          "pressure_residual": 2.0767075530556816e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 7,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.5128150388530344e-17,
+            "pressure_max_abs": 7.929105776908335e-12
+          },
+          "max_divergence": 1.0234868508263162e-16,
+          "pressure_residual": 2.0767100417649294e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 8,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.469446951953614e-17,
+            "pressure_max_abs": 2.2416687638285976e-11
+          },
+          "max_divergence": 1.0148132334464322e-16,
+          "pressure_residual": 2.076702575106205e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 9,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.5128150388530344e-17,
+            "pressure_max_abs": 2.3097313685345087e-11
+          },
+          "max_divergence": 1.0148132334464322e-16,
+          "pressure_residual": 2.0767025749783557e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        },
+        {
+          "step": 10,
+          "max_abs_difference": {
+            "phase_max_abs": 0.0,
+            "velocity_max_abs": 3.5561831257524545e-17,
+            "pressure_max_abs": 1.8041608993511868e-11
+          },
+          "max_divergence": 1.0234868508263162e-16,
+          "pressure_residual": 2.0767075525367153e-11,
+          "phase_mass_error": 0.0,
+          "mixture_mass_error": 0.0
+        }
+      ]
+    }
+  ],
+  "scope_limitations": [
+    "smooth weak-composition fields on a 4x4 periodic grid; no resolved interface",
+    "the independent direct-DFT/dense-solve reference is intentionally limited to at most 16 cells",
+    "one timestep size, one mobility, one equal-kinematic-viscosity pairing, and one gravity vector",
+    "this checks implementation consistency, not physical accuracy, spatial convergence, capillary transients, wetting, or dam-break behavior",
+    "no Qiskit circuit, quantum simulator, QPU job, or physical measurement"
+  ],
+  "raw_arrays": "continuum_ns_ch_trajectory_4x4.npz"
+}
