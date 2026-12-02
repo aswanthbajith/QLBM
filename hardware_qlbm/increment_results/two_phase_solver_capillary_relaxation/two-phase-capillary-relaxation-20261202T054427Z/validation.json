@@ -1,0 +1,92 @@
+{
+  "generated_at_utc": "2026-12-02T05:45:10.766668+00:00",
+  "status": "qualitative high-density capillary shape response validated in the continuum NSCH model",
+  "execution": "classical NumPy spectral NSCH solver; no quantum circuit, simulator, or QPU",
+  "model": "periodic variable-density incompressible Navier--Stokes/Cahn--Hilliard with conservative Korteweg stress and pressure projection",
+  "grid": [
+    64,
+    64
+  ],
+  "dx": 1.0,
+  "dt": 0.2,
+  "steps": 100,
+  "total_time": 20.0,
+  "density_pair_liquid_gas": [
+    10.0,
+    0.012
+  ],
+  "nominal_density_ratio": 833.3333333333334,
+  "effective_initial_density_ratio": 799.939306004009,
+  "kinematic_viscosity_liquid_gas": [
+    0.01,
+    0.01
+  ],
+  "mobility": 0.0,
+  "free_energy_parameters": {
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325
+  },
+  "ellipse": {
+    "shape": "ellipse",
+    "aspect_ratio_initial": 1.3311715502710604,
+    "aspect_ratio_final": 1.3308805442591924,
+    "aspect_ratio_change": -0.0002910060118679336,
+    "free_energy_initial": 1.3217737734388768,
+    "free_energy_final": 1.3216845960455408,
+    "free_energy_change": -8.917739333602626e-05,
+    "phase_mass_total_error": 6.987466161234579e-15,
+    "mixture_mass_total_error": 4.626160565734949e-14,
+    "global_momentum_change_max_abs": 9.616939444395429e-17,
+    "maximum_speed": 0.000520679715964627,
+    "maximum_divergence": 2.1996910916764908e-12,
+    "maximum_pressure_residual": 9.883814200188578e-11,
+    "maximum_pressure_iterations": 249,
+    "maximum_phase_mass_step_error": 9.094947017729282e-13,
+    "maximum_mixture_mass_step_error": 9.094947017729282e-13,
+    "phase_range_final": [
+      -0.9999192020475175,
+      0.9996485571243586
+    ]
+  },
+  "equal_area_circle_control": {
+    "shape": "circle",
+    "aspect_ratio_initial": 1.0,
+    "aspect_ratio_final": 1.0000000000000029,
+    "aspect_ratio_change": 2.886579864025407e-15,
+    "free_energy_initial": 1.2948041358444797,
+    "free_energy_final": 1.2948042107507176,
+    "free_energy_change": 7.490623787909101e-08,
+    "phase_mass_total_error": -2.1350976542322542e-14,
+    "mixture_mass_total_error": -1.0239378789300702e-13,
+    "global_momentum_change_max_abs": 5.1163931523341595e-18,
+    "maximum_speed": 3.864088099718406e-05,
+    "maximum_divergence": 3.6215869655821016e-12,
+    "maximum_pressure_residual": 9.993728048967608e-11,
+    "maximum_pressure_iterations": 230,
+    "maximum_phase_mass_step_error": 4.547473508864641e-13,
+    "maximum_mixture_mass_step_error": 9.094947017729282e-13,
+    "phase_range_final": [
+      -0.9999058366120441,
+      0.9997650932002247
+    ]
+  },
+  "gates": {
+    "ellipse_aspect_ratio_decreased_by_more_than_2e-4": true,
+    "ellipse_free_energy_decreased": true,
+    "circle_remained_round_within_1e-8": true,
+    "ellipse_momentum_error_below_1e-12": true,
+    "ellipse_phase_mass_error_below_1e-9": true,
+    "ellipse_mixture_mass_error_below_1e-8": true,
+    "ellipse_divergence_below_1e-10": true,
+    "ellipse_pressure_residual_below_1p1e-10": true,
+    "both_phase_fields_remained_bounded": true
+  },
+  "scope_limitations": [
+    "density and viscosity were scaled together to set the inertial/capillary time scale while preserving the nominal density ratio and kinematic viscosity",
+    "one grid, one ellipse, and one circular control; no spatial convergence claim",
+    "mobility is zero, so the shape response comes through hydrodynamic stress and advection rather than Cahn--Hilliard diffusion",
+    "qualitative response only; no independent time-resolved capillary transient reference",
+    "does not validate the separate D2Q9 population LBM, physical water-air parameters, wetting, or dam-break behavior"
+  ],
+  "raw_arrays": "capillary_relaxation_fields.npz"
+}

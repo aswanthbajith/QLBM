@@ -1,0 +1,3 @@
+# High-density continuum capillary relaxation
+
+`capillary_relaxation_fields.npz` preserves the initial and final phase fields and final velocity, pressure, and density for a mobility-zero elliptical drop and an equal-area circular control. `validation.json` records 100 periodic NSCH steps at nominal density ratio 833:1, with density/viscosity scaled together to make the tested time horizon useful. The ellipse becomes slightly rounder and loses free energy while the circle stays round. This is a qualitative continuum-model response without an independent transient oracle; it is not physical water-air validation, a kinetic-LBM result, or QPU evidence.

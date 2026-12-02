@@ -105,8 +105,8 @@ integral within `1.92e-5`; the three-grid pressure spread is `2.73e-5`. The
 preconditioned solve reaches residuals below `1e-10` in 180, 208, and 228
 iterations, and maximum speed stays below `6.83e-11`. This is a static,
 periodic continuum result for one geometry and material pair. It does not
-validate dynamic high-density capillary transients, kinetic-LBM behavior,
-wetting, or a dam-break case. Reproduce it with
+validate quantitative dynamic high-density capillary behavior, kinetic-LBM
+behavior, wetting, or a dam-break case. Reproduce it with
 `python3 two_phase_solver_density_contrast_validation.py`.
 
 A separate freely translating drop was advanced for 100 steps on 64² at
@@ -115,9 +115,29 @@ steps. At uniform velocity `(0.1,0)`, the drop moved `0.49999996` cells versus
 the analytic `0.5`; maximum profile error was `1.57e-4`, relative total
 physical-momentum drift was `1.54e-15`, and maximum projected divergence was
 `5.81e-13`. This validates uniform-velocity transport of one high-density
-continuum drop; it does not validate capillary-driven shape change, gravity,
-wetting, or dam-break behavior. Reproduce it with
+continuum drop; the separate qualitative capillary-response check below does
+not establish quantitative transient accuracy, gravity, wetting, dam-break,
+or kinetic-LBM behavior. Reproduce it with
 `python3 two_phase_solver_high_density_advection_validation.py`.
+
+A mobility-zero, 100-step continuum capillary check was run on 64² at nominal
+density ratio `833.33:1` (effective initial ratio `799.94`) and `dt=0.2`.
+Density and dynamic viscosity were scaled together while preserving equal
+kinematic viscosity `0.01`; this is not a water-air material calibration.
+The ellipse's covariance aspect ratio decreased by `2.91e-4` and its free
+energy decreased by `8.92e-5`. An equal-area circular control stayed round
+to `2.89e-15`; total momentum change was below `9.7e-17`, maximum divergence
+was below `2.2e-12`, and both pressure solves stayed below `1.0e-10`
+residual. Phase and mixture mass errors remained within the recorded
+roundoff-scale gates, and both phase fields remained bounded. This is a
+qualitative hydrodynamic capillary shape response with zero Cahn--Hilliard
+mobility. It uses one grid, one ellipse and one circular control, and has no
+independent time-resolved transient oracle or spatial-convergence study. It
+does not validate the separate D2Q9 kinetic solver, calibrated physical
+parameters, wetting, or dam-break dynamics. Reproduce it with
+`python3 two_phase_solver_capillary_relaxation_validation.py`; raw fields and
+the gate report are in
+`increment_results/two_phase_solver_capillary_relaxation/two-phase-capillary-relaxation-20261202T054427Z/`.
 
 ## Kinetic D2Q9 timestep
 
@@ -479,9 +499,11 @@ for the prescribed-velocity interface transport check, and
 `python3 two_phase_lbm_hydrodynamic_validation.py` for the kinetic shear-wave
 convergence check. Run
 `python3 two_phase_solver_density_contrast_validation.py` for the static
-high-density continuum pressure check, and run
+high-density continuum pressure check, run
 `python3 two_phase_solver_high_density_advection_validation.py` for the
-high-density translating-drop check. The scripts
+high-density translating-drop check, and run
+`python3 two_phase_solver_capillary_relaxation_validation.py` for the
+qualitative high-density continuum capillary shape-response check. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`
