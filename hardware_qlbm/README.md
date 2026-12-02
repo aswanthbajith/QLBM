@@ -95,7 +95,10 @@ flow and phase populations on a periodic 4×4 grid. Magnitudes use a common
 L1-normalized probability, with separate sign and distribution bits. Eight
 logical controlled-X operations stream all valid populations; the independent
 coordinate map checks all 1,024 basis labels, inverse streaming, four-step
-periodicity, and complex superpositions. Run
+periodicity, and complex superpositions. The factorized direction code uses
+eight controlled-X operations and at most three controls, compared with 24
+operations and five controls for a direct direction-index baseline; both are
+logical counts, not device costs. Run
 `python3 -m unittest test_two_phase_quantum_streaming.py -v` and
 `python3 two_phase_quantum_streaming_validation.py` to reproduce the checks and
 an ideal seeded 8,192-shot sample. This is a NumPy logical-gate simulation,

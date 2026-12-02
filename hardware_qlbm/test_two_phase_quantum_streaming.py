@@ -31,6 +31,10 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
         self.assertTrue(report["four_step_periodic_return_checked_on_all_basis_states"])
         self.assertEqual(report["logical_controlled_x_count"], 8)
         self.assertEqual(report["max_logical_controls"], 3)
+        self.assertEqual(report["direct_direction_code_baseline"]["controlled_x_count"], 24)
+        self.assertEqual(report["direct_direction_code_baseline"]["max_controls"], 5)
+        self.assertAlmostEqual(report["logical_controlled_x_reduction_fraction_vs_direct_code"], 2.0 / 3.0)
+        self.assertEqual(report["baseline_complex_superposition_max_amplitude_error"], 0.0)
         self.assertFalse(report["qiskit_transpilation_or_hardware_target_used"])
 
     def test_signed_populations_stream_and_decode_against_coordinate_reference(self):

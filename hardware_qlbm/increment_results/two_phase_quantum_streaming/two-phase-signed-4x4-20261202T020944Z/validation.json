@@ -1,0 +1,129 @@
+{
+  "generated_at_utc": "2026-12-02T02:09:44.618080+00:00",
+  "status": "Logical periodic streaming and ideal signed-population encoding verified; circuit synthesis and hardware execution remain unmeasured",
+  "execution": "logical NumPy statevector permutation plus ideal multinomial count sample; no Qiskit, noise model, backend, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "distribution_labels": [
+    "flow pressure distribution",
+    "phase order-parameter distribution"
+  ],
+  "direction_code_map_in_solver_order": [
+    0,
+    1,
+    4,
+    2,
+    8,
+    5,
+    6,
+    9,
+    10
+  ],
+  "qubit_layout_little_endian": {
+    "q0": "population sign (0 positive, 1 negative)",
+    "q1": "distribution (0 flow, 1 phase)",
+    "q2_q3": "x direction code (0 stay, 1 negative, 2 positive, 3 padded)",
+    "q4_q5": "y direction code (0 stay, 1 negative, 2 positive, 3 padded)",
+    "q6_q7": "x cell address",
+    "q8_q9": "y cell address"
+  },
+  "permutation_validation": {
+    "qubits": 10,
+    "basis_states_checked": 1024,
+    "valid_population_label_states": 576,
+    "padded_direction_label_states": 448,
+    "valid_population_basis_labels_checked": 576,
+    "all_basis_destinations_unique": true,
+    "inverse_checked_on_all_basis_states": true,
+    "four_step_periodic_return_checked_on_all_basis_states": true,
+    "complex_superposition_max_amplitude_error": 0.0,
+    "baseline_complex_superposition_max_amplitude_error": 0.0,
+    "logical_controlled_x_count": 8,
+    "logical_control_counts": [
+      3,
+      2,
+      3,
+      2,
+      3,
+      2,
+      3,
+      2
+    ],
+    "max_logical_controls": 3,
+    "direct_direction_code_baseline": {
+      "controlled_x_count": 24,
+      "control_counts": [
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4,
+        5,
+        4
+      ],
+      "max_controls": 5,
+      "basis_states_checked": 1024,
+      "inverse_checked_on_all_basis_states": true,
+      "four_step_periodic_return_checked_on_all_basis_states": true
+    },
+    "logical_controlled_x_reduction_fraction_vs_direct_code": 0.6666666666666667,
+    "work_ancillas": 0,
+    "qiskit_transpilation_or_hardware_target_used": false
+  },
+  "population_validation": {
+    "execution": "logical NumPy statevector permutation plus ideal multinomial count sample; no Qiskit, noise model, backend, or QPU",
+    "normalization_l1": 3.3083931328125,
+    "shots": 8192,
+    "seed": 20261202,
+    "source_probability_normalization_error": 0.0,
+    "exact_decoded_vs_classical_max_abs_error": 5.551115123125783e-17,
+    "sampled_population_errors": {
+      "flow_max_abs": 0.001675,
+      "phase_max_abs": 0.013753057858523599,
+      "flow_rms_abs": 0.0003604582685279278,
+      "phase_rms_abs": 0.0028668385429014612
+    },
+    "sampled_count_total": 8192,
+    "nonzero_population_values": 287,
+    "nonzero_signed_label_support": 287
+  },
+  "logical_resource_boundary": {
+    "system_qubits": 10,
+    "valid_signed_population_labels": 576,
+    "padded_labels": 448,
+    "controlled_x_operations": 8,
+    "maximum_controls_per_operation": 3,
+    "logical_work_ancillas": 0,
+    "state_preparation_gates": null,
+    "collision_gates": null,
+    "measurement_readout_cost": null,
+    "backend_native_cost_or_routing": null,
+    "physical_qpu_job": null
+  },
+  "hybrid_boundary": [
+    "The NumPy solver computes both signed distributions and their L1 normalization classically.",
+    "The measured probability must be multiplied by the externally known L1 normalization and its sign label to reconstruct each value.",
+    "Collision, chemical potential, force evaluation, and population re-preparation between timesteps are not implemented as quantum operations.",
+    "The 8192-shot counts are one deterministic-seed ideal multinomial sample, not a noisy simulator or hardware measurement."
+  ],
+  "raw_arrays": "signed_streaming_4x4.npz"
+}

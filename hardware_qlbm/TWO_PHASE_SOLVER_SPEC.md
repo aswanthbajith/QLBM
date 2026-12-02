@@ -227,9 +227,13 @@ A separate logical periodic-streaming map now targets the signed flow/phase
 populations on 4x4. It uses L1-normalized probabilities for population
 magnitudes, a sign bit, a distribution selector, four direction bits, and four
 cell-address bits. Independent x/y direction codes give an eight-operation
-multi-controlled-X logical list with at most three controls. An independent
-coordinate reference checks all 1024 basis labels, inverse streaming, four
-periodic steps, complex superpositions, and exact signed-population decoding.
+multi-controlled-X logical list with at most three controls. A conventional
+direction-index encoding needs 24 such operations and up to five controls for
+the same 4x4 shifts; both maps pass the same exhaustive checks. This is a
+logical gate-count comparison only, not a native-cost comparison. An
+independent coordinate reference checks all 1024 basis labels, inverse
+streaming, four periodic steps, complex superpositions, and exact
+signed-population decoding.
 The 448 unused direction labels receive a reversible extension but are not
 populated by the encoder. These logical gates have not been decomposed into
 Qiskit or synthesized against device connectivity.
@@ -253,7 +257,9 @@ population from finite shots is governed by its probability under the common
 L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate
 sampling cost. The 8192-shot example in
 `increment_results/two_phase_quantum_streaming/` is one ideal multinomial
-sample, not a noise or hardware result. The existing 9-qubit
+sample, not a noise or hardware result. In the 4x4 logical comparison, the
+factorized direction code reduces the controlled-X operation count from 24 to
+8 and maximum control count from five to three. The existing 9-qubit
 single-distribution D2Q9 streaming result is not the circuit for this
 two-distribution signed state. No QPU job, end-to-end quantum timestep, or
 quantum advantage is claimed.

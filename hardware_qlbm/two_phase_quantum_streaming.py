@@ -172,6 +172,39 @@ def periodic_streaming_gates() -> tuple[ControlledX, ...]:
     return tuple(gates)
 
 
+def direct_direction_code_gates() -> tuple[ControlledX, ...]:
+    """Return a conventional exact-code baseline with one predicate per D2Q9 direction.
+
+    The four direction bits directly store the solver direction index 0..8.
+    Each moving component uses an exact four-bit direction control, plus the
+    old low position bit for the high-bit toggle in a modulo-four shift.
+    Invalid codes 9..15 are identity. This is a logical baseline, not a
+    hardware-synthesized circuit.
+    """
+    gates: list[ControlledX] = []
+    direction_qubits = (2, 3, 4, 5)
+    for direction, (cx, cy) in enumerate(VELOCITIES):
+        controls = direction_qubits
+        values = tuple((direction >> bit) & 1 for bit in range(4))
+        for component, position_qubits in (
+            (cx, X_POSITION_QUBITS),
+            (cy, Y_POSITION_QUBITS),
+        ):
+            if component == 0:
+                continue
+            decrement = component < 0
+            old_low_value = 0 if decrement else 1
+            gates.append(
+                ControlledX(
+                    position_qubits[1],
+                    controls + (position_qubits[0],),
+                    values + (old_low_value,),
+                )
+            )
+            gates.append(ControlledX(position_qubits[0], controls, values))
+    return tuple(gates)
+
+
 def _apply_gate_to_index(index: int, gate: ControlledX) -> int:
     if any(((index >> control) & 1) != value for control, value in zip(gate.controls, gate.values, strict=True)):
         return index
@@ -194,6 +227,21 @@ def logical_basis_destination(index: int) -> int:
     x_target = (x + dx) % 4
     y_target = (y + dy) % 4
     return sign | (distribution << 1) | (direction_code << 2) | (x_target << 6) | (y_target << 8)
+
+
+def direct_code_basis_destination(index: int) -> int:
+    """Coordinate reference for the conventional direction-index baseline."""
+    if not 0 <= index < STATE_DIMENSION:
+        raise ValueError("basis index is outside the 10-qubit register")
+    sign = index & 1
+    distribution = (index >> 1) & 1
+    direction = (index >> 2) & 0xF
+    x = (index >> 6) & 0x3
+    y = (index >> 8) & 0x3
+    dx, dy = VELOCITIES[direction] if direction < len(VELOCITIES) else (0, 0)
+    x_target = (x + dx) % 4
+    y_target = (y + dy) % 4
+    return sign | (distribution << 1) | (direction << 2) | (x_target << 6) | (y_target << 8)
 
 
 def apply_streaming(amplitudes: np.ndarray, gates: tuple[ControlledX, ...] | None = None) -> np.ndarray:
@@ -235,9 +283,12 @@ def classical_stream(flow: np.ndarray, phase: np.ndarray) -> tuple[np.ndarray, n
 def verify_streaming_permutation() -> dict[str, object]:
     """Exhaustively verify all basis labels, inverse, four-step cycle, and superpositions."""
     gates = periodic_streaming_gates()
+    baseline_gates = direct_direction_code_gates()
     checked_valid = 0
     destinations: set[int] = set()
+    baseline_destinations: set[int] = set()
     max_superposition_error = 0.0
+    max_baseline_superposition_error = 0.0
     for index in range(STATE_DIMENSION):
         mapped = index
         for gate in gates:
@@ -263,6 +314,27 @@ def verify_streaming_permutation() -> dict[str, object]:
         if cycle != index:
             raise AssertionError(f"four-step periodic cycle failed at basis index {index}")
 
+        baseline_mapped = index
+        for gate in baseline_gates:
+            baseline_mapped = _apply_gate_to_index(baseline_mapped, gate)
+        baseline_expected = direct_code_basis_destination(index)
+        if baseline_mapped != baseline_expected:
+            raise AssertionError(f"direct-code baseline mismatch at basis index {index}")
+        if baseline_expected in baseline_destinations:
+            raise AssertionError("direct-code baseline is not one-to-one")
+        baseline_destinations.add(baseline_expected)
+        baseline_inverse = baseline_expected
+        for gate in reversed(baseline_gates):
+            baseline_inverse = _apply_gate_to_index(baseline_inverse, gate)
+        if baseline_inverse != index:
+            raise AssertionError(f"direct-code inverse mismatch at basis index {index}")
+        baseline_cycle = index
+        for _ in range(4):
+            for gate in baseline_gates:
+                baseline_cycle = _apply_gate_to_index(baseline_cycle, gate)
+        if baseline_cycle != index:
+            raise AssertionError(f"direct-code four-step cycle failed at basis index {index}")
+
     rng = np.random.default_rng(20261202)
     source = rng.normal(size=STATE_DIMENSION) + 1j * rng.normal(size=STATE_DIMENSION)
     source /= np.linalg.norm(source)
@@ -272,6 +344,33 @@ def verify_streaming_permutation() -> dict[str, object]:
     actual_state = apply_streaming(source, gates)
     max_superposition_error = float(np.max(np.abs(actual_state - expected_state)))
     np.testing.assert_allclose(actual_state, expected_state, rtol=0.0, atol=1e-15)
+    baseline_expected_state = np.zeros_like(source)
+    for index, amplitude in enumerate(source):
+        baseline_expected_state[direct_code_basis_destination(index)] = amplitude
+    baseline_actual_state = apply_streaming(source, baseline_gates)
+    max_baseline_superposition_error = float(
+        np.max(np.abs(baseline_actual_state - baseline_expected_state))
+    )
+    np.testing.assert_allclose(
+        baseline_actual_state, baseline_expected_state, rtol=0.0, atol=1e-15
+    )
+
+    for distribution in range(2):
+        for sign in range(2):
+            for direction, direction_code in enumerate(DIRECTION_CODES):
+                for y in range(4):
+                    for x in range(4):
+                        optimized_source = label_index(y, x, direction, distribution, sign)
+                        baseline_source = sign | (distribution << 1) | (direction << 2) | (x << 6) | (y << 8)
+                        optimized_target = logical_basis_destination(optimized_source)
+                        baseline_target = direct_code_basis_destination(baseline_source)
+                        optimized_coordinates = ((optimized_target >> 8) & 3, (optimized_target >> 6) & 3)
+                        baseline_coordinates = ((baseline_target >> 8) & 3, (baseline_target >> 6) & 3)
+                        if optimized_coordinates != baseline_coordinates:
+                            raise AssertionError("optimized and direct-code maps disagree on a valid population")
+
+    optimized_count = len(gates)
+    baseline_count = len(baseline_gates)
 
     return {
         "qubits": N_QUBITS,
@@ -283,9 +382,21 @@ def verify_streaming_permutation() -> dict[str, object]:
         "inverse_checked_on_all_basis_states": True,
         "four_step_periodic_return_checked_on_all_basis_states": True,
         "complex_superposition_max_amplitude_error": max_superposition_error,
-        "logical_controlled_x_count": len(gates),
+        "baseline_complex_superposition_max_amplitude_error": max_baseline_superposition_error,
+        "logical_controlled_x_count": optimized_count,
         "logical_control_counts": [len(gate.controls) for gate in gates],
         "max_logical_controls": max(len(gate.controls) for gate in gates),
+        "direct_direction_code_baseline": {
+            "controlled_x_count": baseline_count,
+            "control_counts": [len(gate.controls) for gate in baseline_gates],
+            "max_controls": max(len(gate.controls) for gate in baseline_gates),
+            "basis_states_checked": len(baseline_destinations),
+            "inverse_checked_on_all_basis_states": True,
+            "four_step_periodic_return_checked_on_all_basis_states": True,
+        },
+        "logical_controlled_x_reduction_fraction_vs_direct_code": (
+            1.0 - optimized_count / baseline_count
+        ),
         "work_ancillas": 0,
         "qiskit_transpilation_or_hardware_target_used": False,
     }
