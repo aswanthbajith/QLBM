@@ -25,11 +25,16 @@ CASE_SPECS = (
     ("high_density_ratio_speed_0p1", 1000.0, 1.2, 0.9999, 1e-4, 0.1),
     ("high_density_ratio_low_mobility", 1000.0, 1.2, 0.9999, 1e-5, BASE_INITIAL_SPEED),
     ("high_density_ratio_high_mobility", 1000.0, 1.2, 0.9999, 1e-3, BASE_INITIAL_SPEED),
+    ("high_density_ratio_surface_tension_0p1", 1000.0, 1.2, 0.9999, 1e-4, BASE_INITIAL_SPEED, 0.1),
+    ("high_density_ratio_surface_tension_10", 1000.0, 1.2, 0.9999, 1e-4, BASE_INITIAL_SPEED, 10.0),
 )
 
 
 def _parameters(
-    rho_liquid: float, rho_gas: float, mobility: float
+    rho_liquid: float,
+    rho_gas: float,
+    mobility: float,
+    surface_tension_scale: float = 1.0,
 ) -> lbm.LBMParameters:
     return lbm.LBMParameters(
         rho_liquid=rho_liquid,
@@ -38,8 +43,8 @@ def _parameters(
         dynamic_viscosity_gas=0.1 * rho_gas,
         mobility=mobility,
         phase_coupling=10.0 * mobility,
-        bulk_energy=0.01,
-        gradient_energy=0.0325,
+        bulk_energy=0.01 * surface_tension_scale,
+        gradient_energy=0.0325 * surface_tension_scale,
         max_mach=0.2,
     )
 
@@ -86,8 +91,9 @@ def _run_case(
     amplitude: float,
     mobility: float,
     initial_speed: float,
+    surface_tension_scale: float = 1.0,
 ) -> tuple[dict[str, object], dict[str, np.ndarray]]:
-    params = _parameters(rho_liquid, rho_gas, mobility)
+    params = _parameters(rho_liquid, rho_gas, mobility, surface_tension_scale)
     center_initial = (GRID_SIZE / 2.0, GRID_SIZE / 2.0)
     phi_initial = _analytic_profile(*center_initial, amplitude)
     pressure_initial, pressure_balance = lbm.capillary_pressure_balance(
@@ -183,6 +189,7 @@ def _run_case(
         "nominal_density_ratio": rho_liquid / rho_gas,
         "mobility": mobility,
         "phase_relaxation_time": params.tau_phase,
+        "surface_tension_scale": surface_tension_scale,
         "resolved_density_ratio_initial": float(
             np.max(params.density(phi0)) / np.min(params.density(phi0))
         ),
@@ -258,6 +265,9 @@ def run(output: Path) -> dict[str, object]:
         "drop_radius": DROP_RADIUS,
         "interface_scale": INTERFACE_SCALE,
         "case_speeds": sorted({float(spec[5]) for spec in CASE_SPECS}),
+        "case_surface_tension_scales": sorted(
+            {float(spec[6]) if len(spec) > 6 else 1.0 for spec in CASE_SPECS}
+        ),
         "cases": cases,
         "limitations": [
             "uniform translation tests only; no capillary-driven flow or wall benchmark",
@@ -281,8 +291,9 @@ def run(output: Path) -> dict[str, object]:
         "translated tanh profiles, and records mass, momentum, Mach, and velocity "
         "uniformity, including a relative total-momentum gate. This is a "
         "uniform-translation benchmark at one grid spacing. High-density cases "
-        "sweep speed from 0.01 to 0.1 and phase mobility from 1e-5 to 1e-3 while "
-        "keeping tau_phase fixed; "
+        "sweep speed, phase mobility, and surface tension. The surface-tension "
+        "sweep scales both free-energy coefficients together so interface width "
+        "stays fixed; "
         "it does not validate capillary-driven flow, wall behavior, or physical QPU execution.\n",
         encoding="utf-8",
     )

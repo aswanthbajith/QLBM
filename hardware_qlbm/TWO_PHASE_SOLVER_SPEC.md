@@ -270,6 +270,13 @@ moment represents velocity, not physical momentum, so these measurements are
 not interchangeable. This is evidence of a velocity-dependent discrete
 residual, not yet a validated error law. The raw populations are saved in
 `drop_translation_fields.npz`.
+Scaling bulk and gradient energy together preserves interface width while
+scaling surface tension. For the high-density drop at speed `0.05`, surface-
+tension scales `0.1`, `1`, and `10` produce relative physical-momentum errors
+`1.258e-7`, `1.253e-6`, and `1.310e-5`. This near-linear response implicates
+capillary-force or pressure-compensation discretization, but does not identify a
+particular term. Evidence for the speed, mobility, and tension sweeps is in
+`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T041931Z/`.
 
 ## Variable-density static-drop check
 
