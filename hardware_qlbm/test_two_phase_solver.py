@@ -19,6 +19,18 @@ def smooth_state() -> solver.TwoPhaseState:
 
 
 class TestTwoPhaseSolver(unittest.TestCase):
+    def test_discrete_capillary_stress_has_zero_net_periodic_force(self):
+        y, x = np.indices((4, 4), dtype=np.float64)
+        phi = (
+            0.25
+            + 0.22 * np.sin(2.0 * np.pi * x / 4.0)
+            + 0.18 * np.cos(2.0 * np.pi * y / 4.0)
+            + 0.1 * np.sin(2.0 * np.pi * (x + y) / 4.0)
+        )
+        force = solver.capillary_force(phi, solver.TwoPhaseParameters())
+        self.assertGreater(float(np.max(np.abs(force))), 1e-8)
+        np.testing.assert_allclose(np.sum(force, axis=(0, 1)), 0.0, atol=2e-15)
+
     def test_chemical_potential_is_discrete_free_energy_variational_derivative(self):
         y, x = np.indices((4, 4), dtype=np.float64)
         phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(

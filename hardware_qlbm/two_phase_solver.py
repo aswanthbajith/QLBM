@@ -161,6 +161,27 @@ def dynamic_viscosity(phi: np.ndarray, params: TwoPhaseParameters) -> np.ndarray
     )
 
 
+def capillary_force(phi: np.ndarray, params: TwoPhaseParameters) -> np.ndarray:
+    """Return a conservative discrete Korteweg force density on a periodic grid.
+
+    The stress-divergence form is equivalent to ``-phi * grad(mu)`` in the
+    continuum momentum equation up to a scalar pressure gradient. Keeping it
+    in divergence form makes the discrete domain-integrated internal force
+    vanish under the periodic Fourier derivative, including aliased fields.
+    """
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
+        raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
+    if not np.isfinite(order_parameter).all():
+        raise ValueError("phi must contain only finite values")
+    grad_phi = gradient(order_parameter, params.dx)
+    capillary_stress = params.gradient_energy * (
+        np.sum(grad_phi * grad_phi, axis=-1)[..., None, None] * np.eye(2)
+        - grad_phi[..., :, None] * grad_phi[..., None, :]
+    )
+    return _divergence_tensor(capillary_stress, params.dx)
+
+
 def chemical_potential(phi: np.ndarray, params: TwoPhaseParameters) -> np.ndarray:
     """Variational derivative of the double-well plus square-gradient energy."""
     return params.bulk_energy * phi * (phi * phi - 1.0) - params.gradient_energy * laplacian(phi, params.dx)
@@ -261,7 +282,6 @@ def step(
     eta = dynamic_viscosity(phi, params)
     mu = chemical_potential(phi, params)
     grad_mu = gradient(mu, params.dx)
-
     # Conserved phase update; rho(phi) is updated from this same field.
     phi_new = phi + params.dt * phase_rhs(phi, velocity, params)
     if np.min(phi_new) < -1.0 or np.max(phi_new) > 1.0:
@@ -281,12 +301,12 @@ def step(
     strain_twice = grad_velocity + np.swapaxes(grad_velocity, -1, -2)
     viscous_stress = eta[..., None, None] * strain_twice
     viscous_force = _divergence_tensor(viscous_stress, params.dx)
-    capillary_force = -phi[..., None] * grad_mu
+    capillary_momentum_force = capillary_force(phi, params)
     body_force = rho[..., None] * np.asarray(params.gravity, dtype=np.float64)
 
     momentum = rho[..., None] * velocity
     momentum_star = momentum + params.dt * (
-        -advective_momentum + viscous_force + capillary_force + body_force
+        -advective_momentum + viscous_force + capillary_momentum_force + body_force
     )
     velocity_star = momentum_star / rho_new[..., None]
     velocity_new, pressure_increment, iterations, pressure_residual = _pressure_projection(

@@ -1,0 +1,97 @@
+{
+  "generated_at_utc": "2026-12-02T01:53:30.393489+00:00",
+  "status": "One complete periodic NSCH timestep cross-checked and discrete free-energy identities verified on 4x4",
+  "execution": "Classical NumPy vectorized solver vs direct scalar DFT and dense pressure solve; no quantum circuit, simulator, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "timestep": 1e-05,
+  "reference_densities_liquid_gas": [
+    10.0,
+    1.0
+  ],
+  "relative_density_ratio": 10.0,
+  "parameters": {
+    "viscosities_liquid_gas": [
+      0.05,
+      0.07
+    ],
+    "mobility": 0.001,
+    "bulk_energy": 0.02,
+    "gradient_energy": 0.005,
+    "dx": 1.0,
+    "gravity": [
+      0.0,
+      0.0
+    ]
+  },
+  "max_abs_difference_to_scalar_reference": {
+    "phase_max_abs": 0.0,
+    "velocity_max_abs": 2.5266277321521792e-18,
+    "pressure_max_abs": 1.2165579348489934e-12
+  },
+  "comparison_tolerances": {
+    "phase_max_abs": 2e-12,
+    "velocity_max_abs": 2e-11,
+    "pressure_max_abs": 2e-09
+  },
+  "vectorized_diagnostics": {
+    "phase_mass_before": 3.2,
+    "phase_mass_after": 3.2,
+    "mixture_mass_before": 102.4,
+    "mixture_mass_after": 102.4,
+    "max_divergence": 2.4054698171964744e-19,
+    "pressure_iterations": 2,
+    "pressure_residual": 6.801872455222711e-14,
+    "min_phi": 0.18000000000698968,
+    "max_phi": 0.21999999999301034
+  },
+  "scalar_reference_diagnostics": {
+    "phase_mass_before": 3.2,
+    "phase_mass_after": 3.2,
+    "mixture_mass_before": 102.4,
+    "mixture_mass_after": 102.4,
+    "max_divergence": 1.2369630049965572e-18,
+    "pressure_iterations": 0,
+    "pressure_residual": 1.493589059175106e-20,
+    "min_phi": 0.18000000000698968,
+    "max_phi": 0.21999999999301034
+  },
+  "thermodynamic_checks": {
+    "vectorized_vs_direct_dft_free_energy_abs_error": 0.0,
+    "finite_difference_variational_derivative": 0.0016595769307403696,
+    "chemical_potential_directional_derivative": 0.001659576929220082,
+    "variational_derivative_abs_error": 1.5202875850578446e-12,
+    "cahn_hilliard_energy_rate": -8.350465147950259e-09,
+    "predicted_dissipation_rate": -8.350465147950259e-09,
+    "dissipation_identity_abs_error": 0.0,
+    "phase_only_energy_before": 0.06229742969168786,
+    "phase_only_energy_after": 0.062297429691679514,
+    "phase_only_energy_change": -8.347489366400396e-15,
+    "grid": [
+      4,
+      4
+    ],
+    "dx": 0.75,
+    "dt": 1e-06
+  },
+  "capillary_balance": {
+    "form": "periodic divergence of kappa*(|grad(phi)|^2 I - grad(phi) outer grad(phi))",
+    "max_abs_local_force": 0.0039871775049629965,
+    "net_internal_force": [
+      0.0,
+      0.0
+    ],
+    "net_force_max_abs": 0.0
+  },
+  "scope_limitations": [
+    "single one-step implementation cross-check on a 4x4 periodic grid",
+    "free-energy variation and Cahn-Hilliard dissipation identities checked on smooth 4x4 fields only",
+    "periodic capillary stress conservation checked on a nonuniform 4x4 field; interface force balance is not established",
+    "not a resolved interface, static-drop, Laplace-pressure, wetting, dam-break, or grid-convergence result",
+    "not a kinetic LBM population update or end-to-end quantum/hybrid circuit",
+    "no QPU job or physical hardware measurement"
+  ],
+  "raw_arrays": "step_4x4.npz"
+}

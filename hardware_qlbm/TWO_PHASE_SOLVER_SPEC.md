@@ -61,6 +61,15 @@ momentum balance. Omitting it would make phase diffusion inconsistent with
 mixture momentum transport. The capillary force `-phi*grad(mu)` is the
 free-energy force; it is not the old recoloring or drag impulse.
 
+For the periodic discrete momentum update, the capillary term is evaluated as
+the divergence of the Korteweg stress
+`kappa*(|grad(phi)|^2 I - grad(phi) outer grad(phi))`. In the continuum this
+differs from `-phi*grad(mu)` by a scalar gradient, which is absorbed into the
+pressure. The stress-divergence form makes the discrete domain-integrated
+internal capillary force vanish under the periodic Fourier derivative, even
+when nonlinear products alias. The 4x4 check verifies only this global
+conservation identity; it does not verify a resolved interface force balance.
+
 ## One complete discrete timestep
 
 Given `(phi^n, u^n)`:
@@ -70,8 +79,8 @@ Given `(phi^n, u^n)`:
    Cahn--Hilliard diffusion. Reject a step that leaves `[-1,1]`; never clip it.
 3. Recompute `rho^(n+1)` from the new order parameter.
 4. Form conservative advective momentum flux, including `J_rho`, viscous
-   stress divergence, capillary force, and gravity; update provisional
-   momentum and divide by `rho^(n+1)`.
+   stress divergence, conservative Korteweg capillary stress, and gravity;
+   update provisional momentum and divide by `rho^(n+1)`.
 5. Solve the variable-coefficient periodic pressure equation
    `-div((1/rho^(n+1))*grad(p^(n+1))) = -div(u*)/dt` by conjugate gradients.
    Subtract the mean pressure to fix the periodic gauge.

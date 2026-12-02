@@ -143,7 +143,12 @@ def step(
     strain_twice = grad_velocity + np.swapaxes(grad_velocity, -1, -2)
     viscous_tensor = eta[..., None, None] * strain_twice
     viscous_force = _tensor_divergence(viscous_tensor, params.dx)
-    capillary_force = -phi[..., None] * grad_mu
+    grad_phi = _gradient(phi, params.dx)
+    capillary_stress = params.gradient_energy * (
+        np.sum(grad_phi * grad_phi, axis=-1)[..., None, None] * np.eye(2)
+        - grad_phi[..., :, None] * grad_phi[..., None, :]
+    )
+    capillary_force = _tensor_divergence(capillary_stress, params.dx)
     gravity = rho[..., None] * np.asarray(params.gravity, dtype=np.float64)
     momentum = rho[..., None] * velocity
     momentum_star = momentum + params.dt * (

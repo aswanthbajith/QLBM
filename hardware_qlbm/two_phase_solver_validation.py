@@ -57,6 +57,14 @@ def run(output: Path) -> dict[str, object]:
         dx=0.75,
         dt=1e-6,
     )
+    capillary_phi = (
+        0.25
+        + 0.22 * np.sin(2.0 * np.pi * x / 4.0)
+        + 0.18 * np.cos(2.0 * np.pi * y / 4.0)
+        + 0.1 * np.sin(2.0 * np.pi * (x + y) / 4.0)
+    )
+    capillary_force = solver.capillary_force(capillary_phi, thermo_params)
+    net_capillary_force = np.sum(capillary_force, axis=(0, 1))
     epsilon = 1e-6
     finite_difference = (
         solver.free_energy(thermo_phi + epsilon * thermo_direction, thermo_params)
@@ -94,6 +102,12 @@ def run(output: Path) -> dict[str, object]:
         "dx": thermo_params.dx,
         "dt": thermo_params.dt,
     }
+    capillary_balance = {
+        "form": "periodic divergence of kappa*(|grad(phi)|^2 I - grad(phi) outer grad(phi))",
+        "max_abs_local_force": float(np.max(np.abs(capillary_force))),
+        "net_internal_force": net_capillary_force.tolist(),
+        "net_force_max_abs": float(np.max(np.abs(net_capillary_force))),
+    }
 
     errors = {
         "phase_max_abs": float(np.max(np.abs(actual.phi - expected.phi))),
@@ -112,6 +126,10 @@ def run(output: Path) -> dict[str, object]:
         raise AssertionError("Cahn-Hilliard free-energy dissipation identity failed")
     if thermodynamics["phase_only_energy_change"] >= 0.0:
         raise AssertionError("small phase-only Cahn-Hilliard step did not lower free energy")
+    if capillary_balance["max_abs_local_force"] <= 1e-8:
+        raise AssertionError("periodic capillary-force check did not exercise a nonuniform force")
+    if capillary_balance["net_force_max_abs"] > 2e-15:
+        raise AssertionError("periodic capillary stress did not conserve total momentum")
     if actual_diagnostics.max_divergence > 1e-9:
         raise AssertionError("pressure projection did not produce a divergence-free velocity")
     if abs(actual_diagnostics.phase_mass_after - actual_diagnostics.phase_mass_before) > 1e-10:
@@ -133,6 +151,8 @@ def run(output: Path) -> dict[str, object]:
         thermodynamic_phi=thermo_phi,
         thermodynamic_chemical_potential=chemical_potential,
         thermodynamic_phase_rhs=ch_rhs,
+        capillary_phi=capillary_phi,
+        capillary_force=capillary_force,
     )
     report: dict[str, object] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -155,9 +175,11 @@ def run(output: Path) -> dict[str, object]:
         "vectorized_diagnostics": actual_diagnostics.__dict__,
         "scalar_reference_diagnostics": expected_diagnostics.__dict__,
         "thermodynamic_checks": thermodynamics,
+        "capillary_balance": capillary_balance,
         "scope_limitations": [
             "single one-step implementation cross-check on a 4x4 periodic grid",
             "free-energy variation and Cahn-Hilliard dissipation identities checked on smooth 4x4 fields only",
+            "periodic capillary stress conservation checked on a nonuniform 4x4 field; interface force balance is not established",
             "not a resolved interface, static-drop, Laplace-pressure, wetting, dam-break, or grid-convergence result",
             "not a kinetic LBM population update or end-to-end quantum/hybrid circuit",
             "no QPU job or physical hardware measurement",
@@ -167,7 +189,7 @@ def run(output: Path) -> dict[str, object]:
     (output / "validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
         "# 4x4 NSCH timestep and thermodynamic checks\n\n"
-        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step, the independent direct-DFT/dense-solve oracle, and the smooth field used for free-energy checks. `validation.json` records model parameters, numerical differences, solver residuals, the finite-difference variational derivative, and the Cahn-Hilliard dissipation identity. These checks do not resolve an interface, establish Laplace pressure, or constitute a QPU result.\n",
+        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step, the independent direct-DFT/dense-solve oracle, the smooth field used for free-energy checks, and a nonuniform field used for the capillary-force balance. `validation.json` records model parameters, numerical differences, solver residuals, the finite-difference variational derivative, the Cahn-Hilliard dissipation identity, and the net periodic Korteweg force. These checks do not resolve an interface, establish Laplace pressure, or constitute a QPU result.\n",
         encoding="utf-8",
     )
     return report
@@ -189,6 +211,7 @@ def main() -> None:
             - report["vectorized_diagnostics"]["mixture_mass_before"]
         ),
         "thermodynamic_checks": report["thermodynamic_checks"],
+        "capillary_balance": report["capillary_balance"],
     }, indent=2))
 
 
