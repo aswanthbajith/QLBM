@@ -325,6 +325,25 @@ for the pressure drift in these cases, but does not identify which part of the
 discrete force/collision update causes it or prove the full interface shape is
 stationary.
 
+## High-density static-drop pressure resolution sensitivity
+
+The nominal `833.33:1` material pair (resolved ratio about `799.93:1`) was
+repeated on 64², 96², and 128² grids with geometrically similar drops. Bulk and
+gradient energies were scaled to keep the analytical surface tension and
+radius/interface-width ratio fixed. After 200 steps, relative errors against
+the measured discrete planar `sigma/R` reference were `13.67%`, `9.92%`, and
+`2.96%`; initialized-to-final pressure-jump drift was `11.83%`, `7.62%`, and
+`0.62%`. All three cases remained bounded, conserved phase and mixture mass,
+and had maximum speed below `2.4e-6`. The 128² case passes the declared 5%
+Laplace-pressure tolerance for this one material pair and drop geometry. The
+64²/96² failures remain part of the result.
+
+This is resolution-sensitivity evidence with fixed lattice time/space mapping,
+not a formal continuum convergence order. It does not validate capillary-driven
+flow, arbitrary drop radii, dynamic high-density stability, or wetting. Raw
+fields and metrics are in
+`increment_results/two_phase_lbm_pressure_resolution/two-phase-lbm-pressure-resolution-20261202T045038Z/`.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the

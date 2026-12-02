@@ -1,0 +1,3 @@
+# High-density static-drop pressure resolution sensitivity
+
+A nominal 833.33:1 density pair is tested on 64², 96², and 128² grids with geometrically similar radius-12 drops at each resolution. Bulk and gradient free-energy parameters are rescaled to hold analytical surface tension and radius/interface-width ratio fixed. Each pressure-balanced drop evolves for 200 periodic SRT-LBM steps. Reports include resolved density ratio, initial and final physical pressure jumps, discrete planar `sigma/R`, radial-shell crossing, mass, phase bounds, and spurious velocity. This is a resolution sensitivity study, not formal continuum convergence, capillary-driven flow, or physical QPU evidence. Raw fields are in `pressure_resolution_fields.npz`.

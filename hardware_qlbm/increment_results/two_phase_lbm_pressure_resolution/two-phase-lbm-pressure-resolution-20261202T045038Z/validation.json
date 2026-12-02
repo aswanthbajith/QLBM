@@ -1,0 +1,260 @@
+{
+  "generated_at_utc": "2026-12-02T04:52:10.798618+00:00",
+  "status": "bounded static drops; pressure error decreases with interface resolution but the declared 5% gate is not met at every resolution",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "purpose": "measure high-density static-drop Laplace pressure and pressure drift under geometrically similar interface refinement",
+  "interpretation_limit": "resolution-sensitivity experiment, not formal continuum convergence; dt/dx scaling and collision model are fixed",
+  "steps_per_case": 200,
+  "relative_laplace_pressure_errors": [
+    0.13665691592338486,
+    0.09916358103343113,
+    0.029591495142173886
+  ],
+  "pressure_error_strictly_decreases": true,
+  "pressure_gates_passed_by_resolution": [
+    false,
+    false,
+    true
+  ],
+  "all_stability_gates_passed": true,
+  "cases": [
+    {
+      "resolution_factor": 1,
+      "grid": [
+        64,
+        64
+      ],
+      "drop_radius_lattice": 12.0,
+      "interface_width_lattice": 2.5495097567963922,
+      "bulk_energy": 0.01,
+      "gradient_energy": 0.0325,
+      "analytical_surface_tension": 0.016996731711975955,
+      "discrete_planar_surface_tension": 0.016159370945658426,
+      "nominal_density_ratio": 833.3333333333334,
+      "initially_resolved_density_ratio": 799.9332450161845,
+      "final_resolved_density_ratio": 799.6549123057162,
+      "phase_amplitude": 0.9999,
+      "steps": 200,
+      "initial_pressure_jump": 0.0013687446704217243,
+      "final_pressure_jump": 0.0015306383951961715,
+      "pressure_jump_change": 0.00016189372477444725,
+      "relative_pressure_jump_change_from_initial": 0.11827898093262794,
+      "discrete_laplace_pressure_sigma_over_R": 0.0013466142454715356,
+      "relative_laplace_pressure_error": 0.13665691592338486,
+      "radial_mean_zero_crossing_initial": 11.6665912105329,
+      "radial_mean_zero_crossing_final": 11.666576549708257,
+      "radial_mean_zero_crossing_shift": -1.4660824643186743e-05,
+      "phase_mass_error": 0.0,
+      "mixture_mass_error": 0.0,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 1.1641532182693481e-10,
+      "maximum_speed": 2.389771527510518e-06,
+      "maximum_mach": 4.139205704129702e-06,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "late_pressure_jump_relative_spread": 0.10130767812783358,
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "pressure_jump": 0.0013836489712552714,
+          "max_speed": 6.10032536604918e-07,
+          "min_phi": -0.99990009687643,
+          "max_phi": 0.9997365045540768
+        },
+        {
+          "step": 100.0,
+          "pressure_jump": 0.0014104743374500324,
+          "max_speed": 6.987838667975295e-07,
+          "min_phi": -0.9998996965949913,
+          "max_phi": 0.9997361586230024
+        },
+        {
+          "step": 150.0,
+          "pressure_jump": 0.0014789217545397965,
+          "max_speed": 6.582275000862111e-07,
+          "min_phi": -0.999899368330988,
+          "max_phi": 0.999736020073015
+        },
+        {
+          "step": 200.0,
+          "pressure_jump": 0.0015306383951961715,
+          "max_speed": 6.243415328520948e-07,
+          "min_phi": -0.9998991300517436,
+          "max_phi": 0.999735828775968
+        }
+      ],
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-6": true,
+        "spurious_speed_below_2e-5": true,
+        "pressure_jump_within_5pct_of_discrete_sigma_over_R": false
+      }
+    },
+    {
+      "resolution_factor": 1.5,
+      "grid": [
+        96,
+        96
+      ],
+      "drop_radius_lattice": 18.0,
+      "interface_width_lattice": 3.824264635194589,
+      "bulk_energy": 0.006666666666666667,
+      "gradient_energy": 0.04875,
+      "analytical_surface_tension": 0.016996731711975955,
+      "discrete_planar_surface_tension": 0.016515878609351952,
+      "nominal_density_ratio": 833.3333333333334,
+      "initially_resolved_density_ratio": 799.9332450162198,
+      "final_resolved_density_ratio": 799.9573198026806,
+      "phase_amplitude": 0.9999,
+      "steps": 200,
+      "initial_pressure_jump": 0.0009371068616924662,
+      "final_pressure_jump": 0.0010085362375649297,
+      "pressure_jump_change": 7.14293758724635e-05,
+      "relative_pressure_jump_change_from_initial": 0.0762232983156885,
+      "discrete_laplace_pressure_sigma_over_R": 0.000917548811630664,
+      "relative_laplace_pressure_error": 0.09916358103343113,
+      "radial_mean_zero_crossing_initial": 17.606828351465705,
+      "radial_mean_zero_crossing_final": 17.606821262972094,
+      "radial_mean_zero_crossing_shift": -7.0884936107518115e-06,
+      "phase_mass_error": -9.094947017729282e-13,
+      "mixture_mass_error": -2.3283064365386963e-10,
+      "maximum_step_phase_mass_error": 1.8189894035458565e-12,
+      "maximum_step_mixture_mass_error": 2.3283064365386963e-10,
+      "maximum_speed": 7.931639797639355e-07,
+      "maximum_mach": 1.3738003116846693e-06,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.00016990598580286778,
+        "max_unbalanced_force": 6.654341242547377e-07,
+        "max_unbalanced_force_divergence": 5.881772790577031e-08,
+        "pressure_mean": -5.568238520396201e-05
+      },
+      "late_pressure_jump_relative_spread": 0.0658488416289697,
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "pressure_jump": 0.0010094653130975017,
+          "max_speed": 3.95339860314846e-07,
+          "min_phi": -0.9999001944412986,
+          "max_phi": 0.9997366774672004
+        },
+        {
+          "step": 100.0,
+          "pressure_jump": 0.0009450715526809998,
+          "max_speed": 2.6755013295754993e-07,
+          "min_phi": -0.9999002046978522,
+          "max_phi": 0.9997360675132251
+        },
+        {
+          "step": 150.0,
+          "pressure_jump": 0.0009485377206910062,
+          "max_speed": 2.5576703890159777e-07,
+          "min_phi": -0.9999000369252453,
+          "max_phi": 0.9997357156813615
+        },
+        {
+          "step": 200.0,
+          "pressure_jump": 0.0010085362375649297,
+          "max_speed": 1.910818515623461e-07,
+          "min_phi": -0.9999000768775768,
+          "max_phi": 0.9997355623213888
+        }
+      ],
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-6": true,
+        "spurious_speed_below_2e-5": true,
+        "pressure_jump_within_5pct_of_discrete_sigma_over_R": false
+      }
+    },
+    {
+      "resolution_factor": 2,
+      "grid": [
+        128,
+        128
+      ],
+      "drop_radius_lattice": 24.0,
+      "interface_width_lattice": 5.0990195135927845,
+      "bulk_energy": 0.005,
+      "gradient_energy": 0.065,
+      "analytical_surface_tension": 0.016996731711975955,
+      "discrete_planar_surface_tension": 0.016646212394344415,
+      "nominal_density_ratio": 833.3333333333334,
+      "initially_resolved_density_ratio": 799.9332450162199,
+      "final_resolved_density_ratio": 799.9496488908082,
+      "phase_amplitude": 0.9999,
+      "steps": 200,
+      "initial_pressure_jump": 0.0007097016817504985,
+      "final_pressure_jump": 0.0007141166128144689,
+      "pressure_jump_change": 4.41493106397039e-06,
+      "relative_pressure_jump_change_from_initial": 0.00622082654937613,
+      "discrete_laplace_pressure_sigma_over_R": 0.000693592183097684,
+      "relative_laplace_pressure_error": 0.029591495142173886,
+      "radial_mean_zero_crossing_initial": 23.626278598717676,
+      "radial_mean_zero_crossing_final": 23.626274409207316,
+      "radial_mean_zero_crossing_shift": -4.189510359964288e-06,
+      "phase_mass_error": -3.637978807091713e-12,
+      "mixture_mass_error": -1.862645149230957e-09,
+      "maximum_step_phase_mass_error": 3.637978807091713e-12,
+      "maximum_step_mixture_mass_error": 4.656612873077393e-10,
+      "maximum_speed": 3.4811539859056726e-07,
+      "maximum_mach": 6.029535572559536e-07,
+      "initial_pressure_balance": {
+        "max_capillary_force": 9.908837584555982e-05,
+        "max_unbalanced_force": 1.4253458616340685e-07,
+        "max_unbalanced_force_divergence": 1.0147625134983047e-08,
+        "pressure_mean": -4.1880264433285326e-05
+      },
+      "late_pressure_jump_relative_spread": 0.05648920370054938,
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "pressure_jump": 0.0007539113762767219,
+          "max_speed": 2.47358378735976e-07,
+          "min_phi": -0.9999002004471927,
+          "max_phi": 0.9997365670853995
+        },
+        {
+          "step": 100.0,
+          "pressure_jump": 0.0007127148653170555,
+          "max_speed": 1.3201888645978086e-07,
+          "min_phi": -0.9999000464906851,
+          "max_phi": 0.9997360773862979
+        },
+        {
+          "step": 150.0,
+          "pressure_jump": 0.0007363817117690473,
+          "max_speed": 1.2674667662696921e-07,
+          "min_phi": -0.9999000872174317,
+          "max_phi": 0.9997357892262008
+        },
+        {
+          "step": 200.0,
+          "pressure_jump": 0.0007141166128144689,
+          "max_speed": 1.282670670938078e-07,
+          "min_phi": -0.9999000531456731,
+          "max_phi": 0.9997353478406646
+        }
+      ],
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-6": true,
+        "spurious_speed_below_2e-5": true,
+        "pressure_jump_within_5pct_of_discrete_sigma_over_R": true
+      }
+    }
+  ],
+  "limitations": [
+    "one material density pair (1000, 1.2), with resolved contrast below nominal because bulk phase amplitude is 0.9999",
+    "periodic static circular drops only; no capillary-driven flow, wetting, or dam-break comparison",
+    "pressure jump is averaged over radial masks separated from the diffuse interface by three interface widths",
+    "no Qiskit circuit, finite-shot simulator, noisy backend, or physical QPU result"
+  ],
+  "raw_arrays": "pressure_resolution_fields.npz"
+}
