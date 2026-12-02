@@ -1,0 +1,3 @@
+# Bounded D2Q9 high-contrast capillary response
+
+The strict-SRT D2Q9 model completed a 200-step 64x64 weak-ellipse run and a pressure-balanced circular control without clipping or global projection. The material density ratio is nominally 833.3:1, but the 0.99 bulk phase amplitude gives a measured initial effective ratio of 160.627:1. The ellipse's aspect ratio and free energy decreased slightly; the circle remained close to round. This is a bounded scoped response, not validation of the nominal 833:1 dynamic case: the 0.9999-amplitude probe still fails, no grid refinement or independent transient oracle is present, and no QPU was used. Full settings, probes, gates, histories, and fields are in `validation.json` and `high_density_capillary_fields.npz`.

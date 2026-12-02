@@ -456,6 +456,33 @@ python3 two_phase_lbm_high_density_capillary_probe.py. The last completed
 fields and exception reports are in
 increment_results/two_phase_lbm_high_density_capillary_probe/two-phase-lbm-capillary-probe-20261202T061417Z/.
 
+## Bounded capillary response at reduced effective density contrast
+
+A separate 64² strict-SRT run completes 200 steps for an ellipse released
+from rest, with a matched pressure-balanced circular control. The material
+parameters imply a nominal liquid-to-gas density ratio of 833.33:1. The
+successful initial phase amplitude is 0.99, however, so the realized initial
+effective density ratio is only 160.63:1. The ellipse aspect ratio decreases
+from 1.083333 to 1.076868 and the stated discrete free energy decreases by
+`6.15e-5`; phase-mass error is zero and relative global-momentum error is
+`4.96e-18`. Maximum Mach is `0.001285` and maximum divergence is
+`1.75e-4`. The pressure-balanced circle remains at aspect ratio 1.00000271
+with maximum speed `1.34e-4`.
+
+One step on the same 64² ellipse agrees with the independent scalar-loop
+implementation within `1.85e-19` for flow populations and `4.45e-16` for
+phase populations. This is a same-equation implementation check, not an
+independent dynamic hydrodynamic oracle. A short sensitivity scan shows that
+the near-pure `0.9999` phase amplitude (effective ratio `799.93:1`) fails after
+16 steps; amplitude `0.999` (effective ratio `588.10:1`) fails after 23. Six
+phase-relaxation settings at fixed mobility all fail after 14–16 steps at the
+`0.9999` amplitude. Reducing amplitude to 0.99 completes 200 steps but also
+reduces the realized contrast. The study has one grid and one parameter set;
+it is not a resolution-convergence result or a validated nominal-833:1 dynamic
+case. Reproduce it with `python3 two_phase_lbm_high_density_capillary_validation.py`.
+The report and fields are in
+`increment_results/two_phase_lbm_capillary_contrast/two-phase-lbm-capillary-contrast-20261202T090155Z/`.
+
 ## Optional global phase-bound projection experiment
 
 The strict D2Q9 timestep still rejects an out-of-range order parameter by
@@ -629,9 +656,10 @@ backend at density ratio 1:1. The kinetic D2Q9 backend also has bounded
 static-drop evidence through a resolved density ratio near 800, but pressure
 accuracy degrades at high contrast and no interface grid convergence is shown.
 There is one equal-density kinetic shape-relaxation case and an exploratory
-high-density continuum shape response. Neither backend has a quantitative,
-independently referenced capillary transient; wall wetting and dam-break
-validation remain open.
+high-density continuum shape response. The kinetic model also has one bounded
+200-step capillary response at effective density ratio 160.6:1, but not at the
+near-pure effective ratio near 800:1 and not against an independent transient
+oracle. Wall wetting and dam-break validation remain open.
 
 ## Current validation
 
@@ -651,7 +679,10 @@ projected 64² kinetic capillary trajectory. The continuum interface evidence is
 described in the preceding section. Run them from
 `hardware_qlbm` with
 `python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py test_two_phase_interface.py test_two_phase_hybrid_sampling.py test_two_phase_quantum_streaming.py -v`.
-The recorded run completed 42 tests. Run
+The recorded base-model run completed 42 tests before the run-interface
+addition. The focused run including `test_two_phase_solver_runner.py`
+completed 55 tests with one optional-Qiskit skip; the same runner test file
+completed all four checks in the isolated Qiskit environment. Run
 `python3 two_phase_lbm_conservative_bounds_validation.py` for the optional
 projection experiment. In the Qiskit 2.6.2 environment, run
 `python3 two_phase_qiskit_projection_sampling_validation.py` to reproduce the
@@ -674,7 +705,10 @@ high-density translating-drop check, and run
 `python3 two_phase_solver_capillary_relaxation_validation.py` for the
 qualitative high-density continuum capillary shape-response check. Run
 `python3 two_phase_lbm_high_density_capillary_probe.py` to reproduce the
-exploratory D2Q9 high-density failure probe. The scripts
+exploratory D2Q9 high-density failure probe and
+`python3 two_phase_lbm_high_density_capillary_validation.py` for the reduced-
+effective-contrast capillary response, circular control, sensitivity probes,
+and scalar implementation check. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`
@@ -698,6 +732,62 @@ at 64². The continuum interface check establishes static capillary balance
 under grid refinement; the kinetic interface checks remain at one lattice
 spacing and include a documented high-contrast pressure-accuracy failure.
 Neither is a dam-break benchmark.
+
+## Reproducible local run interface
+
+`two_phase_solver_runner.py` provides one timestep loop around the existing
+two-distribution D2Q9 model. Its `run_solver` entry point accepts an initialized
+population state, model parameters, a step count, and one explicit mode:
+
+- `classical`: vectorized BGK collision, force update, and periodic streaming.
+- `logical_exact`: the same classical collision and force update, direct
+  classically known amplitude loading, reversible logical streaming, and
+  exact signed-probability decode using NumPy.
+- `qiskit_sampled`: the same hybrid split with ideal Qiskit Statevector
+  probabilities, finite-shot sampling, classical reconstruction, and
+  feedback. It does not use a backend, noise model, or physical QPU.
+
+Each result contains the final populations, per-step conservation/stability
+diagnostics, model parameters, and a resource/execution report. The report
+states that collision and force evaluation remain classical; it includes
+logical qubits, statevector dimension and complex128 memory lower bound where
+applicable, logical streaming operations, shot and measurement-bit totals,
+and explicit `physical_qpu_jobs=0`, `backend_target=null`,
+`noise_model=null`, and `quantum_advantage_claimed=false` fields. General
+population state-preparation cost is intentionally marked unestimated; direct
+loading from a classically known field is not a scalable preparation
+algorithm. `run_independent_reference` advances the separately written
+scalar-loop implementation, capped at 16 cells by default. `compare_states`
+reports max errors in populations and macroscopic fields and requires matching
+step indices.
+
+Example, run from `hardware_qlbm/`:
+
+```python
+import numpy as np
+import two_phase_lbm as lbm
+from two_phase_solver_runner import (
+    compare_states,
+    run_independent_reference,
+    run_solver,
+)
+
+params = lbm.LBMParameters()
+phi = np.full((4, 4), 0.2)
+velocity = np.zeros((4, 4, 2))
+initial = lbm.initialize(phi, velocity, params=params)
+
+result = run_solver(initial, params, steps=10, mode="classical")
+reference = run_independent_reference(initial, params, steps=10)
+print(compare_states(result.state, reference.state, params))
+print(result.report["resources"])
+```
+
+This API makes the existing timestep runnable and its execution boundary
+auditable; it does not close the high-density dynamic-stability or independent
+physical-validation gaps described above. A successful scalar comparison
+verifies implementation agreement for the same discrete model, not agreement
+with an independent hydrodynamic solution.
 
 ## Quantum and hybrid boundary
 

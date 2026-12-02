@@ -1,0 +1,404 @@
+{
+  "generated_at_utc": "2026-12-02T09:02:53.381727+00:00",
+  "status": "bounded 200-step strict-SRT capillary response only at measured effective density ratio about 161; nominal 833:1 case remains outside the demonstrated dynamic range",
+  "execution": "classical NumPy D2Q9; no quantum simulator, backend, noise model, or QPU",
+  "model": "two-distribution D2Q9 Cahn-Hilliard phase-field LBM with SRT collision, variable-density/viscosity force corrections, periodic streaming, no clipping, no global phase projection, and no profile/flux correction",
+  "parameters": {
+    "rho_liquid": 1.0,
+    "rho_gas": 0.0012,
+    "nominal_material_density_ratio": 833.3333333333334,
+    "dynamic_viscosity_liquid": 0.1,
+    "dynamic_viscosity_gas": 0.00011999999999999999,
+    "kinematic_viscosity_bulk": 0.1,
+    "mobility": 1e-06,
+    "phase_coupling": 9.999999999999999e-06,
+    "tau_phase": 0.8,
+    "bulk_energy": 0.001,
+    "gradient_energy": 0.00325,
+    "interface_scale_sqrt_2kappa_over_A": 2.5495097567963922,
+    "grid": [
+      64,
+      64
+    ],
+    "requested_steps": 200,
+    "phase_amplitude": 0.99,
+    "ellipse_radius": 12.0,
+    "ellipse_parameter": 0.04
+  },
+  "resolved_initial_effective_density_ratio": 160.62726997485936,
+  "pressure_balanced_circle_initialization": {
+    "max_capillary_force": 3.413987808622399e-05,
+    "max_unbalanced_force": 2.1942378256736203e-06,
+    "max_unbalanced_force_divergence": 1.2638920909229286e-06
+  },
+  "ellipse": {
+    "label": "ellipse",
+    "requested_steps": 200,
+    "completed_steps": 200,
+    "failure": null,
+    "grid": [
+      64,
+      64
+    ],
+    "phase_amplitude": 0.99,
+    "nominal_material_density_ratio": 833.3333333333334,
+    "initial_effective_density_ratio": 160.62726997485933,
+    "initial_aspect_ratio": 1.0833329459044256,
+    "final_aspect_ratio": 1.0768681715733606,
+    "initial_free_energy": 0.1260134543468258,
+    "final_free_energy": 0.1259519749901625,
+    "free_energy_change": -6.147935666328541e-05,
+    "phase_mass_error": 0.0,
+    "maximum_step_phase_mass_error": 4.547473508864641e-13,
+    "initial_momentum": [
+      5.026062880898687e-20,
+      9.241771716420503e-20
+    ],
+    "final_momentum": [
+      5.007076449016186e-18,
+      -3.831765295141641e-19
+    ],
+    "relative_global_momentum_error": 4.956815820207199e-18,
+    "maximum_speed": 0.0007416618490638287,
+    "maximum_mach": 0.0012845960046140314,
+    "maximum_divergence": 0.00017505798791616495,
+    "maximum_step_momentum_residual": 8.650382207349666e-17,
+    "final_phase_range": [
+      -0.9905417374100838,
+      0.9905366677794306
+    ],
+    "history": [
+      {
+        "step": 25,
+        "aspect_ratio": 1.0833217406529159,
+        "free_energy": 0.12597631373139231,
+        "max_speed": 0.00032053644460115896,
+        "phase_range": [
+          -0.9899999999759248,
+          0.9910854062932605
+        ]
+      },
+      {
+        "step": 50,
+        "aspect_ratio": 1.0838920908267193,
+        "free_energy": 0.12600155129316118,
+        "max_speed": 0.0004976859602024491,
+        "phase_range": [
+          -0.9903151553112989,
+          0.9898436710902697
+        ]
+      },
+      {
+        "step": 100,
+        "aspect_ratio": 1.0813384525515748,
+        "free_energy": 0.1259853178261394,
+        "max_speed": 0.0005834008304430857,
+        "phase_range": [
+          -0.9904858274014241,
+          0.9900600520317389
+        ]
+      },
+      {
+        "step": 200,
+        "aspect_ratio": 1.0768681715733606,
+        "free_energy": 0.1259519749901625,
+        "max_speed": 0.0005466063875582953,
+        "phase_range": [
+          -0.9905417374100838,
+          0.9905366677794306
+        ]
+      }
+    ],
+    "gates": {
+      "completed_requested_horizon": true,
+      "phase_bounded": true,
+      "phase_mass_error_below_1e-8": true,
+      "maximum_mach_below_0p05": true,
+      "maximum_global_momentum_error_below_1e-8": true,
+      "aspect_ratio_decreased_by_more_than_1e-4": true,
+      "free_energy_decreased": true
+    }
+  },
+  "circle_control": {
+    "label": "circle_control",
+    "requested_steps": 200,
+    "completed_steps": 200,
+    "failure": null,
+    "grid": [
+      64,
+      64
+    ],
+    "phase_amplitude": 0.99,
+    "nominal_material_density_ratio": 833.3333333333334,
+    "initial_effective_density_ratio": 160.62726996503898,
+    "initial_aspect_ratio": 1.000000000000239,
+    "final_aspect_ratio": 1.0000027088337957,
+    "initial_free_energy": 0.12594399487222985,
+    "final_free_energy": 0.12594880107038214,
+    "free_energy_change": 4.806198152296215e-06,
+    "phase_mass_error": -4.547473508864641e-13,
+    "maximum_step_phase_mass_error": 9.094947017729282e-13,
+    "initial_momentum": [
+      -9.279560082361655e-20,
+      3.930818064245724e-20
+    ],
+    "final_momentum": [
+      -2.6348581098345616e-17,
+      -1.2688593254538822e-17
+    ],
+    "relative_global_momentum_error": 2.6255785497522e-17,
+    "maximum_speed": 0.00013414887421535208,
+    "maximum_mach": 0.0002323526659191563,
+    "maximum_divergence": 5.3406376539194244e-05,
+    "maximum_step_momentum_residual": 5.280965875999844e-18,
+    "final_phase_range": [
+      -0.9899738964574033,
+      0.9898728125589268
+    ],
+    "history": [
+      {
+        "step": 25,
+        "aspect_ratio": 1.0000001155929237,
+        "free_energy": 0.12594249850057154,
+        "max_speed": 9.099679612694908e-05,
+        "phase_range": [
+          -0.9900058307805315,
+          0.9898823300643166
+        ]
+      },
+      {
+        "step": 50,
+        "aspect_ratio": 1.0000004426796243,
+        "free_energy": 0.12594437656554924,
+        "max_speed": 0.0001157432775898989,
+        "phase_range": [
+          -0.9900052079221195,
+          0.9898398909007196
+        ]
+      },
+      {
+        "step": 100,
+        "aspect_ratio": 1.0000008279753836,
+        "free_energy": 0.1259455833275659,
+        "max_speed": 4.747963477357901e-05,
+        "phase_range": [
+          -0.9900320658916011,
+          0.9898411115647117
+        ]
+      },
+      {
+        "step": 200,
+        "aspect_ratio": 1.0000027088337957,
+        "free_energy": 0.12594880107038214,
+        "max_speed": 4.145902593195689e-05,
+        "phase_range": [
+          -0.9899738964574033,
+          0.9898728125589268
+        ]
+      }
+    ],
+    "gates": {
+      "completed_requested_horizon": true,
+      "phase_bounded": true,
+      "phase_mass_error_below_1e-8": true,
+      "maximum_mach_below_0p05": true,
+      "maximum_global_momentum_error_below_1e-8": true,
+      "circular_aspect_error_below_0p005": true,
+      "maximum_speed_below_2e-4": true
+    }
+  },
+  "sensitivity_probes": {
+    "question": "Does phase relaxation control or a slightly reduced bulk amplitude extend the strict-SRT phase-bound horizon?",
+    "mobility_fixed": 1e-06,
+    "phase_relaxation_sensitivity": [
+      {
+        "label": "phase_coupling=1*mobility",
+        "requested_steps": 25,
+        "completed_steps": 14,
+        "failure": {
+          "attempted_step": 15,
+          "last_completed_step": 14,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999879634,
+          0.999961205718871
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 1,
+        "tau_phase": 3.5
+      },
+      {
+        "label": "phase_coupling=2*mobility",
+        "requested_steps": 25,
+        "completed_steps": 15,
+        "failure": {
+          "attempted_step": 16,
+          "last_completed_step": 15,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999911115,
+          0.9999783365290302
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 2,
+        "tau_phase": 2.0
+      },
+      {
+        "label": "phase_coupling=5*mobility",
+        "requested_steps": 25,
+        "completed_steps": 15,
+        "failure": {
+          "attempted_step": 16,
+          "last_completed_step": 15,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999914011,
+          0.9999165609006786
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 5,
+        "tau_phase": 1.1
+      },
+      {
+        "label": "phase_coupling=10*mobility",
+        "requested_steps": 25,
+        "completed_steps": 16,
+        "failure": {
+          "attempted_step": 17,
+          "last_completed_step": 16,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999913998,
+          0.999987842757924
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 10,
+        "tau_phase": 0.8
+      },
+      {
+        "label": "phase_coupling=20*mobility",
+        "requested_steps": 25,
+        "completed_steps": 16,
+        "failure": {
+          "attempted_step": 17,
+          "last_completed_step": 16,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999912662,
+          0.9999827453222433
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 20,
+        "tau_phase": 0.65
+      },
+      {
+        "label": "phase_coupling=50*mobility",
+        "requested_steps": 25,
+        "completed_steps": 16,
+        "failure": {
+          "attempted_step": 17,
+          "last_completed_step": 16,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9999000362188869,
+          0.9999801585941512
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_coupling_over_mobility": 50,
+        "tau_phase": 0.56
+      }
+    ],
+    "initial_amplitude_sensitivity": [
+      {
+        "label": "phase_amplitude=0.9999",
+        "requested_steps": 25,
+        "completed_steps": 16,
+        "failure": {
+          "attempted_step": 17,
+          "last_completed_step": 16,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9998999999913998,
+          0.999987842757924
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_amplitude": 0.9999,
+        "initial_effective_density_ratio": 799.9332452609834
+      },
+      {
+        "label": "phase_amplitude=0.999",
+        "requested_steps": 25,
+        "completed_steps": 23,
+        "failure": {
+          "attempted_step": 24,
+          "last_completed_step": 23,
+          "exception_type": "ValueError",
+          "message": "phase populations reconstruct phi outside [-1, 1]"
+        },
+        "final_phase_range": [
+          -0.9989999999856578,
+          0.9999851569933201
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_amplitude": 0.999,
+        "initial_effective_density_ratio": 588.1011973914501
+      },
+      {
+        "label": "phase_amplitude=0.99",
+        "requested_steps": 25,
+        "completed_steps": 25,
+        "failure": null,
+        "final_phase_range": [
+          -0.9899999999759248,
+          0.9910854062932605
+        ],
+        "bounded_at_last_completed_step": true,
+        "phase_amplitude": 0.99,
+        "initial_effective_density_ratio": 160.62726997485936
+      }
+    ],
+    "interpretation": [
+      "phase_coupling was varied while the mobility parameter was held fixed; this changes tau_phase but is not claimed to change the target Cahn-Hilliard mobility",
+      "reducing the bulk phase amplitude also reduces the realized density contrast and is not an equivalent high-density case"
+    ]
+  },
+  "independent_scalar_implementation_check": {
+    "steps_compared": 1,
+    "grid": [
+      64,
+      64
+    ],
+    "reference_max_cells_explicitly_raised_to": 4096,
+    "flow_population_max_abs_error": 1.8465318250143747e-19,
+    "phase_population_max_abs_error": 4.440892098500626e-16,
+    "implementation_agreement_gate_2e-12": true,
+    "interpretation": "same discrete SRT model implemented with independent scalar loops; this is a code-path check, not an independent hydrodynamic transient oracle"
+  },
+  "gates": {
+    "ellipse_all_gates_pass": true,
+    "circle_control_all_gates_pass": true,
+    "scalar_reference_implementation_check_passes": true
+  },
+  "scope_limitations": [
+    "phase amplitude 0.99 yields resolved effective density ratio about 160.6 despite nominal material ratio 833.3",
+    "one grid, one ellipse and circle control, one parameter set, and one 200-step horizon; no spatial convergence study",
+    "only the first step of the 64x64 ellipse was compared to the scalar implementation; this is not an independent transient hydrodynamic reference",
+    "the 0.9999-amplitude nominal-833:1 ellipse still fails phase bounds within 25 steps for all scanned phase-relaxation settings",
+    "no wetting, dam-break, water-air calibration, noisy device model, backend target, or physical QPU execution"
+  ],
+  "raw_arrays": "high_density_capillary_fields.npz"
+}

@@ -119,10 +119,28 @@ separate preparation. A ten-step finite-shot Statevector experiment also feeds
 phase mass and flow moments, while maximum order-parameter error reaches 0.055
 against the deterministic run. This remains ideal simulator sampling of one
 4×4 case. The shear-wave result validates bulk viscosity only; it does not
-validate interface dynamics. Wall/wetting, spatial convergence of the kinetic
-drop, high-density stability, dynamic-interface validation, noisy-device
-simulation, and physical QPU results remain open. The previous D1Q3 and
-reduced D2Q9 quantum artifacts remain separate experiments.
+validate interface dynamics. A separate 200-step 64² capillary relaxation
+with a circular control now passes for the kinetic solver at a measured
+effective density ratio of 160.6:1. The material pair is nominally 833.3:1,
+but this bounded run uses phase amplitude 0.99; the near-pure effective-800:1
+case still fails after 16 steps. This is one grid and has no independent
+transient oracle or convergence study. Reproduce the response and parameter
+probes with `python3 two_phase_lbm_high_density_capillary_validation.py`.
+Wall/wetting, high-contrast dynamic accuracy and convergence, full dynamic
+interface validation, noisy-device simulation, and physical QPU results remain
+open. The previous D1Q3 and reduced D2Q9 quantum artifacts remain separate
+experiments.
+
+`two_phase_solver_runner.py` exposes reusable full-timestep loops in
+`classical`, `logical_exact`, and optional ideal `qiskit_sampled` modes, plus a
+separate scalar-reference runner and population/macroscopic comparison. Its
+per-run report records parameters, diagnostics, logical state size, shots and
+measurement bits, and states explicitly that no physical QPU job, device
+target, or noise model was used. Usage and the execution boundary are in
+[`TWO_PHASE_SOLVER_SPEC.md`](TWO_PHASE_SOLVER_SPEC.md). Focused orchestration
+checks run with `python3 -m unittest test_two_phase_solver_runner.py -v` from
+this directory. Passing these checks verifies implementation agreement for
+the discrete update, not high-density dynamic-flow accuracy.
 
 ## Signed two-distribution logical periodic streaming
 
