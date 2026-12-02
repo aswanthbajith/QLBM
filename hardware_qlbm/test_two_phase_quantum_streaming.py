@@ -91,6 +91,28 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
             places=10,
         )
 
+    def test_exact_logical_hybrid_applies_conservative_phase_bounds_policy(self):
+        params = lbm.LBMParameters(phase_bounds_policy="mass_conservative_l2")
+        phi = np.full((4, 4), 0.99, dtype=np.float64)
+        velocity = np.zeros((4, 4, 2), dtype=np.float64)
+        state = lbm.initialize(phi, velocity, params=params)
+        phase = state.phase.copy()
+        phase[1, 1, 3] += 2.0
+        phase[1, 1, 0] -= 2.0
+        state = lbm.LBMState(state.flow, phase)
+
+        expected, expected_diagnostics = lbm_reference.step(state, params)
+        hybrid, hybrid_diagnostics = transport.logical_hybrid_step_exact(
+            state, params
+        )
+
+        self.assertTrue(expected_diagnostics.phase_bounds_projection_applied)
+        self.assertTrue(hybrid_diagnostics.phase_bounds_projection_applied)
+        np.testing.assert_allclose(hybrid.flow, expected.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(hybrid.phase, expected.phase, rtol=2e-12, atol=2e-14)
+        self.assertGreaterEqual(hybrid_diagnostics.min_phi, -1.0)
+        self.assertLessEqual(hybrid_diagnostics.max_phi, 1.0)
+
     def test_ten_step_exact_logical_hybrid_trajectory_matches_scalar_reference(self):
         params = lbm.LBMParameters(
             rho_liquid=10.0,

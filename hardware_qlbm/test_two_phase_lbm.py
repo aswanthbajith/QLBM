@@ -1,4 +1,5 @@
 """Tests for the periodic two-distribution D2Q9 phase-field LBM step."""
+from dataclasses import replace
 import unittest
 
 import numpy as np
@@ -312,6 +313,149 @@ class TestTwoPhaseLBM(unittest.TestCase):
             lbm.LBMParameters(dynamic_viscosity_liquid=0.0)
         with self.assertRaises(ValueError):
             lbm.LBMParameters(mobility=0.0)
+        with self.assertRaises(ValueError):
+            lbm.LBMParameters(phase_bounds_policy="cellwise_clip")
+
+    def test_mass_conservative_phase_projection_matches_scalar_kkt_reference(self):
+        raw = np.asarray(
+            [
+                [1.12, 0.94, 0.75, 0.60],
+                [-1.08, -0.91, -0.62, -0.30],
+                [0.20, 0.10, -0.05, 0.00],
+                [-0.12, 0.06, 0.18, 0.22],
+            ],
+            dtype=np.float64,
+        )
+        target_mass = float(np.sum(raw))
+        projected, diagnostics = lbm.project_phase_field_mass_conservatively(
+            raw, target_mass
+        )
+        scalar, scalar_diagnostics = reference._project_phase_mass_scalar(
+            raw, target_mass
+        )
+
+        self.assertTrue(diagnostics.applied)
+        np.testing.assert_allclose(projected, scalar, rtol=0.0, atol=2e-14)
+        self.assertGreaterEqual(float(np.min(projected)), -1.0)
+        self.assertLessEqual(float(np.max(projected)), 1.0)
+        self.assertAlmostEqual(float(np.sum(projected)), target_mass, places=12)
+        self.assertAlmostEqual(diagnostics.mass_residual, scalar_diagnostics.mass_residual, places=14)
+
+        free = np.abs(projected) < 1.0 - 1e-10
+        lagrange_shift = raw[free] - projected[free]
+        self.assertGreater(int(np.count_nonzero(free)), 1)
+        np.testing.assert_allclose(
+            lagrange_shift,
+            np.full(lagrange_shift.shape, lagrange_shift[0]),
+            rtol=0.0,
+            atol=2e-14,
+        )
+
+    def test_mass_conservative_projection_is_identity_when_phase_is_bounded(self):
+        raw = np.linspace(-0.9, 0.9, 16, dtype=np.float64).reshape(4, 4)
+        projected, diagnostics = lbm.project_phase_field_mass_conservatively(
+            raw, float(np.sum(raw))
+        )
+        np.testing.assert_array_equal(projected, raw)
+        self.assertFalse(diagnostics.applied)
+        with self.assertRaises(ValueError):
+            lbm.project_phase_field_mass_conservatively(raw, 17.0)
+        with self.assertRaises(ValueError):
+            reference._project_phase_mass_scalar(raw, 17.0)
+        with self.assertRaises(ValueError):
+            lbm.project_phase_field_mass_conservatively(raw, 0.0, iterations=0)
+        with self.assertRaises(ValueError):
+            lbm.project_phase_field_mass_conservatively(raw, 0.0, iterations=1.5)
+
+    def test_mass_conservative_projection_enforces_target_for_bounded_input(self):
+        raw = np.full((4, 4), 0.2, dtype=np.float64)
+        target_mass = 2.0
+        projected, diagnostics = lbm.project_phase_field_mass_conservatively(
+            raw, target_mass
+        )
+        scalar, scalar_diagnostics = reference._project_phase_mass_scalar(
+            raw, target_mass
+        )
+
+        self.assertTrue(diagnostics.applied)
+        self.assertTrue(scalar_diagnostics.applied)
+        np.testing.assert_allclose(projected, 0.125, rtol=0.0, atol=2e-14)
+        np.testing.assert_allclose(projected, scalar, rtol=0.0, atol=2e-14)
+        self.assertAlmostEqual(float(np.sum(projected)), target_mass, places=13)
+
+    def test_d2q9_phase_free_energy_has_the_declared_chemical_potential(self):
+        y, x = np.indices((8, 8), dtype=np.float64)
+        phi = 0.1 + 0.1 * np.cos(2.0 * np.pi * x / 8.0) * np.sin(
+            2.0 * np.pi * y / 8.0
+        )
+        direction = np.sin(2.0 * np.pi * x / 8.0) + 0.3 * np.cos(
+            2.0 * np.pi * y / 8.0
+        )
+        params = lbm.LBMParameters(bulk_energy=0.03, gradient_energy=0.007)
+        epsilon = 1e-6
+        finite_difference = (
+            lbm.phase_free_energy(phi + epsilon * direction, params)
+            - lbm.phase_free_energy(phi - epsilon * direction, params)
+        ) / (2.0 * epsilon)
+        variational_derivative = float(
+            np.sum(lbm.chemical_potential(phi, params) * direction)
+        )
+        self.assertAlmostEqual(finite_difference, variational_derivative, places=9)
+        self.assertAlmostEqual(
+            lbm.phase_free_energy(phi, params),
+            reference._phase_free_energy_scalar(phi, params),
+            places=14,
+        )
+
+    def test_mass_conservative_step_recovers_overshoot_and_matches_reference(self):
+        params = lbm.LBMParameters(phase_bounds_policy="mass_conservative_l2")
+        phi = np.full((4, 4), 0.99, dtype=np.float64)
+        velocity = np.zeros((4, 4, 2), dtype=np.float64)
+        state = lbm.initialize(phi, velocity, params=params)
+        phase = state.phase.copy()
+        phase[1, 1, 3] += 2.0
+        phase[1, 1, 0] -= 2.0
+        state = lbm.LBMState(state.flow, phase)
+
+        with self.assertRaises(ValueError):
+            lbm.step(state, replace(params, phase_bounds_policy="reject"))
+
+        collided = lbm.stream(lbm.collide(state, params))
+        raw_phi = np.sum(collided.phase, axis=-1)
+        raw_energy = lbm.phase_free_energy(raw_phi, params)
+        raw_phase_momentum = np.einsum("...i,id->...d", collided.phase, lbm.C)
+        actual, diagnostics = lbm.step(state, params)
+        expected, reference_diagnostics = reference.step(state, params)
+        actual_phi = np.sum(actual.phase, axis=-1)
+        actual_phase_momentum = np.einsum("...i,id->...d", actual.phase, lbm.C)
+
+        self.assertTrue(diagnostics.phase_bounds_projection_applied)
+        self.assertTrue(reference_diagnostics.phase_bounds_projection_applied)
+        self.assertGreaterEqual(float(np.min(actual_phi)), -1.0)
+        self.assertLessEqual(float(np.max(actual_phi)), 1.0)
+        self.assertAlmostEqual(
+            diagnostics.order_parameter_after,
+            diagnostics.order_parameter_before,
+            places=12,
+        )
+        self.assertAlmostEqual(
+            diagnostics.phase_bounds_projection_mass_residual, 0.0, places=12
+        )
+        self.assertAlmostEqual(
+            diagnostics.phase_bounds_projection_free_energy_change,
+            lbm.phase_free_energy(actual_phi, params) - raw_energy,
+            places=14,
+        )
+        self.assertAlmostEqual(
+            diagnostics.phase_bounds_projection_free_energy_change,
+            reference_diagnostics.phase_bounds_projection_free_energy_change,
+            places=14,
+        )
+        np.testing.assert_allclose(actual.flow, expected.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(actual.phase, expected.phase, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(
+            actual_phase_momentum, raw_phase_momentum, rtol=0.0, atol=2e-14
+        )
 
 
 if __name__ == "__main__":

@@ -456,6 +456,84 @@ python3 two_phase_lbm_high_density_capillary_probe.py. The last completed
 fields and exception reports are in
 increment_results/two_phase_lbm_high_density_capillary_probe/two-phase-lbm-capillary-probe-20261202T061417Z/.
 
+## Optional global phase-bound projection experiment
+
+The strict D2Q9 timestep still rejects an out-of-range order parameter by
+default. An optional `phase_bounds_policy="mass_conservative_l2"` was added
+for controlled stability experiments. After streaming, it solves
+
+```text
+minimize 0.5 * sum((phi_projected - phi_streamed)^2)
+subject to lower <= phi_projected <= upper
+           sum(phi_projected) = target phase mass,
+```
+
+with
+`phi_projected = clip(phi_streamed - lambda, lower, upper)`. Bisection finds
+the one global multiplier `lambda` in 64 iterations. The bounds include an
+adaptive roundoff margin of at most `1e-12` when the target mass permits it.
+The population update adds `W_i*(phi_projected-phi_streamed)` and uses only
+the rest population to remove the final floating-point reconstruction
+residual. This correction preserves the zeroth and first phase-population
+moments, but changes local phase populations and higher kinetic moments. The
+global multiplier couples all cells; it is nonlocal classical work, not a
+local collision, phase flux, or quantum circuit. The default remains strict
+rejection.
+
+The discrete D2Q9 free energy used to report the projection's energy change is
+`sum[A/4*(phi^2-1)^2 - kappa/2*phi*L_D2Q9(phi)]`; the symmetric periodic
+stencil makes its variational derivative equal the implemented chemical
+potential. The energy diagnostic does not imply that the global projection is
+energy dissipative at every step.
+
+On 64², four nominal-833.33:1 ellipse experiments completed 100 steps with
+bounded phase. The maximum Mach number was `0.00135`; total phase-mass errors
+were at most `1.85e-11`. The projection activated 24–84 times per 100-step
+trajectory. Every ellipse's aspect ratio and recorded discrete free energy
+decreased, while an equal-area circular control remained round to
+`2.22e-16`. The table records the projection's cumulative energy contribution
+separately because it contributes to the measured trajectory:
+
+| Case | Projection calls | Aspect-ratio change | Total free-energy change | Sum of projection energy changes | Maximum point correction |
+|---|---:|---:|---:|---:|---:|
+| `sigma_0p1_nu_0p1` | 84/100 | -1.968e-3 | -4.238e-5 | -1.388e-5 | 1.76e-4 |
+| `sigma_0p03_nu_0p1` | 76/100 | -5.899e-4 | -3.063e-6 | -3.583e-7 | 4.33e-5 |
+| `sigma_0p1_nu_0p3` | 65/100 | -1.652e-3 | -3.052e-5 | -2.439e-6 | 9.98e-5 |
+| `sigma_0p03_nu_0p3` | 24/100 | -4.963e-4 | -2.583e-6 | -2.675e-8 | 1.86e-5 |
+
+The separate ten-step 4x4 vectorized-versus-scalar comparison agrees within
+`4.67e-15` for phase populations and `1.82e-19` for flow populations; the
+strict policy rejects its constructed overshoot, and the optional projection
+activates six times. This checks implementation consistency on 16 cells, not
+the 64² hydrodynamic trajectory. A continuum NSCH run did not provide an
+independent high-density transient oracle for these parameters: the explicit
+`dt=1` attempt left phase bounds on step 7, while the `dt=0.1` attempt stopped
+after 49 completed steps on the configured pressure-residual threshold.
+Therefore the projected 64² response remains exploratory, not independently
+validated capillary dynamics. Raw fields and diagnostics are in
+`increment_results/two_phase_lbm_conservative_bounds/two-phase-lbm-conservative-bounds-20261202T071705Z/`;
+reproduce with `python3 two_phase_lbm_conservative_bounds_validation.py`.
+
+### Finite-shot effect of the optional projection
+
+One seeded 8,192-shot Qiskit 2.6.2 Statevector run used a uniform `phi=0.99`
+4x4 state and nominal density ratio `833.33:1`. The raw decoded phase field
+overshot its bound by `0.04027`. After global moment reconciliation, the
+projection changed the field by as much as `0.04027` at one cell (L1 change
+`0.4014`); the final order parameter differs from the deterministic independent
+scalar timestep by up to `0.05874`, and the phase-population error is up to
+`0.07445`. The velocity error is `5.01e-7`. The projected output stayed in
+bounds and preserved global phase mass within the recorded tolerance. This is
+one ideal simulator realization, not a finite-device measurement or a
+statistical accuracy guarantee. Its projection executes 64 whole-grid clip
+and sum passes (at least 1,024 cell evaluations on this 4x4 grid), which are
+classical global work and must be included in any hybrid resource accounting.
+Raw counts and each reconstruction stage are in
+`increment_results/two_phase_qiskit_projection_sampling/two-phase-lbm-projection-sampling-20261202T071011Z/`;
+reproduce with `python3 two_phase_qiskit_projection_sampling_validation.py`
+in the documented Qiskit 2.6.2 environment. No backend, noise model, QPU job,
+or physical measurement was used.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the
@@ -500,11 +578,13 @@ Raw fields and the full report are in
 `increment_results/two_phase_interface/two-phase-interface-20261202T023421Z/`.
 
 This establishes a static interface-force balance for the continuum spectral
-backend at density ratio 1:1. The kinetic D2Q9 backend now also has bounded
+backend at density ratio 1:1. The kinetic D2Q9 backend also has bounded
 static-drop evidence through a resolved density ratio near 800, but pressure
 accuracy degrades at high contrast and no interface grid convergence is shown.
-Neither backend has validated capillary-coupled interface dynamics, wall wetting,
-or a dam-break solution.
+There is one equal-density kinetic shape-relaxation case and an exploratory
+high-density continuum shape response. Neither backend has a quantitative,
+independently referenced capillary transient; wall wetting and dam-break
+validation remain open.
 
 ## Current validation
 
@@ -513,16 +593,23 @@ continuum step against the direct-DFT/dense-solve oracle and the two-distributio
 LBM step against the scalar-loop collision/pull-stream reference. They also
 check equilibrium/source moment identities, uniform stationarity,
 phase-derived mass conservation, the continuum pressure projection, input
-domains, and rejection rather than clipping. The continuum model additionally
+domains, strict rejection by default, and the optional mass-constrained KKT
+projection against an independent scalar-loop implementation. The continuum model additionally
 checks that the implemented chemical potential is the finite-difference
 variational derivative of its discrete free energy, that the scalar DFT oracle
 gives the same energy, and that zero-velocity Cahn--Hilliard evolution follows
 the predicted free-energy dissipation identity. These validate the discrete
-thermodynamic equations on smooth small-grid fields; they do not validate a
-resolved interface in the kinetic backend. The continuum interface evidence is
+thermodynamic equations on smooth small-grid fields; they do not validate the
+projected 64² kinetic capillary trajectory. The continuum interface evidence is
 described in the preceding section. Run them from
 `hardware_qlbm` with
 `python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py test_two_phase_interface.py test_two_phase_hybrid_sampling.py test_two_phase_quantum_streaming.py -v`.
+The recorded run completed 42 tests. Run
+`python3 two_phase_lbm_conservative_bounds_validation.py` for the optional
+projection experiment. In the Qiskit 2.6.2 environment, run
+`python3 two_phase_qiskit_projection_sampling_validation.py` to reproduce the
+seeded finite-shot comparison and save raw, reconciled, projected, and scalar
+reference fields.
 Run the resolved-interface workflows with
 `python3 two_phase_interface_validation.py` and
 `python3 two_phase_lbm_interface_validation.py` to reproduce the continuum and
@@ -555,12 +642,15 @@ net internal force.
 These checks establish implementation agreement for the declared discrete
 steps only.
 
-The focused tests alone do **not** establish dynamic high-density-ratio
-stability, high-contrast Laplace-pressure accuracy, contact-angle behavior,
-dam-break agreement, or physical QPU behavior. The continuum interface check
-establishes static capillary balance under grid refinement; the kinetic
-interface checks remain at one lattice spacing and include a documented
-high-contrast pressure-accuracy failure. Neither is a dam-break benchmark.
+The focused tests alone do **not** establish physically correct dynamic
+high-density-ratio behavior, high-contrast Laplace-pressure accuracy,
+contact-angle behavior, dam-break agreement, or physical QPU behavior. The
+optional global projection can keep the numerical field bounded, but it is a
+classical nonlocal stabilization and has no independent hydrodynamic validation
+at 64². The continuum interface check establishes static capillary balance
+under grid refinement; the kinetic interface checks remain at one lattice
+spacing and include a documented high-contrast pressure-accuracy failure.
+Neither is a dam-break benchmark.
 
 ## Quantum and hybrid boundary
 
@@ -631,7 +721,11 @@ has a 10-qubit label register for 288 signed population values (576 possible
 sign-labeled basis states, with unused direction codes). Generic-basis
 state-preparation and streaming counts have been measured for one known field,
 but general state-loading cost, collision gates, measurement/readout overhead,
-routing, readout error, and classical wall-clock costs have not been measured.
+When enabled, the optional phase-bound projection adds 64 global clip/sum
+iterations, or O(64*Nx*Ny) classical cell work per active step, followed by
+population reanchoring. It activated on 24–84 of 100 steps in the four
+recorded 64² ellipse runs. This cost is not a quantum gate count, and the
+projection changes sampled local phase values.
 Reconstructing every small
 population from finite shots is governed by its probability under the common
 L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate

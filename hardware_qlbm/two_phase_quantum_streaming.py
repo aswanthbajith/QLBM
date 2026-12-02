@@ -8,7 +8,7 @@ distinguishes flow from phase.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -467,7 +467,21 @@ def logical_hybrid_step_exact(
     streamed = apply_streaming(amplitudes)
     flow, phase = decode_signed_probabilities(np.abs(streamed) ** 2, normalization)
     result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
+    projection = lbm.PhaseBoundsProjectionDiagnostics()
+    if params.phase_bounds_policy == "mass_conservative_l2":
+        raw_phi = np.sum(result.phase, axis=-1)
+        result, projection = lbm.project_state_phase_mass_conservatively(
+            result, float(np.sum(phi_before))
+        )
+        if projection.applied:
+            projection = replace(
+                projection,
+                free_energy_change=lbm.phase_free_energy(
+                    np.sum(result.phase, axis=-1), params
+                )
+                - lbm.phase_free_energy(raw_phi, params),
+            )
     diagnostics = lbm._step_diagnostics(
-        phi_before, density_before, velocity_before, result, params
+        phi_before, density_before, velocity_before, result, params, projection
     )
     return result, diagnostics

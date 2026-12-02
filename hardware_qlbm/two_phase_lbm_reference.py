@@ -1,6 +1,7 @@
 """Independent scalar-loop D2Q9 reference for the kinetic timestep."""
 from __future__ import annotations
 
+from dataclasses import replace
 import numpy as np
 
 import two_phase_lbm as lbm
@@ -143,6 +144,92 @@ def _macros(state: lbm.LBMState, params: lbm.LBMParameters):
     return phi, pressure, velocity, mu, force
 
 
+def _phase_free_energy_scalar(phi: np.ndarray, params: lbm.LBMParameters) -> float:
+    """Independent scalar evaluation of the discrete functional for ``mu``."""
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    lap = _laplacian(order_parameter)
+    total = 0.0
+    for y in range(order_parameter.shape[0]):
+        for x in range(order_parameter.shape[1]):
+            value = float(order_parameter[y, x])
+            total += (
+                0.25 * params.bulk_energy * (value * value - 1.0) ** 2
+                - 0.5 * params.gradient_energy * value * float(lap[y, x])
+            )
+    return total
+
+
+def _project_phase_mass_scalar(
+    values: np.ndarray,
+    target_mass: float,
+) -> tuple[np.ndarray, lbm.PhaseBoundsProjectionDiagnostics]:
+    """Independent Python-loop KKT solve for the mass-constrained box map."""
+    field = np.asarray(values, dtype=np.float64)
+    count = int(field.size)
+    if field.ndim != 2 or min(field.shape) < 4:
+        raise ValueError("phase field must be a 2D periodic grid of at least 4x4")
+    if not np.isfinite(field).all() or not np.isfinite(target_mass):
+        raise ValueError("phase field and target mass must be finite")
+    feasibility_tolerance = 32.0 * np.finfo(np.float64).eps * max(
+        1.0, float(count), abs(float(target_mass))
+    )
+    if (
+        target_mass < -count - feasibility_tolerance
+        or target_mass > count + feasibility_tolerance
+    ):
+        raise ValueError("target phase mass is infeasible for bounds [-1,1]")
+    target = float(np.clip(target_mass, -count, count))
+    current_mass = sum(float(value) for value in field.flat)
+    identity_mass_tolerance = 32.0 * np.finfo(np.float64).eps * max(
+        1.0, float(count), abs(target)
+    )
+    if (
+        float(np.min(field)) >= -1.0
+        and float(np.max(field)) <= 1.0
+        and abs(current_mass - target) <= identity_mass_tolerance
+    ):
+        return field.copy(), lbm.PhaseBoundsProjectionDiagnostics(
+            mass_residual=float(current_mass - target)
+        )
+    margin = min(
+        1e-12,
+        max(0.0, (count - abs(target)) / (2.0 * count)),
+    )
+    lower, upper = -1.0 + margin, 1.0 - margin
+    low_lambda = min(float(value) - upper for value in field.flat)
+    high_lambda = max(float(value) - lower for value in field.flat)
+    for _ in range(64):
+        midpoint = 0.5 * (low_lambda + high_lambda)
+        mass = sum(
+            min(upper, max(lower, float(value) - midpoint))
+            for value in field.flat
+        )
+        if mass > target:
+            low_lambda = midpoint
+        else:
+            high_lambda = midpoint
+    multiplier = 0.5 * (low_lambda + high_lambda)
+    projected = np.empty_like(field)
+    for index, value in enumerate(field.flat):
+        projected.flat[index] = min(
+            upper, max(lower, float(value) - multiplier)
+        )
+    difference = projected - field
+    residual = float(sum(float(value) for value in projected.flat) - target)
+    if abs(residual) > 1e-10 * max(1.0, abs(target)):
+        raise ArithmeticError(
+            f"scalar phase projection mass residual is too large: {residual:.3e}"
+        )
+    return projected, lbm.PhaseBoundsProjectionDiagnostics(
+        applied=True,
+        max_abs_change=float(np.max(np.abs(difference))),
+        l1_change=float(sum(abs(float(value)) for value in difference.flat)),
+        l2_change=float(np.sqrt(sum(float(value) ** 2 for value in difference.flat))),
+        mass_residual=residual,
+        iterations=64,
+    )
+
+
 def step(
     state: lbm.LBMState,
     params: lbm.LBMParameters = lbm.LBMParameters(),
@@ -233,6 +320,47 @@ def step(
                 phase_new[y, x, i] = phase_post[source_y, source_x, i]
                 flow_new[y, x, i] = flow_post[source_y, source_x, i]
 
+    projection = lbm.PhaseBoundsProjectionDiagnostics()
+    if params.phase_bounds_policy == "mass_conservative_l2":
+        raw_phi = np.zeros((ny, nx), dtype=np.float64)
+        for y in range(ny):
+            for x in range(nx):
+                raw_phi[y, x] = sum(float(phase_new[y, x, i]) for i in range(9))
+        raw_free_energy = _phase_free_energy_scalar(raw_phi, params)
+        projected_phi, projection = _project_phase_mass_scalar(
+            raw_phi, float(sum(float(value) for value in phi.flat))
+        )
+        for y in range(ny):
+            for x in range(nx):
+                correction = float(projected_phi[y, x] - raw_phi[y, x])
+                for i in range(9):
+                    phase_new[y, x, i] += WEIGHTS[i] * correction
+                reconstructed = sum(float(phase_new[y, x, i]) for i in range(9))
+                phase_new[y, x, 0] += float(projected_phi[y, x]) - reconstructed
+        reconstructed_phi = np.zeros((ny, nx), dtype=np.float64)
+        for y in range(ny):
+            for x in range(nx):
+                reconstructed_phi[y, x] = sum(
+                    float(phase_new[y, x, i]) for i in range(9)
+                )
+        projection = lbm.PhaseBoundsProjectionDiagnostics(
+            applied=projection.applied,
+            max_abs_change=projection.max_abs_change,
+            l1_change=projection.l1_change,
+            l2_change=projection.l2_change,
+            mass_residual=float(
+                sum(float(value) for value in reconstructed_phi.flat)
+                - sum(float(value) for value in phi.flat)
+            ),
+            iterations=projection.iterations,
+            free_energy_change=(
+                _phase_free_energy_scalar(reconstructed_phi, params)
+                - raw_free_energy
+                if projection.applied
+                else 0.0
+            ),
+        )
+
     result = lbm.LBMState(flow=flow_new, phase=phase_new, step=state.step + 1)
     phi_new, _, velocity_new, _, _ = _macros(result, params)
     if np.min(phi_new) < -1.0 or np.max(phi_new) > 1.0:
@@ -282,5 +410,11 @@ def step(
         max_divergence=max_divergence,
         min_phi=float(np.min(phi_new)),
         max_phi=float(np.max(phi_new)),
+        phase_bounds_projection_applied=projection.applied,
+        phase_bounds_projection_max_abs_change=projection.max_abs_change,
+        phase_bounds_projection_l1_change=projection.l1_change,
+        phase_bounds_projection_l2_change=projection.l2_change,
+        phase_bounds_projection_mass_residual=projection.mass_residual,
+        phase_bounds_projection_free_energy_change=projection.free_energy_change,
     )
     return result, diagnostics

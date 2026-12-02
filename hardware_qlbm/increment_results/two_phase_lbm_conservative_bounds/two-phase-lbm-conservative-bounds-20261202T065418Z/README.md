@@ -1,0 +1,3 @@
+# Mass-conservative phase-bounds projection validation
+
+The report checks the optional `mass_conservative_l2` phase policy. It solves one global KKT multiplier so the projected order parameter remains in [-1,1] and preserves total phase mass while minimizing the Euclidean change from the streamed field. The phase-population correction uses D2Q9 weights and has zero first moment. A separate 4x4 trajectory agrees with an independent scalar-loop reference; 64x64 high-density ellipse and circle runs test bounded capillary response. The projection is a classical nonlocal stabilization and is not part of the unmodified local LBM update. No QPU execution is represented.

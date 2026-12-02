@@ -9,7 +9,7 @@ execution or a claim of quantum advantage.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -23,6 +23,8 @@ class SampledHybridStep:
     diagnostics: lbm.LBMDiagnostics
     counts: np.ndarray
     report: dict[str, object]
+    raw_sampled_state: lbm.LBMState
+    reconciled_state: lbm.LBMState
 
 
 def reconcile_global_moments(
@@ -158,6 +160,11 @@ def sampled_logical_step(
     sampled_flow, sampled_phase = transport.decode_signed_probabilities(
         counts / float(shots), normalization
     )
+    raw_sampled_state = lbm.LBMState(
+        flow=sampled_flow,
+        phase=sampled_phase,
+        step=state.step + 1,
+    )
     flow, phase, moment_report = reconcile_global_moments(
         sampled_flow,
         sampled_phase,
@@ -165,9 +172,28 @@ def sampled_logical_step(
         target_flow_population_sum=target_flow_sum,
         target_flow_momentum=target_flow_momentum,
     )
-    result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
+    reconciled_state = lbm.LBMState(
+        flow=flow,
+        phase=phase,
+        step=state.step + 1,
+    )
+    result = reconciled_state
+    projection = lbm.PhaseBoundsProjectionDiagnostics()
+    if params.phase_bounds_policy == "mass_conservative_l2":
+        raw_phi = np.sum(result.phase, axis=-1)
+        result, projection = lbm.project_state_phase_mass_conservatively(
+            result, target_phase_mass
+        )
+        if projection.applied:
+            projection = replace(
+                projection,
+                free_energy_change=lbm.phase_free_energy(
+                    np.sum(result.phase, axis=-1), params
+                )
+                - lbm.phase_free_energy(raw_phi, params),
+            )
     diagnostics = lbm._step_diagnostics(
-        phi_before, density_before, velocity_before, result, params
+        phi_before, density_before, velocity_before, result, params, projection
     )
     report: dict[str, object] = {
         "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
@@ -176,9 +202,21 @@ def sampled_logical_step(
         "qubits": transport.N_QUBITS,
         "classical_measurement_bits_per_shot": transport.N_QUBITS,
         "l1_population_normalization": normalization,
+        "raw_sampled_phase_range": [
+            float(np.min(np.sum(sampled_phase, axis=-1))),
+            float(np.max(np.sum(sampled_phase, axis=-1))),
+        ],
         "moment_reconciliation": moment_report,
+        "phase_bounds_projection": projection.__dict__,
         "diagnostics": diagnostics.__dict__,
         "phase_range_after": [diagnostics.min_phi, diagnostics.max_phi],
         "finite_shot_counts_fed_into_next_classical_timestep": True,
     }
-    return SampledHybridStep(result, diagnostics, counts, report)
+    return SampledHybridStep(
+        state=result,
+        diagnostics=diagnostics,
+        counts=counts,
+        report=report,
+        raw_sampled_state=raw_sampled_state,
+        reconciled_state=reconciled_state,
+    )

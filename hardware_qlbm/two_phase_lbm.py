@@ -8,7 +8,7 @@ signed-population measurement, and circuit streaming are not implemented here.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 
 import numpy as np
 
@@ -45,6 +45,7 @@ class LBMParameters:
     max_mach: float = 0.2
     force_tolerance: float = 1e-12
     force_max_iterations: int = 100
+    phase_bounds_policy: str = "reject"
 
     def __post_init__(self) -> None:
         positive = (
@@ -65,6 +66,10 @@ class LBMParameters:
             raise ValueError("gravity must contain two finite components")
         if self.force_max_iterations < 1:
             raise ValueError("force_max_iterations must be positive")
+        if self.phase_bounds_policy not in ("reject", "mass_conservative_l2"):
+            raise ValueError(
+                "phase_bounds_policy must be 'reject' or 'mass_conservative_l2'"
+            )
 
     def density(self, phi: np.ndarray) -> np.ndarray:
         return 0.5 * (self.rho_liquid * (1.0 + phi) + self.rho_gas * (1.0 - phi))
@@ -96,6 +101,19 @@ class LBMState:
 
 
 @dataclass(frozen=True)
+class PhaseBoundsProjectionDiagnostics:
+    """Diagnostics for the optional global mass-constrained phase projection."""
+
+    applied: bool = False
+    max_abs_change: float = 0.0
+    l1_change: float = 0.0
+    l2_change: float = 0.0
+    mass_residual: float = 0.0
+    iterations: int = 0
+    free_energy_change: float = 0.0
+
+
+@dataclass(frozen=True)
 class LBMDiagnostics:
     """One-step conservation and stability measurements in lattice units.
 
@@ -118,6 +136,12 @@ class LBMDiagnostics:
     max_divergence: float
     min_phi: float
     max_phi: float
+    phase_bounds_projection_applied: bool = False
+    phase_bounds_projection_max_abs_change: float = 0.0
+    phase_bounds_projection_l1_change: float = 0.0
+    phase_bounds_projection_l2_change: float = 0.0
+    phase_bounds_projection_mass_residual: float = 0.0
+    phase_bounds_projection_free_energy_change: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -140,6 +164,133 @@ def _validate_state(state: LBMState) -> tuple[int, int]:
     if state.step < 0:
         raise ValueError("step must be nonnegative")
     return flow.shape[:2]
+
+
+def project_phase_field_mass_conservatively(
+    phi: np.ndarray,
+    target_mass: float,
+    *,
+    iterations: int = 64,
+) -> tuple[np.ndarray, PhaseBoundsProjectionDiagnostics]:
+    """Project a phase field into the bounded set at fixed global sum.
+
+    This is the unique Euclidean projection onto the pointwise box and fixed
+    mass hyperplane. An adaptive inward roundoff margin of at most ``1e-12``
+    is used when feasible. The KKT form is
+    ``phi_projected = clip(phi - lambda, lower, upper)`` with one global
+    ``lambda`` chosen so the projected sum equals ``target_mass``. The
+    operation is nonlocal and classical; it is an optional post-stream
+    stabilization, not a local LBM collision or a physical flux.
+    """
+    values = np.asarray(phi, dtype=np.float64)
+    if values.ndim != 2 or min(values.shape) < 4:
+        raise ValueError("phase field must be a 2D periodic grid of at least 4x4")
+    if not np.isfinite(values).all() or not np.isfinite(target_mass):
+        raise ValueError("phase field and target mass must be finite")
+    if (
+        isinstance(iterations, (bool, np.bool_))
+        or not isinstance(iterations, (int, np.integer))
+        or iterations < 1
+    ):
+        raise ValueError("projection iterations must be a positive integer")
+    iterations = int(iterations)
+
+    cell_count = values.size
+    feasibility_tolerance = 32.0 * np.finfo(np.float64).eps * max(
+        1.0, float(cell_count), abs(float(target_mass))
+    )
+    if (
+        target_mass < -cell_count - feasibility_tolerance
+        or target_mass > cell_count + feasibility_tolerance
+    ):
+        raise ValueError("target phase mass is infeasible for bounds [-1,1]")
+    target = float(np.clip(target_mass, -cell_count, cell_count))
+
+    current_mass = float(np.sum(values))
+    identity_mass_tolerance = 32.0 * np.finfo(np.float64).eps * max(
+        1.0, float(cell_count), abs(target)
+    )
+    if (
+        np.min(values) >= -1.0
+        and np.max(values) <= 1.0
+        and abs(current_mass - target) <= identity_mass_tolerance
+    ):
+        projected = values.copy()
+        return projected, PhaseBoundsProjectionDiagnostics(
+            mass_residual=float(np.sum(projected) - target)
+        )
+
+    # Leave a roundoff-sized interior margin when the target average allows
+    # it. The adaptive margin keeps the constrained set feasible near pure
+    # single-phase states.
+    margin = min(
+        1e-12,
+        max(0.0, (cell_count - abs(target)) / (2.0 * cell_count)),
+    )
+    lower = -1.0 + margin
+    upper = 1.0 - margin
+    low_lambda = float(np.min(values - upper))
+    high_lambda = float(np.max(values - lower))
+    for _ in range(iterations):
+        midpoint = 0.5 * (low_lambda + high_lambda)
+        mass = float(np.sum(np.clip(values - midpoint, lower, upper)))
+        if mass > target:
+            low_lambda = midpoint
+        else:
+            high_lambda = midpoint
+    projected = np.clip(values - 0.5 * (low_lambda + high_lambda), lower, upper)
+    difference = projected - values
+    residual = float(np.sum(projected) - target)
+    if abs(residual) > 1e-10 * max(1.0, abs(target)):
+        raise ArithmeticError(
+            f"mass-constrained phase projection residual is too large: {residual:.3e}"
+        )
+    return projected, PhaseBoundsProjectionDiagnostics(
+        applied=True,
+        max_abs_change=float(np.max(np.abs(difference))),
+        l1_change=float(np.sum(np.abs(difference))),
+        l2_change=float(np.linalg.norm(difference)),
+        mass_residual=residual,
+        iterations=iterations,
+    )
+
+
+def project_state_phase_mass_conservatively(
+    state: LBMState,
+    target_mass: float,
+) -> tuple[LBMState, PhaseBoundsProjectionDiagnostics]:
+    """Apply the global phase projection and re-anchor D2Q9 populations.
+
+    The correction is spread with D2Q9 weights, whose zeroth moment is one
+    and first moment is zero. A final rest-population roundoff adjustment makes
+    the reconstructed scalar field agree with the projected one.
+    """
+    _validate_state(state)
+    raw_phi = np.sum(state.phase, axis=-1)
+    projected_phi, diagnostics = project_phase_field_mass_conservatively(
+        raw_phi, target_mass
+    )
+    if not diagnostics.applied:
+        return state, diagnostics
+
+    correction = projected_phi - raw_phi
+    phase = state.phase.copy()
+    phase += W[None, None, :] * correction[..., None]
+    reconstructed = np.sum(phase, axis=-1)
+    phase[..., 0] += projected_phi - reconstructed
+    reconstructed = np.sum(phase, axis=-1)
+    if np.min(reconstructed) < -1.0 or np.max(reconstructed) > 1.0:
+        raise ArithmeticError("population re-anchoring failed to enforce phase bounds")
+    residual = float(np.sum(reconstructed) - target_mass)
+    diagnostics = PhaseBoundsProjectionDiagnostics(
+        applied=True,
+        max_abs_change=diagnostics.max_abs_change,
+        l1_change=diagnostics.l1_change,
+        l2_change=diagnostics.l2_change,
+        mass_residual=residual,
+        iterations=diagnostics.iterations,
+    )
+    return LBMState(state.flow, phase, state.step), diagnostics
 
 
 def _shift(field: np.ndarray, direction: int, sign: int = 1) -> np.ndarray:
@@ -190,6 +341,24 @@ def _divergence_tensor(tensor: np.ndarray) -> np.ndarray:
 
 def chemical_potential(phi: np.ndarray, params: LBMParameters) -> np.ndarray:
     return params.bulk_energy * phi * (phi * phi - 1.0) - params.gradient_energy * laplacian(phi)
+
+
+def phase_free_energy(phi: np.ndarray, params: LBMParameters) -> float:
+    """Discrete free energy whose variational derivative is ``chemical_potential``.
+
+    The square-gradient contribution is written as ``-phi*L(phi)/2`` for the
+    symmetric periodic D2Q9 Laplacian ``L``. This avoids substituting the
+    continuum identity ``|grad(phi)|^2 = -phi*laplacian(phi)`` when the two
+    lattice stencils do not satisfy that identity exactly.
+    """
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
+        raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
+    if not np.isfinite(order_parameter).all():
+        raise ValueError("phi must contain only finite values")
+    bulk = 0.25 * params.bulk_energy * (order_parameter * order_parameter - 1.0) ** 2
+    gradient = -0.5 * params.gradient_energy * order_parameter * laplacian(order_parameter)
+    return float(np.sum(bulk + gradient))
 
 
 def physical_pressure(
@@ -587,6 +756,7 @@ def _step_diagnostics(
     source_velocity: np.ndarray,
     result: LBMState,
     params: LBMParameters,
+    projection: PhaseBoundsProjectionDiagnostics | None = None,
 ) -> LBMDiagnostics:
     phi_new, _, velocity_new, _, _ = macros(result, params)
     if np.min(phi_new) < -1.0 or np.max(phi_new) > 1.0:
@@ -607,6 +777,7 @@ def _step_diagnostics(
     momentum_after = np.sum(params.density(phi_new)[..., None] * velocity_new, axis=(0, 1))
     body_force_impulse = mixture_mass_before * np.asarray(params.gravity, dtype=np.float64)
     momentum_residual = momentum_after - momentum_before - body_force_impulse
+    projection = projection or PhaseBoundsProjectionDiagnostics()
     return LBMDiagnostics(
         order_parameter_before=phase_before,
         order_parameter_after=phase_after,
@@ -621,6 +792,12 @@ def _step_diagnostics(
         max_divergence=float(np.max(np.abs(divergence))),
         min_phi=float(np.min(phi_new)),
         max_phi=float(np.max(phi_new)),
+        phase_bounds_projection_applied=projection.applied,
+        phase_bounds_projection_max_abs_change=projection.max_abs_change,
+        phase_bounds_projection_l1_change=projection.l1_change,
+        phase_bounds_projection_l2_change=projection.l2_change,
+        phase_bounds_projection_mass_residual=projection.mass_residual,
+        phase_bounds_projection_free_energy_change=projection.free_energy_change,
     )
 
 
@@ -628,7 +805,27 @@ def step(
     state: LBMState,
     params: LBMParameters = LBMParameters(),
 ) -> tuple[LBMState, LBMDiagnostics]:
-    """Apply local BGK collision followed by periodic D2Q9 streaming."""
+    """Apply local BGK collision and periodic streaming.
+
+    ``phase_bounds_policy='mass_conservative_l2'`` adds an explicit global
+    mass-constrained box projection after streaming. The default ``'reject'``
+    policy preserves the unmodified kinetic update and rejects phase overshoot.
+    """
     collided, phi, density, velocity = _collide_state(state, params)
     result = stream(collided)
-    return result, _step_diagnostics(phi, density, velocity, result, params)
+    projection = PhaseBoundsProjectionDiagnostics()
+    if params.phase_bounds_policy == "mass_conservative_l2":
+        raw_phi = np.sum(result.phase, axis=-1)
+        result, projection = project_state_phase_mass_conservatively(result, float(np.sum(phi)))
+        if projection.applied:
+            projection = replace(
+                projection,
+                free_energy_change=phase_free_energy(
+                    np.sum(result.phase, axis=-1), params
+                )
+                - phase_free_energy(raw_phi, params),
+            )
+    diagnostics = _step_diagnostics(
+        phi, density, velocity, result, params, projection
+    )
+    return result, diagnostics

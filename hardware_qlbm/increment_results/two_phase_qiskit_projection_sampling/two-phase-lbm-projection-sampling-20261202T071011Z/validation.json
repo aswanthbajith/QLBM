@@ -1,0 +1,251 @@
+{
+  "generated_at_utc": "2026-12-02T07:10:11.525113+00:00",
+  "status": "finite-shot ideal Statevector path characterized; phase and moment accounting gates passed",
+  "execution": "local Qiskit Statevector ideal sampling of known-state StatePreparation plus logical streaming; no noise model, backend, service account, QPU job, or physical measurement",
+  "environment": {
+    "python": "3.13.18",
+    "numpy": "2.5.5",
+    "qiskit": "2.6.2"
+  },
+  "grid": [
+    4,
+    4
+  ],
+  "qubits": 10,
+  "shots": 8192,
+  "seed": 20261202,
+  "nominal_density_ratio": 833.3333333333334,
+  "initial_phase": "uniform phi=0.99 with zero velocity",
+  "finite_shot_path": {
+    "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+    "shots": 8192,
+    "seed": 20261202,
+    "qubits": 10,
+    "classical_measurement_bits_per_shot": 10,
+    "l1_population_normalization": 15.840000003502402,
+    "raw_sampled_phase_range": [
+      0.9029882814496608,
+      1.0402734377300162
+    ],
+    "moment_reconciliation": {
+      "target_phase_mass": 15.84,
+      "raw_sampled_phase_mass": 15.840000003502402,
+      "phase_mass_correction": -3.5024019240381676e-09,
+      "target_flow_population_sum": 0.0,
+      "raw_sampled_flow_population_sum": 0.0,
+      "flow_population_sum_correction": 0.0,
+      "target_flow_momentum": [
+        0.0,
+        0.0
+      ],
+      "raw_sampled_flow_momentum": [
+        0.0,
+        0.0
+      ],
+      "flow_momentum_correction": [
+        0.0,
+        0.0
+      ],
+      "final_max_global_moment_residual": 0.0
+    },
+    "phase_bounds_projection": {
+      "applied": true,
+      "max_abs_change": 0.040273437512116206,
+      "l1_change": 0.4014062501337129,
+      "l2_change": 0.10634086550849414,
+      "mass_residual": 3.552713678800501e-15,
+      "iterations": 64,
+      "free_energy_change": -0.00012683504851647353
+    },
+    "diagnostics": {
+      "order_parameter_before": 15.84,
+      "order_parameter_after": 15.840000000000003,
+      "mixture_mass_before": 15.920096,
+      "mixture_mass_after": 15.920096000000001,
+      "physical_momentum_before": [
+        0.0,
+        0.0
+      ],
+      "physical_momentum_after": [
+        9.143235915601452e-11,
+        -3.516326096748508e-12
+      ],
+      "body_force_impulse": [
+        0.0,
+        0.0
+      ],
+      "momentum_balance_residual": [
+        9.143235915601452e-11,
+        -3.516326096748508e-12
+      ],
+      "max_speed": 6.925949807720077e-07,
+      "max_mach": 1.199609695764307e-06,
+      "max_divergence": 4.736976281078221e-07,
+      "min_phi": 0.931261718744077,
+      "max_phi": 0.9999999999990002,
+      "phase_bounds_projection_applied": true,
+      "phase_bounds_projection_max_abs_change": 0.040273437512116206,
+      "phase_bounds_projection_l1_change": 0.4014062501337129,
+      "phase_bounds_projection_l2_change": 0.10634086550849414,
+      "phase_bounds_projection_mass_residual": 3.552713678800501e-15,
+      "phase_bounds_projection_free_energy_change": -0.00012683504851647353
+    },
+    "phase_range_after": [
+      0.931261718744077,
+      0.9999999999990002
+    ],
+    "finite_shot_counts_fed_into_next_classical_timestep": true
+  },
+  "projection_characterization": {
+    "applied": true,
+    "max_abs_phase_change_from_reconciled": 0.040273437512116206,
+    "l1_phase_change_from_reconciled": 0.40140625013371234,
+    "l2_phase_change_from_reconciled": 0.10634086550849403,
+    "raw_sampled_max_phase_bound_overshoot": 0.04027343773001624,
+    "classical_cost": {
+      "bisection_iterations": 64,
+      "grid_cells": 16,
+      "clip_evaluations_lower_bound": 1024,
+      "description": "global Lagrange multiplier search with one whole-grid clip and sum per bisection iteration, followed by population reanchoring; classical nonlocal work, not quantum gates"
+    }
+  },
+  "comparison_to_independent_scalar_step": {
+    "flow_population": {
+      "max_abs": 0.0,
+      "rmse": 0.0,
+      "l2": 0.0
+    },
+    "phase_population": {
+      "max_abs": 0.07444574665054848,
+      "rmse": 0.010320169918557389,
+      "l2": 0.12384203902268866
+    },
+    "order_parameter": {
+      "max_abs": 0.05873828125592273,
+      "rmse": 0.019727645875270556,
+      "l2": 0.07891058350108222
+    },
+    "velocity": {
+      "max_abs": 5.004718715857936e-07,
+      "rmse": 2.0463601221096718e-07,
+      "l2": 1.1575960952747843e-06
+    }
+  },
+  "exact_logical_hybrid_to_independent_scalar_reference": {
+    "errors": {
+      "flow_population": {
+        "max_abs": 0.0,
+        "rmse": 0.0,
+        "l2": 0.0
+      },
+      "phase_population": {
+        "max_abs": 1.1102230246251565e-16,
+        "rmse": 3.700743415417188e-17,
+        "l2": 4.440892098500626e-16
+      }
+    },
+    "maximum_absolute_error": 1.1102230246251565e-16,
+    "tolerance": 2e-12,
+    "execution": "deterministic logical permutation vs independent scalar-loop collision/pull-stream and KKT projection"
+  },
+  "gates": {
+    "count_vector_sums_to_requested_shots": true,
+    "phase_mass_residual_below_1e-9": true,
+    "projected_phase_stayed_in_bounds": true,
+    "exact_logical_hybrid_matches_independent_reference": true
+  },
+  "interpretation_limits": [
+    "one seeded 8192-shot realization on a 4x4 ideal simulator is a characterization, not a statistical accuracy guarantee",
+    "sampled local fields are not restored by global moment reconciliation; the mass-constrained projection changes them further",
+    "the global projection is nonlocal classical work and may alter capillary dynamics; this sample run does not validate that model against a continuum trajectory",
+    "no physical QPU result, hardware noise, device routing, scalability, or quantum advantage is claimed"
+  ],
+  "raw_arrays": "projection_sampling_4x4.npz",
+  "deterministic_reference_diagnostics": {
+    "order_parameter_before": 15.839999999999996,
+    "order_parameter_after": 15.839999999999993,
+    "mixture_mass_before": 15.920095999999997,
+    "mixture_mass_after": 15.920095999999996,
+    "physical_momentum_before": [
+      0.0,
+      0.0
+    ],
+    "physical_momentum_after": [
+      0.0,
+      0.0
+    ],
+    "body_force_impulse": [
+      0.0,
+      0.0
+    ],
+    "momentum_balance_residual": [
+      0.0,
+      0.0
+    ],
+    "max_speed": 0.0,
+    "max_mach": 0.0,
+    "max_divergence": 0.0,
+    "min_phi": 0.9899999999999995,
+    "max_phi": 0.9899999999999995,
+    "phase_bounds_projection_applied": false,
+    "phase_bounds_projection_max_abs_change": 0.0,
+    "phase_bounds_projection_l1_change": 0.0,
+    "phase_bounds_projection_l2_change": 0.0,
+    "phase_bounds_projection_mass_residual": 0.0,
+    "phase_bounds_projection_free_energy_change": 0.0
+  },
+  "exact_hybrid_diagnostics": {
+    "order_parameter_before": 15.84,
+    "order_parameter_after": 15.839999999999998,
+    "mixture_mass_before": 15.920096,
+    "mixture_mass_after": 15.920095999999997,
+    "physical_momentum_before": [
+      0.0,
+      0.0
+    ],
+    "physical_momentum_after": [
+      0.0,
+      0.0
+    ],
+    "body_force_impulse": [
+      0.0,
+      0.0
+    ],
+    "momentum_balance_residual": [
+      0.0,
+      0.0
+    ],
+    "max_speed": 0.0,
+    "max_mach": 0.0,
+    "max_divergence": 0.0,
+    "min_phi": 0.9899999999999999,
+    "max_phi": 0.9899999999999999,
+    "phase_bounds_projection_applied": false,
+    "phase_bounds_projection_max_abs_change": 0.0,
+    "phase_bounds_projection_l1_change": 0.0,
+    "phase_bounds_projection_l2_change": 0.0,
+    "phase_bounds_projection_mass_residual": -1.7763568394002505e-15,
+    "phase_bounds_projection_free_energy_change": 0.0
+  },
+  "moment_reconciliation": {
+    "target_phase_mass": 15.84,
+    "raw_sampled_phase_mass": 15.840000003502402,
+    "phase_mass_correction": -3.5024019240381676e-09,
+    "target_flow_population_sum": 0.0,
+    "raw_sampled_flow_population_sum": 0.0,
+    "flow_population_sum_correction": 0.0,
+    "target_flow_momentum": [
+      0.0,
+      0.0
+    ],
+    "raw_sampled_flow_momentum": [
+      0.0,
+      0.0
+    ],
+    "flow_momentum_correction": [
+      0.0,
+      0.0
+    ],
+    "final_max_global_moment_residual": 0.0
+  }
+}
