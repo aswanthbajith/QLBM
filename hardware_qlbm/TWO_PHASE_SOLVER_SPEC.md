@@ -424,6 +424,24 @@ flow, arbitrary drop radii, dynamic high-density stability, or wetting. Raw
 fields and metrics are in
 `increment_results/two_phase_lbm_pressure_resolution/two-phase-lbm-pressure-resolution-20261202T045038Z/`.
 
+## Exploratory high-density capillary dynamics probe
+
+The unmodified SRT D2Q9 path was also run from rest on a 64² ellipse at nominal
+density ratio 833.33:1 and effective initial ratio 799.93. Four cases
+preserved the initial interface width while varying the free-energy scale
+(0.1 or 0.03 of the base coefficients) and equal liquid/gas kinematic
+viscosity (0.1 or 0.3). All four runs stopped when the streamed phase
+populations reconstructed a value outside [-1,1], after 15–21 completed
+steps; the maximum Mach number before rejection ranged from 2.02e-4 to
+9.25e-4. No phase clipping was applied. These are exploratory failures, not
+a capillary-flow validation or a controlled physical-parameter sweep; the
+dimensionless capillary and inertial times differ between cases. The probe
+does not implement or test the paper's profile/flux-corrected phase step, MRT
+collision, or selective filtering. Reproduce the recorded cases with
+python3 two_phase_lbm_high_density_capillary_probe.py. The last completed
+fields and exception reports are in
+increment_results/two_phase_lbm_high_density_capillary_probe/two-phase-lbm-capillary-probe-20261202T061417Z/.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the
@@ -503,7 +521,9 @@ high-density continuum pressure check, run
 `python3 two_phase_solver_high_density_advection_validation.py` for the
 high-density translating-drop check, and run
 `python3 two_phase_solver_capillary_relaxation_validation.py` for the
-qualitative high-density continuum capillary shape-response check. The scripts
+qualitative high-density continuum capillary shape-response check. Run
+`python3 two_phase_lbm_high_density_capillary_probe.py` to reproduce the
+exploratory D2Q9 high-density failure probe. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`

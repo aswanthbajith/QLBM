@@ -1,0 +1,202 @@
+{
+  "generated_at_utc": "2026-12-02T06:14:26.755350+00:00",
+  "status": "exploratory high-density capillary probe; the current SRT D2Q9 implementation did not complete the tested capillary horizon",
+  "execution": "classical NumPy SRT D2Q9; no quantum circuit, simulator, or QPU",
+  "phase_model": "unmodified convective Cahn-Hilliard BGK update; no profile correction, flux correction, MRT collision, filtering, or clipping",
+  "initial_condition": "64x64 periodic weak ellipse released from zero velocity and zero pressure",
+  "phase_amplitude": 0.9999,
+  "ellipse_radius": 12.0,
+  "ellipticity_parameter": 0.04,
+  "mobility": 1e-06,
+  "phase_coupling": 9.999999999999999e-06,
+  "cases": [
+    {
+      "label": "sigma_0p1_nu_0p1",
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "final_effective_density_ratio_at_last_completed_step": 800.0335417997688,
+      "density_liquid_gas": [
+        1.0,
+        0.0012
+      ],
+      "dynamic_viscosity_liquid_gas": [
+        0.1,
+        0.00011999999999999999
+      ],
+      "kinematic_viscosity": 0.1,
+      "tau_flow": 0.8,
+      "tau_phase": 0.8,
+      "free_energy_scale": 0.1,
+      "bulk_energy": 0.001,
+      "gradient_energy": 0.0032500000000000003,
+      "grid": [
+        64,
+        64
+      ],
+      "steps_requested": 100,
+      "steps_completed": 16,
+      "failure": {
+        "attempted_step": 17,
+        "last_completed_step": 16,
+        "exception_type": "ValueError",
+        "message": "phase populations reconstruct phi outside [-1, 1]"
+      },
+      "last_completed_phase_range": [
+        -0.9998999999913998,
+        0.999987842757924
+      ],
+      "phase_mass_error_at_last_completed_step": 1.890987366692798e-13,
+      "maximum_speed_before_failure": 0.0005335665864940003,
+      "maximum_mach_before_failure": 0.0009241644370287024,
+      "maximum_divergence_before_failure": 0.00013542088102898826,
+      "maximum_step_momentum_residual_before_failure": 4.428872316568735e-17,
+      "gates": {
+        "completed_full_horizon": false,
+        "phase_bounded_at_last_completed_step": true
+      }
+    },
+    {
+      "label": "sigma_0p03_nu_0p1",
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "final_effective_density_ratio_at_last_completed_step": 800.0259354731361,
+      "density_liquid_gas": [
+        1.0,
+        0.0012
+      ],
+      "dynamic_viscosity_liquid_gas": [
+        0.1,
+        0.00011999999999999999
+      ],
+      "kinematic_viscosity": 0.1,
+      "tau_flow": 0.8,
+      "tau_phase": 0.8,
+      "free_energy_scale": 0.03,
+      "bulk_energy": 0.0003,
+      "gradient_energy": 0.000975,
+      "grid": [
+        64,
+        64
+      ],
+      "steps_requested": 100,
+      "steps_completed": 20,
+      "failure": {
+        "attempted_step": 21,
+        "last_completed_step": 20,
+        "exception_type": "ValueError",
+        "message": "phase populations reconstruct phi outside [-1, 1]"
+      },
+      "last_completed_phase_range": [
+        -0.9998999999913285,
+        0.9999688050657599
+      ],
+      "phase_mass_error_at_last_completed_step": -2.4723278979621455e-13,
+      "maximum_speed_before_failure": 0.00016329704968449712,
+      "maximum_mach_before_failure": 0.0002828387867796483,
+      "maximum_divergence_before_failure": 5.301693962428254e-05,
+      "maximum_step_momentum_residual_before_failure": 5.306351274272625e-18,
+      "gates": {
+        "completed_full_horizon": false,
+        "phase_bounded_at_last_completed_step": true
+      }
+    },
+    {
+      "label": "sigma_0p1_nu_0p3",
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "final_effective_density_ratio_at_last_completed_step": 800.0363914549043,
+      "density_liquid_gas": [
+        1.0,
+        0.0012
+      ],
+      "dynamic_viscosity_liquid_gas": [
+        0.3,
+        0.00035999999999999997
+      ],
+      "kinematic_viscosity": 0.3,
+      "tau_flow": 1.4,
+      "tau_phase": 0.8,
+      "free_energy_scale": 0.1,
+      "bulk_energy": 0.001,
+      "gradient_energy": 0.0032500000000000003,
+      "grid": [
+        64,
+        64
+      ],
+      "steps_requested": 100,
+      "steps_completed": 15,
+      "failure": {
+        "attempted_step": 16,
+        "last_completed_step": 15,
+        "exception_type": "ValueError",
+        "message": "phase populations reconstruct phi outside [-1, 1]"
+      },
+      "last_completed_phase_range": [
+        -0.9998999999912611,
+        0.9999949752235925
+      ],
+      "phase_mass_error_at_last_completed_step": 1.5325241076169505e-13,
+      "maximum_speed_before_failure": 0.0003860771207149685,
+      "maximum_mach_before_failure": 0.0006687051887182281,
+      "maximum_divergence_before_failure": 8.20681350349125e-05,
+      "maximum_step_momentum_residual_before_failure": 2.796825921877542e-17,
+      "gates": {
+        "completed_full_horizon": false,
+        "phase_bounded_at_last_completed_step": true
+      }
+    },
+    {
+      "label": "sigma_0p03_nu_0p3",
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "final_effective_density_ratio_at_last_completed_step": 800.0317048263386,
+      "density_liquid_gas": [
+        1.0,
+        0.0012
+      ],
+      "dynamic_viscosity_liquid_gas": [
+        0.3,
+        0.00035999999999999997
+      ],
+      "kinematic_viscosity": 0.3,
+      "tau_flow": 1.4,
+      "tau_phase": 0.8,
+      "free_energy_scale": 0.03,
+      "bulk_energy": 0.0003,
+      "gradient_energy": 0.000975,
+      "grid": [
+        64,
+        64
+      ],
+      "steps_requested": 100,
+      "steps_completed": 21,
+      "failure": {
+        "attempted_step": 22,
+        "last_completed_step": 21,
+        "exception_type": "ValueError",
+        "message": "phase populations reconstruct phi outside [-1, 1]"
+      },
+      "last_completed_phase_range": [
+        -0.9998999997543984,
+        0.9999834346361417
+      ],
+      "phase_mass_error_at_last_completed_step": -2.1403712135992237e-13,
+      "maximum_speed_before_failure": 0.00011658648496887402,
+      "maximum_mach_before_failure": 0.00020193371544195503,
+      "maximum_divergence_before_failure": 2.9405307729209594e-05,
+      "maximum_step_momentum_residual_before_failure": 9.808701049091418e-18,
+      "gates": {
+        "completed_full_horizon": false,
+        "phase_bounded_at_last_completed_step": true
+      }
+    }
+  ],
+  "scope_limitations": [
+    "this is a failure probe, not a passing dynamic-flow validation",
+    "one grid, one ellipse, one nominal density pair, and a 100-step requested horizon",
+    "free-energy and kinematic-viscosity scales vary; their dimensionless capillary and inertial times are not held fixed across all cases",
+    "a rejected step is not clipped or replaced; saved final fields are from the last completed step",
+    "does not assess the published MRT/profile-corrected/filtering method, continuum NSCH solver, wetting, dam-break behavior, or QPU execution"
+  ],
+  "raw_arrays": "high_density_capillary_last_completed_fields.npz"
+}
