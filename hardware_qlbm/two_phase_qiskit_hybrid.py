@@ -133,7 +133,7 @@ def sampled_logical_step(
     # Local import keeps all Qiskit dependencies optional for the classical LBM.
     from two_phase_qiskit_streaming_compile import build_circuit
 
-    collided, phi_before, density_before = lbm._collide_state(state, params)
+    collided, phi_before, density_before, velocity_before = lbm._collide_state(state, params)
     target_phase_mass = float(np.sum(phi_before))
     target_flow_sum = float(np.sum(collided.flow))
     target_flow_momentum = np.sum(
@@ -166,7 +166,9 @@ def sampled_logical_step(
         target_flow_momentum=target_flow_momentum,
     )
     result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
-    diagnostics = lbm._step_diagnostics(phi_before, density_before, result, params)
+    diagnostics = lbm._step_diagnostics(
+        phi_before, density_before, velocity_before, result, params
+    )
     report: dict[str, object] = {
         "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
         "shots": int(shots),

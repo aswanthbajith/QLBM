@@ -97,10 +97,21 @@ class LBMState:
 
 @dataclass(frozen=True)
 class LBMDiagnostics:
+    """One-step conservation and stability measurements in lattice units.
+
+    ``physical_momentum_*`` is the domain sum of ``rho * u``. The momentum
+    residual subtracts only the integrated external gravity impulse, so it
+    retains any net discrete internal-force imbalance for inspection.
+    """
+
     order_parameter_before: float
     order_parameter_after: float
     mixture_mass_before: float
     mixture_mass_after: float
+    physical_momentum_before: tuple[float, float]
+    physical_momentum_after: tuple[float, float]
+    body_force_impulse: tuple[float, float]
+    momentum_balance_residual: tuple[float, float]
     max_speed: float
     max_mach: float
     max_divergence: float
@@ -512,8 +523,8 @@ def initialize(
 def _collide_state(
     state: LBMState,
     params: LBMParameters,
-) -> tuple[LBMState, np.ndarray, np.ndarray]:
-    """Apply local BGK collisions and return the pre-collision phase/density fields."""
+) -> tuple[LBMState, np.ndarray, np.ndarray, np.ndarray]:
+    """Collide locally and return the source phase, density, and velocity."""
     _validate_state(state)
     phi, pressure, velocity, mu, force = macros(state, params)
     speed = np.sqrt(np.sum(velocity * velocity, axis=-1))
@@ -546,7 +557,7 @@ def _collide_state(
     collided = LBMState(flow=flow_post, phase=phase_post, step=state.step)
     if not np.isfinite(collided.flow).all() or not np.isfinite(collided.phase).all():
         raise ArithmeticError("local collision produced non-finite populations")
-    return collided, phi, density
+    return collided, phi, density, velocity
 
 
 def collide(
@@ -554,7 +565,7 @@ def collide(
     params: LBMParameters = LBMParameters(),
 ) -> LBMState:
     """Return post-collision populations without applying spatial streaming."""
-    collided, _phi, _density = _collide_state(state, params)
+    collided, _phi, _density, _velocity = _collide_state(state, params)
     return collided
 
 
@@ -572,6 +583,7 @@ def stream(state: LBMState) -> LBMState:
 def _step_diagnostics(
     source_phi: np.ndarray,
     source_density: np.ndarray,
+    source_velocity: np.ndarray,
     result: LBMState,
     params: LBMParameters,
 ) -> LBMDiagnostics:
@@ -590,11 +602,19 @@ def _step_diagnostics(
     mixture_mass_after = float(np.sum(params.density(phi_new)))
     if abs(mixture_mass_after - mixture_mass_before) > 1e-10 * max(1.0, abs(mixture_mass_before)):
         raise ArithmeticError("periodic D2Q9 phase update changed total mixture mass")
+    momentum_before = np.sum(source_density[..., None] * source_velocity, axis=(0, 1))
+    momentum_after = np.sum(params.density(phi_new)[..., None] * velocity_new, axis=(0, 1))
+    body_force_impulse = mixture_mass_before * np.asarray(params.gravity, dtype=np.float64)
+    momentum_residual = momentum_after - momentum_before - body_force_impulse
     return LBMDiagnostics(
         order_parameter_before=phase_before,
         order_parameter_after=phase_after,
         mixture_mass_before=mixture_mass_before,
         mixture_mass_after=mixture_mass_after,
+        physical_momentum_before=tuple(float(value) for value in momentum_before),
+        physical_momentum_after=tuple(float(value) for value in momentum_after),
+        body_force_impulse=tuple(float(value) for value in body_force_impulse),
+        momentum_balance_residual=tuple(float(value) for value in momentum_residual),
         max_speed=float(np.max(np.sqrt(np.sum(velocity_new * velocity_new, axis=-1)))),
         max_mach=max_mach_new,
         max_divergence=float(np.max(np.abs(divergence))),
@@ -608,6 +628,6 @@ def step(
     params: LBMParameters = LBMParameters(),
 ) -> tuple[LBMState, LBMDiagnostics]:
     """Apply local BGK collision followed by periodic D2Q9 streaming."""
-    collided, phi, density = _collide_state(state, params)
+    collided, phi, density, velocity = _collide_state(state, params)
     result = stream(collided)
-    return result, _step_diagnostics(phi, density, result, params)
+    return result, _step_diagnostics(phi, density, velocity, result, params)

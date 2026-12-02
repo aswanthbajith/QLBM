@@ -462,10 +462,12 @@ def logical_hybrid_step_exact(
     exactly, and collision/force evaluation remains classical. It is not an
     executable Qiskit or finite-shot/QPU timestep.
     """
-    collided, phi_before, density_before = lbm._collide_state(state, params)
+    collided, phi_before, density_before, velocity_before = lbm._collide_state(state, params)
     amplitudes, normalization = encode_signed_populations(collided.flow, collided.phase)
     streamed = apply_streaming(amplitudes)
     flow, phase = decode_signed_probabilities(np.abs(streamed) ** 2, normalization)
     result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
-    diagnostics = lbm._step_diagnostics(phi_before, density_before, result, params)
+    diagnostics = lbm._step_diagnostics(
+        phi_before, density_before, velocity_before, result, params
+    )
     return result, diagnostics

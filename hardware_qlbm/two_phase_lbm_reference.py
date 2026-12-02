@@ -254,11 +254,29 @@ def step(
     mixture_mass_after = float(sum(float(v) for v in rho_new.flat))
     if abs(mixture_mass_after - mixture_mass_before) > 1e-10 * max(1.0, abs(mixture_mass_before)):
         raise ArithmeticError("periodic D2Q9 phase update changed total mixture mass")
+    momentum_before = np.asarray(
+        [
+            sum(float(rho[y, x] * velocity[y, x, d]) for y in range(ny) for x in range(nx))
+            for d in range(2)
+        ]
+    )
+    momentum_after = np.asarray(
+        [
+            sum(float(rho_new[y, x] * velocity_new[y, x, d]) for y in range(ny) for x in range(nx))
+            for d in range(2)
+        ]
+    )
+    body_force_impulse = mixture_mass_before * np.asarray(params.gravity, dtype=np.float64)
+    momentum_residual = momentum_after - momentum_before - body_force_impulse
     diagnostics = lbm.LBMDiagnostics(
         order_parameter_before=order_before,
         order_parameter_after=order_after,
         mixture_mass_before=mixture_mass_before,
         mixture_mass_after=mixture_mass_after,
+        physical_momentum_before=tuple(float(value) for value in momentum_before),
+        physical_momentum_after=tuple(float(value) for value in momentum_after),
+        body_force_impulse=tuple(float(value) for value in body_force_impulse),
+        momentum_balance_residual=tuple(float(value) for value in momentum_residual),
         max_speed=max_speed,
         max_mach=max_mach,
         max_divergence=max_divergence,

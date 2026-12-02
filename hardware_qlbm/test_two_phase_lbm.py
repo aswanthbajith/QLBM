@@ -136,6 +136,30 @@ class TestTwoPhaseLBM(unittest.TestCase):
                 self.assertAlmostEqual(
                     diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=10
                 )
+                np.testing.assert_allclose(
+                    diagnostics.physical_momentum_before,
+                    reference_diagnostics.physical_momentum_before,
+                    rtol=2e-12,
+                    atol=2e-14,
+                )
+                np.testing.assert_allclose(
+                    diagnostics.physical_momentum_after,
+                    reference_diagnostics.physical_momentum_after,
+                    rtol=2e-12,
+                    atol=2e-14,
+                )
+                np.testing.assert_allclose(
+                    diagnostics.body_force_impulse,
+                    reference_diagnostics.body_force_impulse,
+                    rtol=0.0,
+                    atol=2e-14,
+                )
+                np.testing.assert_allclose(
+                    diagnostics.momentum_balance_residual,
+                    reference_diagnostics.momentum_balance_residual,
+                    rtol=2e-12,
+                    atol=2e-14,
+                )
                 self.assertAlmostEqual(
                     reference_diagnostics.order_parameter_after,
                     reference_diagnostics.order_parameter_before,
@@ -144,6 +168,43 @@ class TestTwoPhaseLBM(unittest.TestCase):
                 self.assertLessEqual(diagnostics.max_mach, params.max_mach)
                 self.assertTrue(np.isfinite(actual.flow).all())
                 self.assertTrue(np.isfinite(actual.phase).all())
+
+    def test_uniform_gravity_momentum_budget_matches_external_impulse(self):
+        params = lbm.LBMParameters(
+            rho_liquid=5.0,
+            rho_gas=1.0,
+            gravity=(1e-4, -2e-4),
+        )
+        phi = np.full((4, 4), 0.25)
+        velocity = np.zeros((4, 4, 2), dtype=np.float64)
+        state = lbm.initialize(phi, velocity, params=params)
+
+        advanced, diagnostics = lbm.step(state, params)
+        reference_state, reference_diagnostics = reference.step(state, params)
+
+        expected_impulse = 16.0 * float(params.density(phi[0, 0])) * np.asarray(
+            params.gravity
+        )
+        np.testing.assert_allclose(
+            np.asarray(diagnostics.physical_momentum_after)
+            - np.asarray(diagnostics.physical_momentum_before),
+            expected_impulse,
+            rtol=2e-11,
+            atol=2e-14,
+        )
+        np.testing.assert_allclose(
+            diagnostics.body_force_impulse, expected_impulse, rtol=0.0, atol=2e-14
+        )
+        np.testing.assert_allclose(
+            diagnostics.momentum_balance_residual, 0.0, rtol=0.0, atol=2e-14
+        )
+        np.testing.assert_allclose(advanced.flow, reference_state.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(
+            diagnostics.momentum_balance_residual,
+            reference_diagnostics.momentum_balance_residual,
+            rtol=2e-12,
+            atol=2e-14,
+        )
 
     def test_ten_step_trajectory_matches_independent_scalar_reference(self):
         density_pairs = ((1.0, 1.0), (10.0, 1.0), (100.0, 1.0), (1000.0, 1.2))
