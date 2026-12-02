@@ -1,0 +1,601 @@
+{
+  "generated_at_utc": "2026-12-02T04:13:26.939013+00:00",
+  "status": "one or more declared gates failed",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "grid": [
+    64,
+    64
+  ],
+  "steps": 20,
+  "drop_radius": 12.0,
+  "interface_scale": 2.5495097567963922,
+  "case_speeds": [
+    0.01,
+    0.025,
+    0.05,
+    0.1
+  ],
+  "cases": [
+    {
+      "case": "equal_density",
+      "nominal_density_ratio": 1.0,
+      "mobility": 0.0001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 1.0,
+      "resolved_density_ratio_final": 1.0,
+      "phase_amplitude": 0.99,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        33.00015331888701,
+        32.0
+      ],
+      "expected_translation": [
+        1.0,
+        0.0
+      ],
+      "measured_translation": [
+        1.0001533188870084,
+        0.0
+      ],
+      "translation_error": [
+        0.00015331888700842455,
+        0.0
+      ],
+      "initial_velocity": [
+        0.05,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.04999999999999996,
+        -5.758251165806885e-20
+      ],
+      "mean_velocity_error": 4.163336342344337e-17,
+      "maximum_velocity_nonuniformity": 0.00014704975511058843,
+      "maximum_speed": 0.05014704975511055,
+      "maximum_mach": 0.0868572380255359,
+      "maximum_divergence": 5.000040605856519e-05,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 0.0,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 0.0,
+      "initial_global_momentum": [
+        204.80000000001232,
+        1.2323553724569741e-17
+      ],
+      "final_global_momentum": [
+        204.79999999999984,
+        -2.3585796775145003e-16
+      ],
+      "global_momentum_change": [
+        -1.247713043994736e-11,
+        -2.481815214760198e-16
+      ],
+      "maximum_absolute_global_momentum_error": 1.247713043994736e-11,
+      "relative_global_momentum_error": 6.09234884763018e-14,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9899999999905129,
+        0.9897487613636208
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.0027949512109055885,
+      "rms_profile_error_vs_translated_tanh": 0.00038615032341427684,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.00034139878086223997,
+        "max_unbalanced_force": 5.087080009635257e-06,
+        "max_unbalanced_force_divergence": 2.4800529125564876e-19,
+        "pressure_mean": 2.0328790734103208e-20
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": true,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio_speed_0p01",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 0.0001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162198,
+      "resolved_density_ratio_final": 800.4993668277792,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        32.19995941281972,
+        32.0
+      ],
+      "expected_translation": [
+        0.2,
+        0.0
+      ],
+      "measured_translation": [
+        0.19995941281972307,
+        0.0
+      ],
+      "translation_error": [
+        -4.058718027694086e-05,
+        0.0
+      ],
+      "initial_velocity": [
+        0.01,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.009999418617437228,
+        -4.0810682784898143e-20
+      ],
+      "mean_velocity_error": 5.813825627726255e-07,
+      "maximum_velocity_nonuniformity": 3.588545868495052e-06,
+      "maximum_speed": 0.010002102844290385,
+      "maximum_mach": 0.017324150308840127,
+      "maximum_divergence": 1.6341114912800837e-06,
+      "maximum_step_phase_mass_error": 0.0,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 5.820766091346741e-11,
+      "initial_global_momentum": [
+        4736.934481840864,
+        3.930465241130732e-16
+      ],
+      "final_global_momentum": [
+        4736.940306775142,
+        8.140721812970457e-16
+      ],
+      "global_momentum_change": [
+        0.005824934278280125,
+        4.210256571839725e-16
+      ],
+      "maximum_absolute_global_momentum_error": 0.005824934278280125,
+      "relative_global_momentum_error": 1.2296843666742978e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999017770385616,
+        0.9997312233919651
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.0005251052756943264,
+      "rms_profile_error_vs_translated_tanh": 7.01663957334207e-05,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio_speed_0p025",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 0.0001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162199,
+      "resolved_density_ratio_final": 801.62381439745,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        32.499898559753035,
+        32.0
+      ],
+      "expected_translation": [
+        0.5,
+        0.0
+      ],
+      "measured_translation": [
+        0.499898559753035,
+        0.0
+      ],
+      "translation_error": [
+        -0.00010144024696501219,
+        0.0
+      ],
+      "initial_velocity": [
+        0.025,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.024998546322600436,
+        -2.1828097821764283e-19
+      ],
+      "mean_velocity_error": 1.4536773995654784e-06,
+      "maximum_velocity_nonuniformity": 7.98424334227249e-06,
+      "maximum_speed": 0.025002260501853182,
+      "maximum_mach": 0.04330518549328225,
+      "maximum_divergence": 2.5469330456834256e-06,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 1.1641532182693481e-10,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 5.820766091346741e-11,
+      "initial_global_momentum": [
+        11842.336204602178,
+        -2.0589471829348183e-15
+      ],
+      "final_global_momentum": [
+        11842.350827706321,
+        -5.318161394426553e-14
+      ],
+      "global_momentum_change": [
+        0.014623104143538512,
+        -5.1122666761330714e-14
+      ],
+      "maximum_absolute_global_momentum_error": 0.014623104143538512,
+      "relative_global_momentum_error": 1.2348158244194817e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999053235117636,
+        0.9997006490533666
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.0013069604005575691,
+      "rms_profile_error_vs_translated_tanh": 0.00017569666760905618,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 0.0001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162555,
+      "resolved_density_ratio_final": 803.9331682482103,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        32.99979731749116,
+        32.0
+      ],
+      "expected_translation": [
+        1.0,
+        0.0
+      ],
+      "measured_translation": [
+        0.9997973174911579,
+        0.0
+      ],
+      "translation_error": [
+        -0.00020268250884214467,
+        0.0
+      ],
+      "initial_velocity": [
+        0.05,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.049997091082784606,
+        3.3448131440923984e-19
+      ],
+      "mean_velocity_error": 2.908917215396767e-06,
+      "maximum_velocity_nonuniformity": 1.5612150129566682e-05,
+      "maximum_speed": 0.05000451667296455,
+      "maximum_mach": 0.08661036348549965,
+      "maximum_divergence": 4.74850746095429e-06,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 5.820766091346741e-11,
+      "initial_global_momentum": [
+        23684.672409204366,
+        8.367055419754483e-17
+      ],
+      "final_global_momentum": [
+        23684.702092674346,
+        2.530305322368833e-13
+      ],
+      "global_momentum_change": [
+        0.029683469980227528,
+        2.529468616826858e-13
+      ],
+      "maximum_absolute_global_momentum_error": 0.029683469980227528,
+      "relative_global_momentum_error": 1.2532776247600495e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999124940547927,
+        0.9997037613623089
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.0026105145536299106,
+      "rms_profile_error_vs_translated_tanh": 0.00035372747319196496,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio_speed_0p1",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 0.0001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162199,
+      "resolved_density_ratio_final": 808.8570899557512,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        33.999596221970016,
+        32.0
+      ],
+      "expected_translation": [
+        2.0,
+        0.0
+      ],
+      "measured_translation": [
+        1.999596221970016,
+        0.0
+      ],
+      "translation_error": [
+        -0.00040377802998392553,
+        0.0
+      ],
+      "initial_velocity": [
+        0.1,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.09999417016293628,
+        8.287181102828036e-20
+      ],
+      "mean_velocity_error": 5.829837063722754e-06,
+      "maximum_velocity_nonuniformity": 3.158438592371082e-05,
+      "maximum_speed": 0.10000899084599572,
+      "maximum_mach": 0.17322065335895537,
+      "maximum_divergence": 9.817499802272046e-06,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 0.0,
+      "initial_global_momentum": [
+        47369.34481840876,
+        9.303236389541211e-16
+      ],
+      "final_global_momentum": [
+        47369.40778303507,
+        -1.5743459031148057e-13
+      ],
+      "global_momentum_change": [
+        0.06296462631144095,
+        -1.5836491395043468e-13
+      ],
+      "maximum_absolute_global_momentum_error": 0.06296462631144095,
+      "relative_global_momentum_error": 1.329227299909192e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999276774558378,
+        0.999685042230605
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.005244904934524418,
+      "rms_profile_error_vs_translated_tanh": 0.0007262335493018617,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio_low_mobility",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 1e-05,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162199,
+      "resolved_density_ratio_final": 803.9331869784663,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        32.99979731789881,
+        32.0
+      ],
+      "expected_translation": [
+        1.0,
+        0.0
+      ],
+      "measured_translation": [
+        0.9997973178988104,
+        0.0
+      ],
+      "translation_error": [
+        -0.0002026821011895663,
+        0.0
+      ],
+      "initial_velocity": [
+        0.05,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.04999709108301686,
+        -9.670663376322206e-20
+      ],
+      "mean_velocity_error": 2.908916983145049e-06,
+      "maximum_velocity_nonuniformity": 1.5612132614438445e-05,
+      "maximum_speed": 0.05000451667267079,
+      "maximum_mach": 0.08661036348499083,
+      "maximum_divergence": 4.748500908446598e-06,
+      "maximum_step_phase_mass_error": 0.0,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 0.0,
+      "initial_global_momentum": [
+        23684.672409204366,
+        9.001506000449578e-17
+      ],
+      "final_global_momentum": [
+        23684.702092648193,
+        -1.2234814654314307e-13
+      ],
+      "global_momentum_change": [
+        0.029683443826797884,
+        -1.2243816160314758e-13
+      ],
+      "maximum_absolute_global_momentum_error": 0.029683443826797884,
+      "relative_global_momentum_error": 1.2532765205256658e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999124940727709,
+        0.9997037935545997
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.0026100258741508543,
+      "rms_profile_error_vs_translated_tanh": 0.00035374769273277697,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    },
+    {
+      "case": "high_density_ratio_high_mobility",
+      "nominal_density_ratio": 833.3333333333334,
+      "mobility": 0.001,
+      "phase_relaxation_time": 0.8,
+      "resolved_density_ratio_initial": 799.9332450162555,
+      "resolved_density_ratio_final": 803.9329809487787,
+      "phase_amplitude": 0.9999,
+      "initial_center": [
+        32.0,
+        32.0
+      ],
+      "measured_final_center": [
+        32.999797313415115,
+        32.0
+      ],
+      "expected_translation": [
+        1.0,
+        0.0
+      ],
+      "measured_translation": [
+        0.9997973134151152,
+        0.0
+      ],
+      "translation_error": [
+        -0.0002026865848847592,
+        0.0
+      ],
+      "initial_velocity": [
+        0.05,
+        0.0
+      ],
+      "mean_final_velocity": [
+        0.0499970910804624,
+        3.736886067333643e-19
+      ],
+      "mean_velocity_error": 2.908919537601695e-06,
+      "maximum_velocity_nonuniformity": 1.5612325269712124e-05,
+      "maximum_speed": 0.05000451667589958,
+      "maximum_mach": 0.08661036349058326,
+      "maximum_divergence": 4.748572977192682e-06,
+      "maximum_step_phase_mass_error": 0.0,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "total_phase_mass_error": 0.0,
+      "total_mixture_mass_error": 5.820766091346741e-11,
+      "initial_global_momentum": [
+        23684.672409204366,
+        7.741633879313903e-18
+      ],
+      "final_global_momentum": [
+        23684.70209293525,
+        1.0579129091706295e-14
+      ],
+      "global_momentum_change": [
+        0.029683730885153636,
+        1.057138745782698e-14
+      ],
+      "maximum_absolute_global_momentum_error": 0.029683730885153636,
+      "relative_global_momentum_error": 1.253288640530992e-06,
+      "relative_momentum_gate_tolerance": 1e-08,
+      "final_phase_range": [
+        -0.9999124938750352,
+        0.999703439426716
+      ],
+      "maximum_profile_error_vs_translated_tanh": 0.002615385402234601,
+      "rms_profile_error_vs_translated_tanh": 0.000353532370545727,
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_conserved": true,
+        "drop_translation_within_0.05_lattice_units": true,
+        "profile_max_error_below_0.05": true,
+        "mean_velocity_error_below_1e-3": true,
+        "relative_global_momentum_error_below_1e-8": false,
+        "low_mach_below_0.2": true
+      }
+    }
+  ],
+  "limitations": [
+    "uniform translation tests only; no capillary-driven flow or wall benchmark",
+    "one grid spacing and one velocity; no convergence study",
+    "the analytic translating-drop profile is an independent continuum reference",
+    "no physical hardware execution"
+  ],
+  "raw_arrays": "drop_translation_fields.npz"
+}

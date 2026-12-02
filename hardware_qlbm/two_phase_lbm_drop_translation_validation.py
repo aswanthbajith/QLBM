@@ -14,14 +14,17 @@ ROOT = Path(__file__).resolve().parent
 GRID_SIZE = 64
 DROP_RADIUS = 12.0
 INTERFACE_SCALE = np.sqrt(2.0 * 0.0325 / 0.01)
-INITIAL_VELOCITY = (0.05, 0.0)
+BASE_INITIAL_SPEED = 0.05
 STEPS = 20
 RELATIVE_MOMENTUM_TOLERANCE = 1e-8
 CASE_SPECS = (
-    ("equal_density", 1.0, 1.0, 0.99, 1e-4),
-    ("high_density_ratio_low_mobility", 1000.0, 1.2, 0.9999, 1e-5),
-    ("high_density_ratio", 1000.0, 1.2, 0.9999, 1e-4),
-    ("high_density_ratio_high_mobility", 1000.0, 1.2, 0.9999, 1e-3),
+    ("equal_density", 1.0, 1.0, 0.99, 1e-4, BASE_INITIAL_SPEED),
+    ("high_density_ratio_speed_0p01", 1000.0, 1.2, 0.9999, 1e-4, 0.01),
+    ("high_density_ratio_speed_0p025", 1000.0, 1.2, 0.9999, 1e-4, 0.025),
+    ("high_density_ratio", 1000.0, 1.2, 0.9999, 1e-4, BASE_INITIAL_SPEED),
+    ("high_density_ratio_speed_0p1", 1000.0, 1.2, 0.9999, 1e-4, 0.1),
+    ("high_density_ratio_low_mobility", 1000.0, 1.2, 0.9999, 1e-5, BASE_INITIAL_SPEED),
+    ("high_density_ratio_high_mobility", 1000.0, 1.2, 0.9999, 1e-3, BASE_INITIAL_SPEED),
 )
 
 
@@ -82,6 +85,7 @@ def _run_case(
     rho_gas: float,
     amplitude: float,
     mobility: float,
+    initial_speed: float,
 ) -> tuple[dict[str, object], dict[str, np.ndarray]]:
     params = _parameters(rho_liquid, rho_gas, mobility)
     center_initial = (GRID_SIZE / 2.0, GRID_SIZE / 2.0)
@@ -89,13 +93,15 @@ def _run_case(
     pressure_initial, pressure_balance = lbm.capillary_pressure_balance(
         phi_initial, params
     )
+    initial_velocity = (initial_speed, 0.0)
     velocity_initial = np.broadcast_to(
-        np.asarray(INITIAL_VELOCITY, dtype=np.float64),
+        np.asarray(initial_velocity, dtype=np.float64),
         phi_initial.shape + (2,),
     ).copy()
     state = lbm.initialize(
         phi_initial, velocity_initial, pressure=pressure_initial, params=params
     )
+    initial_flow = state.flow.copy()
     phi0, _, u0, _, _ = lbm.macros(state, params)
     if float(np.max(np.abs(u0 - velocity_initial))) > 2e-13:
         raise AssertionError("initialization did not recover the requested uniform flow")
@@ -123,16 +129,25 @@ def _run_case(
     phi_final, pressure_final, velocity_final, _, _ = lbm.macros(state, params)
     density_final = params.density(phi_final)
     momentum_final = np.sum(density_final[..., None] * velocity_final, axis=(0, 1))
+    population_first_moment_initial = np.sum(
+        np.einsum("...i,id->...d", initial_flow, lbm.C), axis=(0, 1)
+    )
+    population_first_moment_final = np.sum(
+        np.einsum("...i,id->...d", state.flow, lbm.C), axis=(0, 1)
+    )
+    population_first_moment_change = (
+        population_first_moment_final - population_first_moment_initial
+    )
     center_final = _center_of_phase(phi_final)
     shift_x = _periodic_displacement(center_final[0], center_initial[0], GRID_SIZE)
     shift_y = _periodic_displacement(center_final[1], center_initial[1], GRID_SIZE)
-    expected_shift = (INITIAL_VELOCITY[0] * STEPS, INITIAL_VELOCITY[1] * STEPS)
+    expected_shift = (initial_velocity[0] * STEPS, initial_velocity[1] * STEPS)
     expected_phi = _analytic_profile(
         center_initial[0] + expected_shift[0],
         center_initial[1] + expected_shift[1],
         amplitude,
     )
-    expected_velocity = np.asarray(INITIAL_VELOCITY, dtype=np.float64)
+    expected_velocity = np.asarray(initial_velocity, dtype=np.float64)
     velocity_error = velocity_final - expected_velocity
     profile_error = phi_final - expected_phi
     maximum_profile_error = float(np.max(np.abs(profile_error)))
@@ -180,7 +195,7 @@ def _run_case(
         "expected_translation": list(expected_shift),
         "measured_translation": [shift_x, shift_y],
         "translation_error": [shift_x - expected_shift[0], shift_y - expected_shift[1]],
-        "initial_velocity": list(INITIAL_VELOCITY),
+        "initial_velocity": list(initial_velocity),
         "mean_final_velocity": mean_velocity.tolist(),
         "mean_velocity_error": mean_velocity_error,
         "maximum_velocity_nonuniformity": max_velocity_nonuniformity,
@@ -197,6 +212,10 @@ def _run_case(
         "maximum_absolute_global_momentum_error": momentum_error,
         "relative_global_momentum_error": relative_momentum_error,
         "relative_momentum_gate_tolerance": RELATIVE_MOMENTUM_TOLERANCE,
+        "flow_population_first_moment_initial": population_first_moment_initial.tolist(),
+        "flow_population_first_moment_final": population_first_moment_final.tolist(),
+        "flow_population_first_moment_change": population_first_moment_change.tolist(),
+        "flow_population_first_moment_semantics": "velocity moment; not physical mixture momentum rho*u",
         "final_phase_range": [float(np.min(phi_final)), float(np.max(phi_final))],
         "maximum_profile_error_vs_translated_tanh": maximum_profile_error,
         "rms_profile_error_vs_translated_tanh": rms_profile_error,
@@ -205,9 +224,11 @@ def _run_case(
     }
     arrays = {
         f"{name}_phi_initial": phi_initial,
+        f"{name}_flow_initial": initial_flow,
         f"{name}_initial_pressure": pressure_initial,
         f"{name}_phi_final": phi_final,
         f"{name}_expected_phi": expected_phi,
+        f"{name}_flow_final": state.flow,
         f"{name}_final_pressure": pressure_final,
         f"{name}_final_velocity": velocity_final,
     }
@@ -236,7 +257,7 @@ def run(output: Path) -> dict[str, object]:
         "steps": STEPS,
         "drop_radius": DROP_RADIUS,
         "interface_scale": INTERFACE_SCALE,
-        "initial_velocity": list(INITIAL_VELOCITY),
+        "case_speeds": sorted({float(spec[5]) for spec in CASE_SPECS}),
         "cases": cases,
         "limitations": [
             "uniform translation tests only; no capillary-driven flow or wall benchmark",
@@ -259,8 +280,9 @@ def run(output: Path) -> dict[str, object]:
         "periodic centers and final phase fields against analytic uniformly "
         "translated tanh profiles, and records mass, momentum, Mach, and velocity "
         "uniformity, including a relative total-momentum gate. This is a "
-        "uniform-translation benchmark at one grid spacing. Three density-ratio "
-        "800 cases vary phase mobility by 100x while keeping tau_phase fixed; "
+        "uniform-translation benchmark at one grid spacing. High-density cases "
+        "sweep speed from 0.01 to 0.1 and phase mobility from 1e-5 to 1e-3 while "
+        "keeping tau_phase fixed; "
         "it does not validate capillary-driven flow, wall behavior, or physical QPU execution.\n",
         encoding="utf-8",
     )

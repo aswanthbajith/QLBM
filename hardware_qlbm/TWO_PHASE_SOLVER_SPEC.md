@@ -256,12 +256,20 @@ However, relative global momentum error was `1.253e-6`, above the declared
 remain bounded and below Mach `0.087`. The test checks controlled uniform
 translation only; it does not establish capillary-driven high-density flow,
 interface grid convergence, wetting, or QPU execution. Evidence is in
-`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T040935Z/`.
+`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T041603Z/`.
 The same report varies phase mobility from `1e-5` to `1e-3` while holding
 `tau_phase=0.8`; relative global-momentum error remains between
 `1.2532765e-6` and `1.2532887e-6`. This suggests the residual is not primarily
 set by phase mobility, but does not identify the responsible hydrodynamic
-discretization term.
+discretization term. Varying translation speed from `0.01` to `0.1` gives
+relative momentum errors from `1.23e-6` to `1.33e-6`; the absolute drift grows
+roughly with speed. At density ratio near 800 and speed `0.05`, the summed
+unweighted first moment of `g_i` changes by `-0.01168`, while physical mixture
+momentum `sum(rho*u)` changes by `+0.02968`. The pressure distribution's first
+moment represents velocity, not physical momentum, so these measurements are
+not interchangeable. This is evidence of a velocity-dependent discrete
+residual, not yet a validated error law. The raw populations are saved in
+`drop_translation_fields.npz`.
 
 ## Variable-density static-drop check
 
