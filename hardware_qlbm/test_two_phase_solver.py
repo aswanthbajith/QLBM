@@ -19,6 +19,57 @@ def smooth_state() -> solver.TwoPhaseState:
 
 
 class TestTwoPhaseSolver(unittest.TestCase):
+    def test_chemical_potential_is_discrete_free_energy_variational_derivative(self):
+        y, x = np.indices((4, 4), dtype=np.float64)
+        phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(
+            2.0 * np.pi * y / 4.0
+        )
+        direction = np.cos(2.0 * np.pi * (x + y) / 4.0) + 0.3 * np.sin(
+            2.0 * np.pi * x / 4.0
+        )
+        params = solver.TwoPhaseParameters(
+            bulk_energy=0.03,
+            gradient_energy=0.007,
+            dx=0.75,
+        )
+        epsilon = 1e-6
+        finite_difference = (
+            solver.free_energy(phi + epsilon * direction, params)
+            - solver.free_energy(phi - epsilon * direction, params)
+        ) / (2.0 * epsilon)
+        variational_derivative = float(
+            np.sum(solver.chemical_potential(phi, params) * direction) * params.dx**2
+        )
+        independent_energy = reference.free_energy(phi, params)
+        self.assertAlmostEqual(solver.free_energy(phi, params), independent_energy, places=14)
+        self.assertAlmostEqual(finite_difference, variational_derivative, delta=2e-10)
+
+    def test_zero_velocity_cahn_hilliard_flow_dissipates_discrete_free_energy(self):
+        y, x = np.indices((4, 4), dtype=np.float64)
+        phi = 0.25 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.04 * np.sin(
+            2.0 * np.pi * y / 4.0
+        )
+        params = solver.TwoPhaseParameters(
+            mobility=0.002,
+            bulk_energy=0.03,
+            gradient_energy=0.007,
+            dx=0.75,
+            dt=1e-6,
+        )
+        chemical_potential = solver.chemical_potential(phi, params)
+        rhs = solver.phase_rhs(phi, np.zeros(phi.shape + (2,)), params)
+        energy_rate = float(np.sum(chemical_potential * rhs) * params.dx**2)
+        chemical_potential_gradient = solver.gradient(chemical_potential, params.dx)
+        expected_rate = -params.mobility * float(
+            np.sum(chemical_potential_gradient**2) * params.dx**2
+        )
+        self.assertLess(energy_rate, 0.0)
+        self.assertAlmostEqual(energy_rate, expected_rate, delta=2e-13)
+
+        state = solver.TwoPhaseState(phi, np.zeros(phi.shape + (2,)), np.zeros_like(phi))
+        advanced, _ = solver.step(state, params)
+        self.assertLess(solver.free_energy(advanced.phi, params), solver.free_energy(phi, params))
+
     def test_uniform_periodic_state_is_stationary(self):
         state = solver.TwoPhaseState(
             phi=np.full((4, 4), 0.3),

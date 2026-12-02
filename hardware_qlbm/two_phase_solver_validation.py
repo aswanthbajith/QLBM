@@ -43,6 +43,58 @@ def run(output: Path) -> dict[str, object]:
     actual, actual_diagnostics = solver.step(state, params)
     expected, expected_diagnostics = reference.step(state, params)
 
+    y, x = np.indices((4, 4), dtype=np.float64)
+    thermo_phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(
+        2.0 * np.pi * y / 4.0
+    )
+    thermo_direction = np.cos(2.0 * np.pi * x / 4.0) + 0.3 * np.sin(
+        2.0 * np.pi * x / 4.0
+    )
+    thermo_params = solver.TwoPhaseParameters(
+        mobility=0.002,
+        bulk_energy=0.03,
+        gradient_energy=0.007,
+        dx=0.75,
+        dt=1e-6,
+    )
+    epsilon = 1e-6
+    finite_difference = (
+        solver.free_energy(thermo_phi + epsilon * thermo_direction, thermo_params)
+        - solver.free_energy(thermo_phi - epsilon * thermo_direction, thermo_params)
+    ) / (2.0 * epsilon)
+    chemical_potential = solver.chemical_potential(thermo_phi, thermo_params)
+    variational_derivative = float(
+        np.sum(chemical_potential * thermo_direction) * thermo_params.dx**2
+    )
+    independent_energy = reference.free_energy(thermo_phi, thermo_params)
+    ch_rhs = solver.phase_rhs(thermo_phi, np.zeros(thermo_phi.shape + (2,)), thermo_params)
+    energy_rate = float(np.sum(chemical_potential * ch_rhs) * thermo_params.dx**2)
+    chemical_potential_gradient = solver.gradient(chemical_potential, thermo_params.dx)
+    expected_energy_rate = -thermo_params.mobility * float(
+        np.sum(chemical_potential_gradient**2) * thermo_params.dx**2
+    )
+    energy_before_ch = solver.free_energy(thermo_phi, thermo_params)
+    energy_after_ch = solver.free_energy(
+        thermo_phi + thermo_params.dt * ch_rhs, thermo_params
+    )
+    thermodynamics = {
+        "vectorized_vs_direct_dft_free_energy_abs_error": abs(
+            solver.free_energy(thermo_phi, thermo_params) - independent_energy
+        ),
+        "finite_difference_variational_derivative": finite_difference,
+        "chemical_potential_directional_derivative": variational_derivative,
+        "variational_derivative_abs_error": abs(finite_difference - variational_derivative),
+        "cahn_hilliard_energy_rate": energy_rate,
+        "predicted_dissipation_rate": expected_energy_rate,
+        "dissipation_identity_abs_error": abs(energy_rate - expected_energy_rate),
+        "phase_only_energy_before": energy_before_ch,
+        "phase_only_energy_after": energy_after_ch,
+        "phase_only_energy_change": energy_after_ch - energy_before_ch,
+        "grid": [4, 4],
+        "dx": thermo_params.dx,
+        "dt": thermo_params.dt,
+    }
+
     errors = {
         "phase_max_abs": float(np.max(np.abs(actual.phi - expected.phi))),
         "velocity_max_abs": float(np.max(np.abs(actual.velocity - expected.velocity))),
@@ -52,6 +104,14 @@ def run(output: Path) -> dict[str, object]:
     for name, error in errors.items():
         if error > tolerances[name]:
             raise AssertionError(f"{name} error {error:.3e} exceeds {tolerances[name]:.3e}")
+    if thermodynamics["vectorized_vs_direct_dft_free_energy_abs_error"] > 1e-13:
+        raise AssertionError("free energy disagrees with the direct-DFT reference")
+    if thermodynamics["variational_derivative_abs_error"] > 2e-10:
+        raise AssertionError("chemical potential failed the finite-difference variation check")
+    if thermodynamics["dissipation_identity_abs_error"] > 2e-13:
+        raise AssertionError("Cahn-Hilliard free-energy dissipation identity failed")
+    if thermodynamics["phase_only_energy_change"] >= 0.0:
+        raise AssertionError("small phase-only Cahn-Hilliard step did not lower free energy")
     if actual_diagnostics.max_divergence > 1e-9:
         raise AssertionError("pressure projection did not produce a divergence-free velocity")
     if abs(actual_diagnostics.phase_mass_after - actual_diagnostics.phase_mass_before) > 1e-10:
@@ -70,10 +130,13 @@ def run(output: Path) -> dict[str, object]:
         phi_scalar_reference=expected.phi,
         velocity_scalar_reference=expected.velocity,
         pressure_scalar_reference=expected.pressure,
+        thermodynamic_phi=thermo_phi,
+        thermodynamic_chemical_potential=chemical_potential,
+        thermodynamic_phase_rhs=ch_rhs,
     )
     report: dict[str, object] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "status": "One complete periodic NSCH timestep cross-checked on 4x4",
+        "status": "One complete periodic NSCH timestep cross-checked and discrete free-energy identities verified on 4x4",
         "execution": "Classical NumPy vectorized solver vs direct scalar DFT and dense pressure solve; no quantum circuit, simulator, or QPU",
         "grid": [4, 4],
         "timestep": params.dt,
@@ -91,8 +154,10 @@ def run(output: Path) -> dict[str, object]:
         "comparison_tolerances": tolerances,
         "vectorized_diagnostics": actual_diagnostics.__dict__,
         "scalar_reference_diagnostics": expected_diagnostics.__dict__,
+        "thermodynamic_checks": thermodynamics,
         "scope_limitations": [
             "single one-step implementation cross-check on a 4x4 periodic grid",
+            "free-energy variation and Cahn-Hilliard dissipation identities checked on smooth 4x4 fields only",
             "not a resolved interface, static-drop, Laplace-pressure, wetting, dam-break, or grid-convergence result",
             "not a kinetic LBM population update or end-to-end quantum/hybrid circuit",
             "no QPU job or physical hardware measurement",
@@ -101,8 +166,8 @@ def run(output: Path) -> dict[str, object]:
     }
     (output / "validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
-        "# 4x4 NSCH timestep cross-check\n\n"
-        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step and the independent direct-DFT/dense-solve oracle. `validation.json` records model parameters, numerical differences, solver residuals, and scope limits. This is implementation verification only; it is not a resolved two-phase interface benchmark or QPU result.\n",
+        "# 4x4 NSCH timestep and thermodynamic checks\n\n"
+        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step, the independent direct-DFT/dense-solve oracle, and the smooth field used for free-energy checks. `validation.json` records model parameters, numerical differences, solver residuals, the finite-difference variational derivative, and the Cahn-Hilliard dissipation identity. These checks do not resolve an interface, establish Laplace pressure, or constitute a QPU result.\n",
         encoding="utf-8",
     )
     return report
@@ -123,6 +188,7 @@ def main() -> None:
             report["vectorized_diagnostics"]["mixture_mass_after"]
             - report["vectorized_diagnostics"]["mixture_mass_before"]
         ),
+        "thermodynamic_checks": report["thermodynamic_checks"],
     }, indent=2))
 
 

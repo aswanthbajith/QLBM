@@ -166,6 +166,28 @@ def chemical_potential(phi: np.ndarray, params: TwoPhaseParameters) -> np.ndarra
     return params.bulk_energy * phi * (phi * phi - 1.0) - params.gradient_energy * laplacian(phi, params.dx)
 
 
+def free_energy(phi: np.ndarray, params: TwoPhaseParameters) -> float:
+    """Return the periodic discrete free energy for the declared spectral model.
+
+    The gradient term uses the same Fourier derivative as ``chemical_potential``;
+    the resulting discrete functional therefore has that chemical potential as
+    its variational derivative, including the even-grid Nyquist convention.
+    """
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
+        raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
+    if not np.isfinite(order_parameter).all():
+        raise ValueError("phi must contain only finite values")
+    if np.min(order_parameter) < -1.0 or np.max(order_parameter) > 1.0:
+        raise ValueError("phase field must remain in [-1, 1]")
+    grad_phi = gradient(order_parameter, params.dx)
+    density = (
+        0.25 * params.bulk_energy * (order_parameter * order_parameter - 1.0) ** 2
+        + 0.5 * params.gradient_energy * np.sum(grad_phi * grad_phi, axis=-1)
+    )
+    return float(np.sum(density) * params.dx * params.dx)
+
+
 def phase_rhs(phi: np.ndarray, velocity: np.ndarray, params: TwoPhaseParameters) -> np.ndarray:
     """Conservative Cahn--Hilliard right-hand side."""
     mu = chemical_potential(phi, params)

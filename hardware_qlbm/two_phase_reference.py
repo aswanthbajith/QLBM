@@ -82,6 +82,23 @@ def _tensor_divergence(tensor: np.ndarray, dx: float) -> np.ndarray:
     return result
 
 
+def free_energy(phi: np.ndarray, params: solver.TwoPhaseParameters) -> float:
+    """Evaluate the free energy using the scalar direct-DFT gradient oracle."""
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
+        raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
+    if not np.isfinite(order_parameter).all():
+        raise ValueError("phi must contain only finite values")
+    if np.min(order_parameter) < -1.0 or np.max(order_parameter) > 1.0:
+        raise ValueError("phase field must remain in [-1, 1]")
+    gradient = _gradient(order_parameter, params.dx)
+    density = (
+        0.25 * params.bulk_energy * (order_parameter * order_parameter - 1.0) ** 2
+        + 0.5 * params.gradient_energy * np.sum(gradient * gradient, axis=-1)
+    )
+    return float(sum(float(value) for value in density.flat) * params.dx * params.dx)
+
+
 def step(
     state: solver.TwoPhaseState,
     params: solver.TwoPhaseParameters = solver.TwoPhaseParameters(),

@@ -173,7 +173,13 @@ continuum step against the direct-DFT/dense-solve oracle and the two-distributio
 LBM step against the scalar-loop collision/pull-stream reference. They also
 check equilibrium/source moment identities, uniform stationarity,
 phase-derived mass conservation, the continuum pressure projection, input
-domains, and rejection rather than clipping. Run them from
+domains, and rejection rather than clipping. The continuum model additionally
+checks that the implemented chemical potential is the finite-difference
+variational derivative of its discrete free energy, that the scalar DFT oracle
+gives the same energy, and that zero-velocity Cahn--Hilliard evolution follows
+the predicted free-energy dissipation identity. These validate the discrete
+thermodynamic equations on smooth small-grid fields; they do not validate a
+resolved interface. Run them from
 `hardware_qlbm` with
 `python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py -v`.
 The scripts `two_phase_solver_validation.py` and
