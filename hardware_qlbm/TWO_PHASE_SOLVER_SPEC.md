@@ -105,9 +105,19 @@ integral within `1.92e-5`; the three-grid pressure spread is `2.73e-5`. The
 preconditioned solve reaches residuals below `1e-10` in 180, 208, and 228
 iterations, and maximum speed stays below `6.83e-11`. This is a static,
 periodic continuum result for one geometry and material pair. It does not
-validate dynamic high-density flow, kinetic-LBM behavior, wetting, or a
-dam-break case. Reproduce it with
+validate dynamic high-density capillary transients, kinetic-LBM behavior,
+wetting, or a dam-break case. Reproduce it with
 `python3 two_phase_solver_density_contrast_validation.py`.
+
+A separate freely translating drop was advanced for 100 steps on 64² at
+`dt=0.05` and effective density ratio `799.93`, with no velocity reset between
+steps. At uniform velocity `(0.1,0)`, the drop moved `0.49999996` cells versus
+the analytic `0.5`; maximum profile error was `1.57e-4`, relative total
+physical-momentum drift was `1.54e-15`, and maximum projected divergence was
+`5.81e-13`. This validates uniform-velocity transport of one high-density
+continuum drop; it does not validate capillary-driven shape change, gravity,
+wetting, or dam-break behavior. Reproduce it with
+`python3 two_phase_solver_high_density_advection_validation.py`.
 
 ## Kinetic D2Q9 timestep
 
@@ -469,7 +479,9 @@ for the prescribed-velocity interface transport check, and
 `python3 two_phase_lbm_hydrodynamic_validation.py` for the kinetic shear-wave
 convergence check. Run
 `python3 two_phase_solver_density_contrast_validation.py` for the static
-high-density continuum pressure check. The scripts
+high-density continuum pressure check, and run
+`python3 two_phase_solver_high_density_advection_validation.py` for the
+high-density translating-drop check. The scripts
 `two_phase_solver_validation.py`,
 `two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
 `two_phase_quantum_streaming_validation.py`

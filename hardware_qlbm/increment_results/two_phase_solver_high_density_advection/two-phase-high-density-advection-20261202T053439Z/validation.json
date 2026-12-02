@@ -1,0 +1,82 @@
+{
+  "generated_at_utc": "2026-12-02T05:34:56.581364+00:00",
+  "status": "high-density freely translating drop validated for the periodic continuum NSCH backend",
+  "execution": "classical NumPy spectral NSCH solver; no quantum circuit, simulator, or QPU",
+  "model": "variable-density incompressible Navier--Stokes/Cahn--Hilliard with conservative Korteweg stress and pressure projection",
+  "grid": [
+    64,
+    64
+  ],
+  "dx": 1.0,
+  "dt": 0.05,
+  "steps": 100,
+  "density_pair_liquid_gas": [
+    1000.0,
+    1.2
+  ],
+  "nominal_density_ratio": 833.3333333333334,
+  "effective_initial_density_ratio": 799.9332450162199,
+  "drop_radius": 12.0,
+  "interface_scale": 2.5495097567963922,
+  "mobility": 0.0001,
+  "initial_velocity": [
+    0.1,
+    0.0
+  ],
+  "initial_center": [
+    32.0,
+    32.0
+  ],
+  "final_center": [
+    32.499999960191104,
+    32.0
+  ],
+  "observed_displacement": [
+    0.49999996019110426,
+    0.0
+  ],
+  "expected_displacement": [
+    0.5000000000000001,
+    0.0
+  ],
+  "translation_error": 3.9808895846427106e-08,
+  "analytic_profile_max_error": 0.00015668796322676481,
+  "phase_mass_total_error": 1.5237811012980274e-14,
+  "mixture_mass_total_error": 3.325562047962194e-12,
+  "relative_global_momentum_error": 1.5360055415746069e-15,
+  "momentum_change": [
+    -7.275957614183426e-11,
+    4.252942786339827e-19
+  ],
+  "maximum_speed": 0.10000005813248036,
+  "maximum_divergence": 5.806802565469048e-13,
+  "maximum_pressure_residual": 9.999705115330834e-11,
+  "maximum_pressure_iterations": 187,
+  "pressure_iteration_limit": 2000,
+  "maximum_step_phase_mass_error": 4.547473508864641e-13,
+  "maximum_step_mixture_mass_error": 1.1641532182693481e-10,
+  "phase_range_after": [
+    -0.9999017290253008,
+    0.9996827530727314
+  ],
+  "gates": {
+    "translation_error_below_1e-5_cells": true,
+    "profile_max_error_below_5e-4": true,
+    "relative_momentum_error_below_1e-10": true,
+    "phase_mass_error_below_1e-9": true,
+    "mixture_mass_error_below_1e-8": true,
+    "maximum_divergence_below_1e-10": true,
+    "maximum_speed_within_1e-5_of_target": true,
+    "pressure_residual_below_1p1e-10": true,
+    "pressure_solver_never_hits_iteration_limit": true,
+    "phase_field_remains_bounded": true
+  },
+  "scope_limitations": [
+    "one periodic translating circular drop with uniform initial velocity",
+    "one density pair and one grid; no spatial convergence claim",
+    "validates the continuum backend, not the separate D2Q9 population LBM",
+    "does not validate capillary-driven high-density transients, walls, or dam-break behavior",
+    "no Qiskit circuit, noisy simulation, or physical QPU result"
+  ],
+  "raw_arrays": "high_density_advection_fields.npz"
+}
