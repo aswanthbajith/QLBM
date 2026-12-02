@@ -10,6 +10,46 @@ from qlbm.components.base import LQLGAOperator
 from qlbm.lattice.lattices.lqlga_lattice import LQLGALattice
 
 
+def logarithmic_depth_streaming_line_swaps(
+    num_gridpoints: int, negative_direction: bool
+) -> List[List[Tuple[int, int]]]:
+    """
+
+    Implements the logarithmic depth streaming line permutation as described in Section 4 of :cite:`spacetime`.
+
+    Parameters
+    ----------
+    num_gridpoints : int
+        The number of gridpoints in the streaming line.
+    negative_direction : bool
+        Whether streaming occurs in the negative direction (i.e., from high to low indices).
+
+    Returns
+    -------
+    List[List[Tuple[int, int]]]
+        A list of layers, where each layer is a list of tuples representing pairs of gridpoints to swap.
+    """
+    if num_gridpoints < 2:
+        return []
+
+    layers: List[List[Tuple[int, int]]] = []
+    stride = 1
+
+    while stride < num_gridpoints:
+        layer: List[Tuple[int, int]] = []
+        for i in range(0, num_gridpoints, 2 * stride):
+            if i + stride < num_gridpoints:
+                layer.append(
+                    (i, i + stride)
+                    if not negative_direction
+                    else (num_gridpoints - 1 - i, num_gridpoints - 1 - i - stride)
+                )
+        layers.append(layer)
+        stride *= 2
+
+    return layers
+
+
 class LQLGAStreamingOperator(LQLGAOperator):
     # TODO: Improve documentation
     """
@@ -79,41 +119,7 @@ class LQLGAStreamingOperator(LQLGAOperator):
     def logarithmic_depth_streaming_line_swaps(
         self, num_gridpoints: int, negative_direction: bool
     ) -> List[List[Tuple[int, int]]]:
-        """
-
-        Implements the logarithmic depth streaming line permutation as described in Section 4 of :cite:`spacetime`.
-
-        Parameters
-        ----------
-        num_gridpoints : int
-            The number of gridpoints in the streaming line.
-        negative_direction : bool
-            Whether streaming occurs in the negative direction (i.e., from high to low indices).
-
-        Returns
-        -------
-        List[List[Tuple[int, int]]]
-            A list of layers, where each layer is a list of tuples representing pairs of gridpoints to swap.
-        """
-        if num_gridpoints < 2:
-            return []
-
-        layers: List[List[Tuple[int, int]]] = []
-        stride = 1
-
-        while stride < num_gridpoints:
-            layer: List[Tuple[int, int]] = []
-            for i in range(0, num_gridpoints, 2 * stride):
-                if i + stride < num_gridpoints:
-                    layer.append(
-                        (i, i + stride)
-                        if not negative_direction
-                        else (num_gridpoints - 1 - i, num_gridpoints - 1 - i - stride)
-                    )
-            layers.append(layer)
-            stride *= 2
-
-        return layers
+        return logarithmic_depth_streaming_line_swaps(num_gridpoints, negative_direction)
 
     @override
     def __str__(self):

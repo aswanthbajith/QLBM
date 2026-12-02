@@ -47,12 +47,19 @@ license = { text = "MPL-2.0" }
 [project.urls]
 Homepage = "https://qcfd-lab.github.io/qlbm/"
 
+[project.scripts]
+qlbm-two-phase = "qlbm.multiphase.cli:main"
+
 
 [project.optional-dependencies]
+multiphase = ["numba>=0.61"]
+viz = ["matplotlib"]
 dev = [
     "mypy==1.16.1",
     "pytest",
     "pytest-cov",
+    "pytest-testmon",
+    "pytest-xdist",
     "coverage",
     "ruff>=0.9.2",
     "matplotlib",
