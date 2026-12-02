@@ -13,20 +13,28 @@ import two_phase_lbm as lbm
 ROOT = Path(__file__).resolve().parent
 GRID_SIZE = 64
 DROP_RADIUS = 12.0
-AMPLITUDE = 0.99
 INTERFACE_SCALE = np.sqrt(2.0 * 0.0325 / 0.01)
 INITIAL_VELOCITY = (0.05, 0.0)
 STEPS = 20
+RELATIVE_MOMENTUM_TOLERANCE = 1e-8
+CASE_SPECS = (
+    ("equal_density", 1.0, 1.0, 0.99, 1e-4),
+    ("high_density_ratio_low_mobility", 1000.0, 1.2, 0.9999, 1e-5),
+    ("high_density_ratio", 1000.0, 1.2, 0.9999, 1e-4),
+    ("high_density_ratio_high_mobility", 1000.0, 1.2, 0.9999, 1e-3),
+)
 
 
-def _parameters() -> lbm.LBMParameters:
+def _parameters(
+    rho_liquid: float, rho_gas: float, mobility: float
+) -> lbm.LBMParameters:
     return lbm.LBMParameters(
-        rho_liquid=1.0,
-        rho_gas=1.0,
-        dynamic_viscosity_liquid=0.1,
-        dynamic_viscosity_gas=0.1,
-        mobility=1e-4,
-        phase_coupling=1e-3,
+        rho_liquid=rho_liquid,
+        rho_gas=rho_gas,
+        dynamic_viscosity_liquid=0.1 * rho_liquid,
+        dynamic_viscosity_gas=0.1 * rho_gas,
+        mobility=mobility,
+        phase_coupling=10.0 * mobility,
         bulk_energy=0.01,
         gradient_energy=0.0325,
         max_mach=0.2,
@@ -56,23 +64,28 @@ def _periodic_distance(
     return np.sqrt(dx * dx + dy * dy)
 
 
-def _analytic_profile(center_x: float, center_y: float) -> np.ndarray:
+def _analytic_profile(
+    center_x: float, center_y: float, amplitude: float
+) -> np.ndarray:
     y, x = np.indices((GRID_SIZE, GRID_SIZE), dtype=np.float64)
     radius = _periodic_distance(x, y, center_x, center_y)
-    return AMPLITUDE * np.tanh((DROP_RADIUS - radius) / INTERFACE_SCALE)
+    return amplitude * np.tanh((DROP_RADIUS - radius) / INTERFACE_SCALE)
 
 
 def _periodic_displacement(after: float, before: float, length: int) -> float:
     return float((after - before + length / 2.0) % length - length / 2.0)
 
 
-def run(output: Path) -> dict[str, object]:
-    if output.exists():
-        raise FileExistsError(f"refusing to overwrite existing output: {output}")
-    params = _parameters()
-    y, x = np.indices((GRID_SIZE, GRID_SIZE), dtype=np.float64)
+def _run_case(
+    name: str,
+    rho_liquid: float,
+    rho_gas: float,
+    amplitude: float,
+    mobility: float,
+) -> tuple[dict[str, object], dict[str, np.ndarray]]:
+    params = _parameters(rho_liquid, rho_gas, mobility)
     center_initial = (GRID_SIZE / 2.0, GRID_SIZE / 2.0)
-    phi_initial = _analytic_profile(*center_initial)
+    phi_initial = _analytic_profile(*center_initial, amplitude)
     pressure_initial, pressure_balance = lbm.capillary_pressure_balance(
         phi_initial, params
     )
@@ -117,6 +130,7 @@ def run(output: Path) -> dict[str, object]:
     expected_phi = _analytic_profile(
         center_initial[0] + expected_shift[0],
         center_initial[1] + expected_shift[1],
+        amplitude,
     )
     expected_velocity = np.asarray(INITIAL_VELOCITY, dtype=np.float64)
     velocity_error = velocity_final - expected_velocity
@@ -129,9 +143,13 @@ def run(output: Path) -> dict[str, object]:
         np.max(np.abs(velocity_final - mean_velocity))
     )
     mean_velocity_error = float(np.max(np.abs(mean_velocity - expected_velocity)))
-    momentum_error = float(np.max(np.abs(momentum_final - momentum_initial)))
+    momentum_change = momentum_final - momentum_initial
+    momentum_error = float(np.max(np.abs(momentum_change)))
+    relative_momentum_error = momentum_error / max(
+        1.0, float(np.max(np.abs(momentum_initial)))
+    )
 
-    gates = {
+    gates: dict[str, bool] = {
         "phase_field_bounded": bool(np.min(phi_final) >= -1.0 and np.max(phi_final) <= 1.0),
         "phase_mass_conserved": bool(abs(phase_mass_error) <= 1e-8),
         "drop_translation_within_0.05_lattice_units": bool(
@@ -140,14 +158,23 @@ def run(output: Path) -> dict[str, object]:
         ),
         "profile_max_error_below_0.05": bool(maximum_profile_error <= 0.05),
         "mean_velocity_error_below_1e-3": bool(mean_velocity_error <= 1e-3),
+        "relative_global_momentum_error_below_1e-8": bool(
+            relative_momentum_error <= RELATIVE_MOMENTUM_TOLERANCE
+        ),
         "low_mach_below_0.2": bool(maximum_mach <= params.max_mach),
     }
     report: dict[str, object] = {
-        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
-        "status": "all declared gates passed" if all(gates.values()) else "one or more declared gates failed",
-        "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
-        "grid": [GRID_SIZE, GRID_SIZE],
-        "steps": STEPS,
+        "case": name,
+        "nominal_density_ratio": rho_liquid / rho_gas,
+        "mobility": mobility,
+        "phase_relaxation_time": params.tau_phase,
+        "resolved_density_ratio_initial": float(
+            np.max(params.density(phi0)) / np.min(params.density(phi0))
+        ),
+        "resolved_density_ratio_final": float(
+            np.max(density_final) / np.min(density_final)
+        ),
+        "phase_amplitude": amplitude,
         "initial_center": list(center_initial),
         "measured_final_center": list(center_final),
         "expected_translation": list(expected_shift),
@@ -164,41 +191,77 @@ def run(output: Path) -> dict[str, object]:
         "maximum_step_mixture_mass_error": maximum_step_mixture_mass_error,
         "total_phase_mass_error": phase_mass_error,
         "total_mixture_mass_error": float(np.sum(density_final) - np.sum(density0)),
-        "global_momentum_error": momentum_error,
+        "initial_global_momentum": momentum_initial.tolist(),
+        "final_global_momentum": momentum_final.tolist(),
+        "global_momentum_change": momentum_change.tolist(),
+        "maximum_absolute_global_momentum_error": momentum_error,
+        "relative_global_momentum_error": relative_momentum_error,
+        "relative_momentum_gate_tolerance": RELATIVE_MOMENTUM_TOLERANCE,
         "final_phase_range": [float(np.min(phi_final)), float(np.max(phi_final))],
         "maximum_profile_error_vs_translated_tanh": maximum_profile_error,
         "rms_profile_error_vs_translated_tanh": rms_profile_error,
         "initial_pressure_balance": pressure_balance.__dict__,
         "gates": gates,
+    }
+    arrays = {
+        f"{name}_phi_initial": phi_initial,
+        f"{name}_initial_pressure": pressure_initial,
+        f"{name}_phi_final": phi_final,
+        f"{name}_expected_phi": expected_phi,
+        f"{name}_final_pressure": pressure_final,
+        f"{name}_final_velocity": velocity_final,
+    }
+    return report, arrays
+
+
+def run(output: Path) -> dict[str, object]:
+    if output.exists():
+        raise FileExistsError(f"refusing to overwrite existing output: {output}")
+    cases: list[dict[str, object]] = []
+    arrays: dict[str, np.ndarray] = {}
+    for spec in CASE_SPECS:
+        case, case_arrays = _run_case(*spec)
+        cases.append(case)
+        arrays.update(case_arrays)
+    gates_passed = all(
+        bool(gate)
+        for case in cases
+        for gate in case["gates"].values()  # type: ignore[union-attr]
+    )
+    report: dict[str, object] = {
+        "generated_at_utc": datetime.now(timezone.utc).isoformat(),
+        "status": "all declared gates passed" if gates_passed else "one or more declared gates failed",
+        "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+        "grid": [GRID_SIZE, GRID_SIZE],
+        "steps": STEPS,
+        "drop_radius": DROP_RADIUS,
+        "interface_scale": INTERFACE_SCALE,
+        "initial_velocity": list(INITIAL_VELOCITY),
+        "cases": cases,
         "limitations": [
-            "equal-density periodic drop only; no variable-density or wall benchmark",
+            "uniform translation tests only; no capillary-driven flow or wall benchmark",
             "one grid spacing and one velocity; no convergence study",
-            "analytic translating-drop profile is an independent continuum reference, not a QPU measurement",
+            "the analytic translating-drop profile is an independent continuum reference",
             "no physical hardware execution",
         ],
         "raw_arrays": "drop_translation_fields.npz",
     }
     output.mkdir(parents=True, exist_ok=False)
-    np.savez_compressed(
-        output / "drop_translation_fields.npz",
-        phi_initial=phi_initial,
-        initial_pressure=pressure_initial,
-        phi_final=phi_final,
-        expected_phi=expected_phi,
-        final_pressure=pressure_final,
-        final_velocity=velocity_final,
-    )
+    np.savez_compressed(output / "drop_translation_fields.npz", **arrays)
     (output / "validation.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
     (output / "README.md").write_text(
         "# Coupled D2Q9 translating-drop check\n\n"
-        "A pressure-balanced circular drop is initialized with a spatially uniform "
-        "velocity and then evolved without resetting the flow. The report compares "
-        "its measured periodic center and final phase field against the analytic "
-        "uniformly translated tanh drop, and records mass, momentum, Mach, and "
-        "velocity-uniformity diagnostics. This is one equal-density periodic case; "
-        "it does not validate high-density-ratio dynamics or physical QPU execution.\n",
+        "Pressure-balanced circular drops, at equal density and at a resolved "
+        "density ratio near 800, are initialized with spatially uniform velocity "
+        "and then evolved without resetting the flow. The report compares their "
+        "periodic centers and final phase fields against analytic uniformly "
+        "translated tanh profiles, and records mass, momentum, Mach, and velocity "
+        "uniformity, including a relative total-momentum gate. This is a "
+        "uniform-translation benchmark at one grid spacing. Three density-ratio "
+        "800 cases vary phase mobility by 100x while keeping tau_phase fixed; "
+        "it does not validate capillary-driven flow, wall behavior, or physical QPU execution.\n",
         encoding="utf-8",
     )
     return report

@@ -243,19 +243,25 @@ curved-interface deformation, wall wetting, or a coupled hydrodynamic benchmark.
 
 ## Coupled translating-drop check
 
-A pressure-balanced, radius-12 circular drop with bulk amplitude `0.99` was
-initialized at uniform velocity `u=(0.05,0)` and evolved without resetting the
-flow for 20 steps on 64x64. Its periodic phase center moved `1.00015` lattice
-units against the analytic translation of `1.0`; maximum and RMS phase errors
-against the translated tanh profile were `0.00280` and `0.000386`. The phase
-field stayed in `[-1,1]`, phase and mixture mass were conserved to printed
-precision, momentum drift was `1.25e-11`, maximum Mach was `0.0869`, and maximum
-velocity nonuniformity was `1.47e-4`. All declared gates passed. The result
-checks a freely evolving coupled interface in the equal-density periodic
-limit; it is one grid and one velocity, and does not establish variable-density
-dynamic accuracy, interface grid convergence, wetting, or QPU execution.
-Evidence is in
-`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T035930Z/`.
+Two pressure-balanced, radius-12 circular drops were initialized at uniform
+velocity `u=(0.05,0)` and evolved without resetting the flow for 20 steps on
+64x64. At equal density, the center moved `1.00015` lattice units against the
+analytic translation of `1.0`; maximum and RMS phase errors against the
+translated tanh profile were `0.00280` and `0.000386`, and relative global
+momentum error was `6.1e-14`. At nominal density ratio `833.33:1`, resolved
+initially as `799.93:1`, translation error was `2.03e-4` lattice units and
+maximum profile error was `0.00261`; phase and mixture mass were conserved.
+However, relative global momentum error was `1.253e-6`, above the declared
+`1e-8` conservation gate, so this high-density case fails that gate. Both cases
+remain bounded and below Mach `0.087`. The test checks controlled uniform
+translation only; it does not establish capillary-driven high-density flow,
+interface grid convergence, wetting, or QPU execution. Evidence is in
+`increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T040935Z/`.
+The same report varies phase mobility from `1e-5` to `1e-3` while holding
+`tau_phase=0.8`; relative global-momentum error remains between
+`1.2532765e-6` and `1.2532887e-6`. This suggests the residual is not primarily
+set by phase mobility, but does not identify the responsible hydrodynamic
+discretization term.
 
 ## Variable-density static-drop check
 
