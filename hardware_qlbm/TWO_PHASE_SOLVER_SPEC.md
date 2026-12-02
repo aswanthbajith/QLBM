@@ -540,6 +540,47 @@ reproduce with `python3 two_phase_qiskit_projection_sampling_validation.py`
 in the documented Qiskit 2.6.2 environment. No backend, noise model, QPU job,
 or physical measurement was used.
 
+## Exploratory local profile/flux correction
+
+`LBMParameters.profile_correction_width` enables an optional phase-profile
+correction after the D2Q9 Cahn--Hilliard collision/stream step. With
+`W=profile_correction_width` and `n=grad(phi)/|grad(phi)|`, its target flux is
+
+```text
+J_profile = (|grad(phi)| - 2*(1-phi^2)/W) * n
+q         = -M*(grad(mu) dot n)*n
+partial_t(phi) = div(J_profile + q).
+```
+
+This draws on the fractional-step phase-field method of Zhang, Guo, and Li
+(2019), which adds profile and flux corrections to the Cahn--Hilliard update
+and uses a separate finite-difference substep. The local implementation here
+is a new experiment, not a reproduction of their complete model: it uses the
+current SRT D2Q9 hydrodynamics, fourth-order centered gradients, SSP-RK3, a
+centered-face conservative local flux limiter, and a corresponding
+diffusion-induced momentum transfer. The flux limiter changes the correction
+discretization. It bounds only its own substep and cannot repair an already
+out-of-bounds streamed phase field. No phase clipping or global projection is
+used, and this policy cannot be combined with `mass_conservative_l2`. In the
+hybrid path the correction remains a classical finite-difference operation.
+
+The independent loop-based scalar implementation matches an 8×8 one-step
+trajectory and verifies phase-mass and local phase-momentum preservation. That
+is an implementation cross-check only. On the same 64², nominal-833.33:1
+ellipse where strict SRT completes 16 steps, the local profile/flux variant
+completes only 7; the eighth post-stream phase field is already outside
+`[-1,1]`, so the correction refuses it. This result rules out presenting the
+current correction as a high-density stability fix. It has not been validated
+for a physical transient, interface convergence, wetting, dam-break, or QPU
+execution. Reproduce the comparison with
+`python3 two_phase_lbm_profile_flux_validation.py`; source fields and reports
+are in `increment_results/two_phase_lbm_profile_flux/two-phase-lbm-profile-flux-20261202T083943Z/`.
+
+The underlying profile and bulk-diffusion correction terms are described in
+[Zhang, Guo, and Li (2019)](https://arxiv.org/abs/1812.02459). Their published
+fractional-step solver also includes an MRT hydrodynamic model and selective
+filtering, which are not part of this experiment.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the

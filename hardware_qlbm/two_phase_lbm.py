@@ -46,6 +46,7 @@ class LBMParameters:
     force_tolerance: float = 1e-12
     force_max_iterations: int = 100
     phase_bounds_policy: str = "reject"
+    profile_correction_width: float | None = None
 
     def __post_init__(self) -> None:
         positive = (
@@ -69,6 +70,19 @@ class LBMParameters:
         if self.phase_bounds_policy not in ("reject", "mass_conservative_l2"):
             raise ValueError(
                 "phase_bounds_policy must be 'reject' or 'mass_conservative_l2'"
+            )
+        if self.profile_correction_width is not None and (
+            isinstance(self.profile_correction_width, (bool, np.bool_))
+            or not np.isfinite(self.profile_correction_width)
+            or self.profile_correction_width <= 0.0
+        ):
+            raise ValueError("profile_correction_width must be positive or None")
+        if (
+            self.profile_correction_width is not None
+            and self.phase_bounds_policy != "reject"
+        ):
+            raise ValueError(
+                "profile/flux correction and global phase projection are separate policies"
             )
 
     def density(self, phi: np.ndarray) -> np.ndarray:
@@ -114,6 +128,18 @@ class PhaseBoundsProjectionDiagnostics:
 
 
 @dataclass(frozen=True)
+class ProfileFluxCorrectionDiagnostics:
+    """Diagnostics for the split local interface-profile/flux correction."""
+
+    applied: bool = False
+    interface_width: float | None = None
+    max_abs_change: float = 0.0
+    l1_change: float = 0.0
+    mass_residual: float = 0.0
+    free_energy_change: float = 0.0
+
+
+@dataclass(frozen=True)
 class LBMDiagnostics:
     """One-step conservation and stability measurements in lattice units.
 
@@ -142,6 +168,12 @@ class LBMDiagnostics:
     phase_bounds_projection_l2_change: float = 0.0
     phase_bounds_projection_mass_residual: float = 0.0
     phase_bounds_projection_free_energy_change: float = 0.0
+    profile_flux_correction_applied: bool = False
+    profile_flux_correction_width: float | None = None
+    profile_flux_correction_max_abs_change: float = 0.0
+    profile_flux_correction_l1_change: float = 0.0
+    profile_flux_correction_mass_residual: float = 0.0
+    profile_flux_correction_free_energy_change: float = 0.0
 
 
 @dataclass(frozen=True)
@@ -359,6 +391,213 @@ def phase_free_energy(phi: np.ndarray, params: LBMParameters) -> float:
     bulk = 0.25 * params.bulk_energy * (order_parameter * order_parameter - 1.0) ** 2
     gradient = -0.5 * params.gradient_energy * order_parameter * laplacian(order_parameter)
     return float(np.sum(bulk + gradient))
+
+
+def _central_derivative_fourth_order(field: np.ndarray, axis: int) -> np.ndarray:
+    """Periodic fourth-order centered derivative for the split phase source."""
+    return (
+        np.roll(field, 2, axis=axis)
+        - 8.0 * np.roll(field, 1, axis=axis)
+        + 8.0 * np.roll(field, -1, axis=axis)
+        - np.roll(field, -2, axis=axis)
+    ) / 12.0
+
+
+def _central_gradient_fourth_order(field: np.ndarray) -> np.ndarray:
+    return np.stack(
+        (
+            _central_derivative_fourth_order(field, axis=1),
+            _central_derivative_fourth_order(field, axis=0),
+        ),
+        axis=-1,
+    )
+
+
+def _profile_flux(
+    phi: np.ndarray,
+    params: LBMParameters,
+    interface_width: float,
+) -> np.ndarray:
+    """Return the profile-restoring plus bulk-diffusion-removal flux.
+
+    This is the second, finite-difference substep in the profile/flux-corrected
+    phase-field method. The first substep remains the D2Q9 Cahn--Hilliard BGK
+    update. The flux will be converted to conservative periodic face transfers
+    by ``_limited_profile_flux_euler``.
+    """
+    grad_phi = _central_gradient_fourth_order(phi)
+    grad_norm = np.sqrt(np.sum(grad_phi * grad_phi, axis=-1))
+    normal = np.zeros_like(grad_phi)
+    active = grad_norm > 64.0 * np.finfo(np.float64).eps
+    normal[active] = grad_phi[active] / grad_norm[active][:, None]
+
+    profile_flux = (
+        grad_norm - 2.0 * (1.0 - phi * phi) / interface_width
+    )[..., None] * normal
+    grad_mu = _central_gradient_fourth_order(chemical_potential(phi, params))
+    normal_mu = np.sum(grad_mu * normal, axis=-1)
+    bulk_removal_flux = -params.mobility * normal_mu[..., None] * normal
+    return profile_flux + bulk_removal_flux
+
+
+def _limited_profile_flux_euler(
+    phi: np.ndarray,
+    params: LBMParameters,
+    interface_width: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Take a conservative, locally bound-preserving finite-volume substep.
+
+    A centered face flux is limited by the receiving and donating cells' local
+    available phase capacity. Every limited transfer is applied with equal and
+    opposite signs to its two cells, so the substep preserves total phase mass.
+    """
+    flux = _profile_flux(phi, params, interface_width)
+    face_x = 0.5 * (flux[..., 0] + np.roll(flux[..., 0], -1, axis=1))
+    face_y = 0.5 * (flux[..., 1] + np.roll(flux[..., 1], -1, axis=0))
+    positive = np.zeros_like(phi)
+    negative = np.zeros_like(phi)
+    for face, axis in ((face_x, 1), (face_y, 0)):
+        contribution_at_next_cell = -np.roll(face, 1, axis=axis)
+        positive += np.maximum(face, 0.0) + np.maximum(contribution_at_next_cell, 0.0)
+        negative += np.minimum(face, 0.0) + np.minimum(contribution_at_next_cell, 0.0)
+
+    allow_positive = np.ones_like(phi)
+    positive_active = positive > 0.0
+    allow_positive[positive_active] = np.minimum(
+        1.0,
+        np.maximum(0.0, (1.0 - phi[positive_active]) / positive[positive_active]),
+    )
+    allow_negative = np.ones_like(phi)
+    negative_active = negative < 0.0
+    allow_negative[negative_active] = np.minimum(
+        1.0,
+        np.maximum(0.0, (-1.0 - phi[negative_active]) / negative[negative_active]),
+    )
+
+    limited_faces: list[np.ndarray] = []
+    for face, axis in ((face_x, 1), (face_y, 0)):
+        positive_at_next = np.roll(allow_positive, -1, axis=axis)
+        negative_at_next = np.roll(allow_negative, -1, axis=axis)
+        limiter = np.where(
+            face >= 0.0,
+            np.minimum(allow_positive, negative_at_next),
+            np.minimum(allow_negative, positive_at_next),
+        )
+        limited_faces.append(face * limiter)
+    limited_x, limited_y = limited_faces
+    corrected = phi + (
+        limited_x
+        - np.roll(limited_x, 1, axis=1)
+        + limited_y
+        - np.roll(limited_y, 1, axis=0)
+    )
+    return corrected, limited_x, limited_y
+
+
+def _advance_profile_flux_correction(
+    phi: np.ndarray,
+    params: LBMParameters,
+    interface_width: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    """Advance the correction equation with a limited SSP-RK3 split step."""
+    first, flux_x0, flux_y0 = _limited_profile_flux_euler(
+        phi, params, interface_width
+    )
+    second_euler, flux_x1, flux_y1 = _limited_profile_flux_euler(
+        first, params, interface_width
+    )
+    second = 0.75 * phi + 0.25 * second_euler
+    third_euler, flux_x2, flux_y2 = _limited_profile_flux_euler(
+        second, params, interface_width
+    )
+    corrected = (1.0 / 3.0) * phi + (2.0 / 3.0) * (
+        third_euler
+    )
+    if not np.isfinite(corrected).all():
+        raise ArithmeticError("profile/flux correction produced non-finite phase values")
+    effective_flux_x = flux_x0 / 6.0 + flux_x1 / 6.0 + (2.0 / 3.0) * flux_x2
+    effective_flux_y = flux_y0 / 6.0 + flux_y1 / 6.0 + (2.0 / 3.0) * flux_y2
+    return corrected, effective_flux_x, effective_flux_y
+
+
+def apply_profile_flux_correction(
+    state: LBMState,
+    params: LBMParameters,
+) -> tuple[LBMState, ProfileFluxCorrectionDiagnostics]:
+    """Apply the optional local split phase correction to a streamed state.
+
+    The correction is a classical finite-difference source applied after
+    streaming. It changes the phase zeroth moment while preserving each
+    cell's phase-population first moment through an isotropic D2Q9 increment.
+    The face-flux limiter preserves bounds and global phase mass locally during
+    the correction substep. It cannot repair an already out-of-bounds result
+    from the preceding kinetic step and is not the optional global projection.
+    """
+    _validate_state(state)
+    width = params.profile_correction_width
+    if width is None:
+        return state, ProfileFluxCorrectionDiagnostics()
+    phi_before = np.sum(state.phase, axis=-1)
+    if np.min(phi_before) < -1.0 or np.max(phi_before) > 1.0:
+        raise ValueError(
+            "profile/flux correction requires a bounded post-stream phase field"
+        )
+    density_before = params.density(phi_before)
+    _phi_check, _pressure, velocity_before, _mu, _force = macros(state, params)
+    phi_after, correction_flux_x, correction_flux_y = _advance_profile_flux_correction(
+        phi_before, params, width
+    )
+    change = phi_after - phi_before
+    phase = state.phase.copy()
+    phase += change[..., None] * W
+    # Put only the roundoff residual in the rest population so sum_i h_i is
+    # exactly the requested corrected order parameter in each cell.
+    phase[..., 0] += phi_after - np.sum(phase, axis=-1)
+    density_after = params.density(phi_after)
+    density_slope = 0.5 * (params.rho_liquid - params.rho_gas)
+    momentum_target = density_before[..., None] * velocity_before
+    for component in range(2):
+        x_face_velocity = 0.5 * (
+            velocity_before[..., component]
+            + np.roll(velocity_before[..., component], -1, axis=1)
+        )
+        y_face_velocity = 0.5 * (
+            velocity_before[..., component]
+            + np.roll(velocity_before[..., component], -1, axis=0)
+        )
+        x_momentum_flux = density_slope * correction_flux_x * x_face_velocity
+        y_momentum_flux = density_slope * correction_flux_y * y_face_velocity
+        momentum_target[..., component] += (
+            x_momentum_flux
+            - np.roll(x_momentum_flux, 1, axis=1)
+            + y_momentum_flux
+            - np.roll(y_momentum_flux, 1, axis=0)
+        )
+    target_velocity = momentum_target / density_after[..., None]
+    flow = state.flow.copy()
+    for _ in range(params.force_max_iterations):
+        current = LBMState(flow=flow, phase=phase, step=state.step)
+        _phi_current, _p_current, velocity_current, _mu_current, _force_current = macros(
+            current, params
+        )
+        velocity_delta = target_velocity - velocity_current
+        scale = max(1.0, float(np.max(np.abs(target_velocity))))
+        if float(np.max(np.abs(velocity_delta))) <= params.force_tolerance * scale:
+            break
+        flow += np.einsum("...d,id->...i", velocity_delta, C) * W / CS2
+    else:
+        raise ArithmeticError("profile/flux momentum correction did not converge")
+    result = LBMState(flow=flow, phase=phase, step=state.step)
+    diagnostics = ProfileFluxCorrectionDiagnostics(
+        applied=bool(np.any(change != 0.0)),
+        interface_width=float(width),
+        max_abs_change=float(np.max(np.abs(change))),
+        l1_change=float(np.sum(np.abs(change))),
+        mass_residual=float(np.sum(phi_after) - np.sum(phi_before)),
+        free_energy_change=phase_free_energy(phi_after, params)
+        - phase_free_energy(phi_before, params),
+    )
+    return result, diagnostics
 
 
 def physical_pressure(
@@ -757,6 +996,7 @@ def _step_diagnostics(
     result: LBMState,
     params: LBMParameters,
     projection: PhaseBoundsProjectionDiagnostics | None = None,
+    profile_correction: ProfileFluxCorrectionDiagnostics | None = None,
 ) -> LBMDiagnostics:
     phi_new, _, velocity_new, _, _ = macros(result, params)
     if np.min(phi_new) < -1.0 or np.max(phi_new) > 1.0:
@@ -778,6 +1018,7 @@ def _step_diagnostics(
     body_force_impulse = mixture_mass_before * np.asarray(params.gravity, dtype=np.float64)
     momentum_residual = momentum_after - momentum_before - body_force_impulse
     projection = projection or PhaseBoundsProjectionDiagnostics()
+    profile_correction = profile_correction or ProfileFluxCorrectionDiagnostics()
     return LBMDiagnostics(
         order_parameter_before=phase_before,
         order_parameter_after=phase_after,
@@ -798,6 +1039,12 @@ def _step_diagnostics(
         phase_bounds_projection_l2_change=projection.l2_change,
         phase_bounds_projection_mass_residual=projection.mass_residual,
         phase_bounds_projection_free_energy_change=projection.free_energy_change,
+        profile_flux_correction_applied=profile_correction.applied,
+        profile_flux_correction_width=profile_correction.interface_width,
+        profile_flux_correction_max_abs_change=profile_correction.max_abs_change,
+        profile_flux_correction_l1_change=profile_correction.l1_change,
+        profile_flux_correction_mass_residual=profile_correction.mass_residual,
+        profile_flux_correction_free_energy_change=profile_correction.free_energy_change,
     )
 
 
@@ -810,10 +1057,15 @@ def step(
     ``phase_bounds_policy='mass_conservative_l2'`` adds an explicit global
     mass-constrained box projection after streaming. The default ``'reject'``
     policy preserves the unmodified kinetic update and rejects phase overshoot.
+    ``profile_correction_width`` enables the separate local profile/flux
+    correction substep; it cannot be combined with the global projection.
     """
     collided, phi, density, velocity = _collide_state(state, params)
     result = stream(collided)
     projection = PhaseBoundsProjectionDiagnostics()
+    profile_correction = ProfileFluxCorrectionDiagnostics()
+    if params.profile_correction_width is not None:
+        result, profile_correction = apply_profile_flux_correction(result, params)
     if params.phase_bounds_policy == "mass_conservative_l2":
         raw_phi = np.sum(result.phase, axis=-1)
         result, projection = project_state_phase_mass_conservatively(result, float(np.sum(phi)))
@@ -826,6 +1078,6 @@ def step(
                 - phase_free_energy(raw_phi, params),
             )
     diagnostics = _step_diagnostics(
-        phi, density, velocity, result, params, projection
+        phi, density, velocity, result, params, projection, profile_correction
     )
     return result, diagnostics

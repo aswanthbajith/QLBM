@@ -199,6 +199,7 @@ def sampled_logical_step(
     )
     result = reconciled_state
     projection = lbm.PhaseBoundsProjectionDiagnostics()
+    profile_correction = lbm.ProfileFluxCorrectionDiagnostics()
     if params.phase_bounds_policy == "mass_conservative_l2":
         raw_phi = np.sum(result.phase, axis=-1)
         result, projection = lbm.project_state_phase_mass_conservatively(
@@ -212,8 +213,18 @@ def sampled_logical_step(
                 )
                 - lbm.phase_free_energy(raw_phi, params),
             )
+    if params.profile_correction_width is not None:
+        result, profile_correction = lbm.apply_profile_flux_correction(
+            result, params
+        )
     diagnostics = lbm._step_diagnostics(
-        phi_before, density_before, velocity_before, result, params, projection
+        phi_before,
+        density_before,
+        velocity_before,
+        result,
+        params,
+        projection,
+        profile_correction,
     )
     report: dict[str, object] = {
         "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
@@ -235,6 +246,7 @@ def sampled_logical_step(
         ],
         "moment_reconciliation": moment_report,
         "phase_bounds_projection": projection.__dict__,
+        "profile_flux_correction": profile_correction.__dict__,
         "diagnostics": diagnostics.__dict__,
         "phase_range_after": [diagnostics.min_phi, diagnostics.max_phi],
         "sampled_counts_decoded_into_returned_state_for_classical_feedback": True,

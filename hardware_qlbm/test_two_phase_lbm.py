@@ -471,6 +471,109 @@ class TestTwoPhaseLBM(unittest.TestCase):
             actual_phase_momentum, raw_phase_momentum, rtol=0.0, atol=2e-14
         )
 
+    def test_profile_flux_corrected_step_matches_independent_scalar_reference(self):
+        ny = nx = 8
+        y, x = np.indices((ny, nx), dtype=np.float64)
+        phi = 0.18 + 0.12 * np.cos(2.0 * np.pi * x / nx) * np.sin(
+            2.0 * np.pi * y / ny
+        )
+        velocity = np.zeros(phi.shape + (2,), dtype=np.float64)
+        velocity[..., 0] = 0.002 * np.sin(2.0 * np.pi * y / ny)
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.05,
+            mobility=1e-4,
+            phase_coupling=0.1,
+            bulk_energy=0.03,
+            gradient_energy=0.007,
+            profile_correction_width=4.0,
+        )
+        state = lbm.initialize(phi, velocity, params=params)
+
+        actual, diagnostics = lbm.step(state, params)
+        expected, reference_diagnostics = reference.step(
+            state, params, max_cells=ny * nx
+        )
+
+        self.assertTrue(diagnostics.profile_flux_correction_applied)
+        self.assertTrue(reference_diagnostics.profile_flux_correction_applied)
+        self.assertAlmostEqual(diagnostics.profile_flux_correction_width, 4.0)
+        self.assertAlmostEqual(
+            diagnostics.profile_flux_correction_mass_residual, 0.0, places=12
+        )
+        self.assertAlmostEqual(
+            diagnostics.order_parameter_after,
+            diagnostics.order_parameter_before,
+            places=12,
+        )
+        np.testing.assert_allclose(actual.phase, expected.phase, rtol=3e-12, atol=3e-13)
+        np.testing.assert_allclose(actual.flow, expected.flow, rtol=3e-12, atol=3e-13)
+
+    def test_profile_flux_correction_preserves_local_phase_first_moment(self):
+        ny = nx = 8
+        y, x = np.indices((ny, nx), dtype=np.float64)
+        phi = 0.2 + 0.1 * np.cos(2.0 * np.pi * x / nx)
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.5,
+            dynamic_viscosity_gas=0.05,
+            profile_correction_width=4.0,
+        )
+        velocity = np.zeros(phi.shape + (2,))
+        velocity[..., 0] = 0.01
+        velocity[..., 1] = -0.005
+        state = lbm.initialize(phi, velocity, params=params)
+        raw = lbm.stream(lbm.collide(state, params))
+        raw_phi, _, raw_velocity, _, _ = lbm.macros(raw, params)
+        raw_physical_momentum = np.sum(
+            params.density(raw_phi)[..., None] * raw_velocity, axis=(0, 1)
+        )
+
+        corrected, correction = lbm.apply_profile_flux_correction(raw, params)
+        raw_momentum = np.einsum("...i,id->...d", raw.phase, lbm.C)
+        corrected_momentum = np.einsum("...i,id->...d", corrected.phase, lbm.C)
+        corrected_phi, _, corrected_velocity, _, _ = lbm.macros(corrected, params)
+        corrected_physical_momentum = np.sum(
+            params.density(corrected_phi)[..., None] * corrected_velocity,
+            axis=(0, 1),
+        )
+
+        self.assertTrue(correction.applied)
+        np.testing.assert_allclose(corrected_momentum, raw_momentum, rtol=0.0, atol=2e-14)
+        self.assertAlmostEqual(correction.mass_residual, 0.0, places=12)
+        np.testing.assert_allclose(
+            corrected_physical_momentum,
+            raw_physical_momentum,
+            rtol=0.0,
+            atol=2e-11,
+        )
+
+    def test_limited_profile_substep_preserves_bounds_and_phase_mass(self):
+        y, x = np.indices((8, 8), dtype=np.float64)
+        radius = np.sqrt((x - 4.0) ** 2 + (y - 4.0) ** 2)
+        phi = 0.9999 * np.tanh((3.0 - radius) / 1.2)
+        params = lbm.LBMParameters(profile_correction_width=4.0)
+
+        corrected, _flux_x, _flux_y = lbm._advance_profile_flux_correction(
+            phi, params, 4.0
+        )
+
+        self.assertGreaterEqual(float(np.min(corrected)), -1.0)
+        self.assertLessEqual(float(np.max(corrected)), 1.0)
+        self.assertAlmostEqual(float(np.sum(corrected) - np.sum(phi)), 0.0, places=12)
+
+    def test_profile_correction_cannot_be_combined_with_global_projection(self):
+        with self.assertRaises(ValueError):
+            lbm.LBMParameters(
+                phase_bounds_policy="mass_conservative_l2",
+                profile_correction_width=4.0,
+            )
+        with self.assertRaises(ValueError):
+            lbm.LBMParameters(profile_correction_width=0.0)
+
 
 if __name__ == "__main__":
     unittest.main()

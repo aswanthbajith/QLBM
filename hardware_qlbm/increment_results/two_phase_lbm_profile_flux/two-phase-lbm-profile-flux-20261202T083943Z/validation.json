@@ -1,0 +1,77 @@
+{
+  "generated_at_utc": "2026-12-02T08:39:48.204787+00:00",
+  "status": "exploratory local profile/flux correction did not extend the strict SRT high-density capillary horizon",
+  "execution": "classical NumPy D2Q9; no quantum simulator or QPU",
+  "model": "SRT D2Q9 Cahn-Hilliard phase update plus optional profile-restoring and bulk-diffusion-removal flux correction; correction uses local conservative face-flux limiting and corresponding diffusive momentum transfer",
+  "initial_condition": "64x64 periodic weak ellipse released from zero velocity and zero pressure",
+  "phase_amplitude": 0.9999,
+  "interface_width": 5.0990195135927845,
+  "steps_requested": 100,
+  "cases": [
+    {
+      "label": "strict_srt",
+      "requested_steps": 100,
+      "completed_steps": 16,
+      "failure": {
+        "attempted_step": 17,
+        "last_completed_step": 16,
+        "exception_type": "ValueError",
+        "message": "phase populations reconstruct phi outside [-1, 1]"
+      },
+      "grid": [
+        64,
+        64
+      ],
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "last_completed_phase_range": [
+        -0.9998999999913998,
+        0.999987842757924
+      ],
+      "phase_mass_error": 1.8904322551804853e-13,
+      "maximum_speed": 0.0005335665864940003,
+      "maximum_mach": 0.0009241644370287024,
+      "maximum_step_momentum_residual": 2.4649582392314938e-17,
+      "maximum_local_profile_flux_change": 0.0,
+      "profile_correction_width": null,
+      "completed_horizon": false
+    },
+    {
+      "label": "local_profile_flux",
+      "requested_steps": 100,
+      "completed_steps": 7,
+      "failure": {
+        "attempted_step": 8,
+        "last_completed_step": 7,
+        "exception_type": "ValueError",
+        "message": "profile/flux correction requires a bounded post-stream phase field"
+      },
+      "grid": [
+        64,
+        64
+      ],
+      "nominal_density_ratio": 833.3333333333334,
+      "initial_effective_density_ratio": 799.9332452609834,
+      "last_completed_phase_range": [
+        -0.9999999377236815,
+        0.9998239135043476
+      ],
+      "phase_mass_error": 1.1358691764939977e-12,
+      "maximum_speed": 0.000368259316600443,
+      "maximum_mach": 0.0006378438467125601,
+      "maximum_step_momentum_residual": 7.656154110559428e-12,
+      "maximum_local_profile_flux_change": 0.005627335930956101,
+      "profile_correction_width": 5.0990195135927845,
+      "completed_horizon": false
+    }
+  ],
+  "interpretation_limits": [
+    "this is a stability comparison, not a validated capillary-flow benchmark",
+    "the local profile/flux correction is an exploratory modification of the baseline kinetic model",
+    "no clipping or global phase projection is used",
+    "the local correction cannot repair a streamed BGK phase field that has already left [-1,1]",
+    "one grid, one ellipse, one density pair, and one parameter set were tested",
+    "no independent hydrodynamic transient oracle, convergence study, wetting model, dam-break model, or QPU execution is included"
+  ],
+  "raw_arrays": "profile_flux_comparison_fields.npz"
+}

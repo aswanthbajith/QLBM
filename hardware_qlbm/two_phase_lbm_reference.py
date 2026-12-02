@@ -230,6 +230,267 @@ def _project_phase_mass_scalar(
     )
 
 
+def _derivative_fourth_order_scalar(
+    field: np.ndarray,
+    y: int,
+    x: int,
+    axis: int,
+) -> float:
+    ny, nx = field.shape
+    if axis == 1:
+        fm2 = float(field[y, (x - 2) % nx])
+        fm1 = float(field[y, (x - 1) % nx])
+        fp1 = float(field[y, (x + 1) % nx])
+        fp2 = float(field[y, (x + 2) % nx])
+    else:
+        fm2 = float(field[(y - 2) % ny, x])
+        fm1 = float(field[(y - 1) % ny, x])
+        fp1 = float(field[(y + 1) % ny, x])
+        fp2 = float(field[(y + 2) % ny, x])
+    return (fm2 - 8.0 * fm1 + 8.0 * fp1 - fp2) / 12.0
+
+
+def _profile_flux_scalar(
+    phi: np.ndarray,
+    params: lbm.LBMParameters,
+    interface_width: float,
+) -> np.ndarray:
+    """Loop-based evaluation of the split profile and bulk-removal fluxes."""
+    ny, nx = phi.shape
+    lap = _laplacian(phi)
+    chemical = np.empty_like(phi)
+    gradient = np.empty(phi.shape + (2,), dtype=np.float64)
+    gradient_norm = np.empty(phi.shape, dtype=np.float64)
+    normal = np.zeros(phi.shape + (2,), dtype=np.float64)
+    for y in range(ny):
+        for x in range(nx):
+            value = float(phi[y, x])
+            chemical[y, x] = params.bulk_energy * value * (value * value - 1.0)
+            chemical[y, x] -= params.gradient_energy * lap[y, x]
+            gradient[y, x, 0] = _derivative_fourth_order_scalar(phi, y, x, 1)
+            gradient[y, x, 1] = _derivative_fourth_order_scalar(phi, y, x, 0)
+            norm = float(np.hypot(gradient[y, x, 0], gradient[y, x, 1]))
+            gradient_norm[y, x] = norm
+            if norm > 64.0 * np.finfo(np.float64).eps:
+                normal[y, x] = gradient[y, x] / norm
+
+    flux = np.zeros(phi.shape + (2,), dtype=np.float64)
+    for y in range(ny):
+        for x in range(nx):
+            grad_mu_x = _derivative_fourth_order_scalar(chemical, y, x, 1)
+            grad_mu_y = _derivative_fourth_order_scalar(chemical, y, x, 0)
+            normal_mu = (
+                grad_mu_x * float(normal[y, x, 0])
+                + grad_mu_y * float(normal[y, x, 1])
+            )
+            profile_factor = gradient_norm[y, x] - 2.0 * (
+                1.0 - float(phi[y, x]) ** 2
+            ) / interface_width
+            for component in range(2):
+                direction = float(normal[y, x, component])
+                flux[y, x, component] = (
+                    profile_factor * direction
+                    - params.mobility * normal_mu * direction
+                )
+
+    return flux
+
+
+def _limited_profile_euler_scalar(
+    phi: np.ndarray,
+    params: lbm.LBMParameters,
+    interface_width: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    ny, nx = phi.shape
+    flux = _profile_flux_scalar(phi, params, interface_width)
+    face_x = np.zeros_like(phi)
+    face_y = np.zeros_like(phi)
+    for y in range(ny):
+        for x in range(nx):
+            face_x[y, x] = 0.5 * (
+                float(flux[y, x, 0]) + float(flux[y, (x + 1) % nx, 0])
+            )
+            face_y[y, x] = 0.5 * (
+                float(flux[y, x, 1]) + float(flux[(y + 1) % ny, x, 1])
+            )
+
+    allow_positive = np.ones_like(phi)
+    allow_negative = np.ones_like(phi)
+    for y in range(ny):
+        for x in range(nx):
+            outgoing = (
+                float(face_x[y, x]),
+                float(face_y[y, x]),
+                -float(face_x[y, (x - 1) % nx]),
+                -float(face_y[(y - 1) % ny, x]),
+            )
+            positive = sum(max(value, 0.0) for value in outgoing)
+            negative = sum(min(value, 0.0) for value in outgoing)
+            if positive > 0.0:
+                allow_positive[y, x] = min(
+                    1.0, max(0.0, (1.0 - float(phi[y, x])) / positive)
+                )
+            if negative < 0.0:
+                allow_negative[y, x] = min(
+                    1.0, max(0.0, (-1.0 - float(phi[y, x])) / negative)
+                )
+
+    limited_x = np.zeros_like(phi)
+    limited_y = np.zeros_like(phi)
+    for y in range(ny):
+        for x in range(nx):
+            next_x = (x + 1) % nx
+            next_y = (y + 1) % ny
+            qx = float(face_x[y, x])
+            qy = float(face_y[y, x])
+            if qx >= 0.0:
+                ratio_x = min(float(allow_positive[y, x]), float(allow_negative[y, next_x]))
+            else:
+                ratio_x = min(float(allow_negative[y, x]), float(allow_positive[y, next_x]))
+            if qy >= 0.0:
+                ratio_y = min(float(allow_positive[y, x]), float(allow_negative[next_y, x]))
+            else:
+                ratio_y = min(float(allow_negative[y, x]), float(allow_positive[next_y, x]))
+            limited_x[y, x] = qx * ratio_x
+            limited_y[y, x] = qy * ratio_y
+
+    corrected = np.empty_like(phi)
+    for y in range(ny):
+        for x in range(nx):
+            corrected[y, x] = float(phi[y, x]) + (
+                float(limited_x[y, x])
+                - float(limited_x[y, (x - 1) % nx])
+                + float(limited_y[y, x])
+                - float(limited_y[(y - 1) % ny, x])
+            )
+    return corrected, limited_x, limited_y
+
+
+def _advance_profile_flux_scalar(
+    phi: np.ndarray,
+    params: lbm.LBMParameters,
+    interface_width: float,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    first, flux_x0, flux_y0 = _limited_profile_euler_scalar(
+        phi, params, interface_width
+    )
+    second_euler, flux_x1, flux_y1 = _limited_profile_euler_scalar(
+        first, params, interface_width
+    )
+    second = 0.75 * phi + 0.25 * second_euler
+    third_euler, flux_x2, flux_y2 = _limited_profile_euler_scalar(
+        second, params, interface_width
+    )
+    corrected = (1.0 / 3.0) * phi + (2.0 / 3.0) * (
+        third_euler
+    )
+    if not np.isfinite(corrected).all():
+        raise ArithmeticError("scalar profile/flux correction produced non-finite values")
+    effective_x = flux_x0 / 6.0 + flux_x1 / 6.0 + (2.0 / 3.0) * flux_x2
+    effective_y = flux_y0 / 6.0 + flux_y1 / 6.0 + (2.0 / 3.0) * flux_y2
+    return corrected, effective_x, effective_y
+
+
+def _apply_profile_flux_correction_scalar(
+    state: lbm.LBMState,
+    params: lbm.LBMParameters,
+) -> tuple[lbm.LBMState, lbm.ProfileFluxCorrectionDiagnostics]:
+    width = params.profile_correction_width
+    if width is None:
+        return state, lbm.ProfileFluxCorrectionDiagnostics()
+    phi_before = np.zeros(state.phase.shape[:2], dtype=np.float64)
+    for y in range(phi_before.shape[0]):
+        for x in range(phi_before.shape[1]):
+            phi_before[y, x] = sum(float(state.phase[y, x, i]) for i in range(9))
+    if float(np.min(phi_before)) < -1.0 or float(np.max(phi_before)) > 1.0:
+        raise ValueError(
+            "profile/flux correction requires a bounded post-stream phase field"
+        )
+    density_before = _density(phi_before, params)
+    _phi_check, _pressure, velocity_before, _mu, _force = _macros(state, params)
+    phi_after, correction_flux_x, correction_flux_y = _advance_profile_flux_scalar(
+        phi_before, params, width
+    )
+    phase = state.phase.copy()
+    for y in range(phi_before.shape[0]):
+        for x in range(phi_before.shape[1]):
+            change = float(phi_after[y, x] - phi_before[y, x])
+            for i, weight in enumerate(WEIGHTS):
+                phase[y, x, i] += weight * change
+            reconstructed = sum(float(phase[y, x, i]) for i in range(9))
+            phase[y, x, 0] += float(phi_after[y, x]) - reconstructed
+    density_after = _density(phi_after, params)
+    density_slope = 0.5 * (params.rho_liquid - params.rho_gas)
+    momentum_target = density_before[..., None] * velocity_before
+    for y in range(phi_before.shape[0]):
+        for x in range(phi_before.shape[1]):
+            next_x = (x + 1) % phi_before.shape[1]
+            next_y = (y + 1) % phi_before.shape[0]
+            previous_x = (x - 1) % phi_before.shape[1]
+            previous_y = (y - 1) % phi_before.shape[0]
+            for component in range(2):
+                x_flux = density_slope * float(correction_flux_x[y, x]) * 0.5 * (
+                    float(velocity_before[y, x, component])
+                    + float(velocity_before[y, next_x, component])
+                )
+                x_flux_previous = density_slope * float(
+                    correction_flux_x[y, previous_x]
+                ) * 0.5 * (
+                    float(velocity_before[y, previous_x, component])
+                    + float(velocity_before[y, x, component])
+                )
+                y_flux = density_slope * float(correction_flux_y[y, x]) * 0.5 * (
+                    float(velocity_before[y, x, component])
+                    + float(velocity_before[next_y, x, component])
+                )
+                y_flux_previous = density_slope * float(
+                    correction_flux_y[previous_y, x]
+                ) * 0.5 * (
+                    float(velocity_before[previous_y, x, component])
+                    + float(velocity_before[y, x, component])
+                )
+                momentum_target[y, x, component] += (
+                    x_flux - x_flux_previous + y_flux - y_flux_previous
+                )
+    target_velocity = momentum_target / density_after[..., None]
+    flow = state.flow.copy()
+    for _ in range(params.force_max_iterations):
+        current = lbm.LBMState(flow=flow, phase=phase, step=state.step)
+        _phi_current, _pressure_current, velocity_current, _mu_current, _force_current = (
+            _macros(current, params)
+        )
+        velocity_delta = target_velocity - velocity_current
+        scale = max(1.0, float(np.max(np.abs(target_velocity))))
+        if float(np.max(np.abs(velocity_delta))) <= params.force_tolerance * scale:
+            break
+        for y in range(phi_before.shape[0]):
+            for x in range(phi_before.shape[1]):
+                for i, (cx, cy) in enumerate(VELOCITIES):
+                    flow[y, x, i] += WEIGHTS[i] * (
+                        cx * float(velocity_delta[y, x, 0])
+                        + cy * float(velocity_delta[y, x, 1])
+                    ) / CS2
+    else:
+        raise ArithmeticError("scalar profile/flux momentum correction did not converge")
+    result = lbm.LBMState(flow=flow, phase=phase, step=state.step)
+    changes = phi_after - phi_before
+    diagnostics = lbm.ProfileFluxCorrectionDiagnostics(
+        applied=bool(np.any(changes != 0.0)),
+        interface_width=float(width),
+        max_abs_change=float(np.max(np.abs(changes))),
+        l1_change=float(sum(abs(float(value)) for value in changes.flat)),
+        mass_residual=float(
+            sum(float(value) for value in phi_after.flat)
+            - sum(float(value) for value in phi_before.flat)
+        ),
+        free_energy_change=(
+            _phase_free_energy_scalar(phi_after, params)
+            - _phase_free_energy_scalar(phi_before, params)
+        ),
+    )
+    return result, diagnostics
+
+
 def step(
     state: lbm.LBMState,
     params: lbm.LBMParameters = lbm.LBMParameters(),
@@ -338,6 +599,17 @@ def step(
                 flow_new[y, x, i] = flow_post[source_y, source_x, i]
 
     projection = lbm.PhaseBoundsProjectionDiagnostics()
+    profile_correction = lbm.ProfileFluxCorrectionDiagnostics()
+    if params.profile_correction_width is not None:
+        streamed_state = lbm.LBMState(
+            flow=flow_new, phase=phase_new, step=state.step + 1
+        )
+        corrected_state, profile_correction = _apply_profile_flux_correction_scalar(
+            streamed_state, params
+        )
+        flow_new = corrected_state.flow
+        phase_new = corrected_state.phase
+
     if params.phase_bounds_policy == "mass_conservative_l2":
         raw_phi = np.zeros((ny, nx), dtype=np.float64)
         for y in range(ny):
@@ -433,5 +705,11 @@ def step(
         phase_bounds_projection_l2_change=projection.l2_change,
         phase_bounds_projection_mass_residual=projection.mass_residual,
         phase_bounds_projection_free_energy_change=projection.free_energy_change,
+        profile_flux_correction_applied=profile_correction.applied,
+        profile_flux_correction_width=profile_correction.interface_width,
+        profile_flux_correction_max_abs_change=profile_correction.max_abs_change,
+        profile_flux_correction_l1_change=profile_correction.l1_change,
+        profile_flux_correction_mass_residual=profile_correction.mass_residual,
+        profile_flux_correction_free_energy_change=profile_correction.free_energy_change,
     )
     return result, diagnostics
