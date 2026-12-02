@@ -31,6 +31,34 @@ class TestTwoPhaseSolver(unittest.TestCase):
         self.assertGreater(float(np.max(np.abs(force))), 1e-8)
         np.testing.assert_allclose(np.sum(force, axis=(0, 1)), 0.0, atol=2e-15)
 
+    def test_total_momentum_changes_only_by_periodic_body_force_impulse(self):
+        state = smooth_state()
+        params = solver.TwoPhaseParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            viscosity_liquid=0.05,
+            viscosity_gas=0.07,
+            mobility=0.001,
+            bulk_energy=0.02,
+            gradient_energy=0.005,
+            dt=1e-5,
+            gravity=(0.03, -0.01),
+        )
+        advanced, _ = solver.step(state, params)
+        rho_before = solver.mixture_density(state.phi, params)
+        rho_after = solver.mixture_density(advanced.phi, params)
+        momentum_before = np.sum(rho_before[..., None] * state.velocity, axis=(0, 1)) * params.dx**2
+        momentum_after = np.sum(rho_after[..., None] * advanced.velocity, axis=(0, 1)) * params.dx**2
+        expected_impulse = (
+            params.dt
+            * np.sum(rho_before)
+            * np.asarray(params.gravity, dtype=np.float64)
+            * params.dx**2
+        )
+        np.testing.assert_allclose(
+            momentum_after - momentum_before, expected_impulse, atol=2e-14
+        )
+
     def test_chemical_potential_is_discrete_free_energy_variational_derivative(self):
         y, x = np.indices((4, 4), dtype=np.float64)
         phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(

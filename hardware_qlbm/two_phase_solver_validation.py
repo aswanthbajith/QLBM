@@ -1,6 +1,7 @@
 """Reproducible 4x4 one-step comparison for the new periodic NSCH solver."""
 from __future__ import annotations
 
+from dataclasses import replace
 from datetime import datetime, timezone
 import json
 from pathlib import Path
@@ -42,6 +43,36 @@ def run(output: Path) -> dict[str, object]:
     state, params = case()
     actual, actual_diagnostics = solver.step(state, params)
     expected, expected_diagnostics = reference.step(state, params)
+    body_params = replace(params, gravity=(0.03, -0.01))
+    body_actual, _ = solver.step(state, body_params)
+    body_expected, _ = reference.step(state, body_params)
+    rho_before_body = solver.mixture_density(state.phi, body_params)
+    rho_after_body = solver.mixture_density(body_actual.phi, body_params)
+    momentum_before = np.sum(
+        rho_before_body[..., None] * state.velocity, axis=(0, 1)
+    ) * body_params.dx**2
+    momentum_after = np.sum(
+        rho_after_body[..., None] * body_actual.velocity, axis=(0, 1)
+    ) * body_params.dx**2
+    expected_body_impulse = (
+        body_params.dt
+        * np.sum(rho_before_body)
+        * np.asarray(body_params.gravity, dtype=np.float64)
+        * body_params.dx**2
+    )
+    momentum_balance = {
+        "initial_total_momentum": momentum_before.tolist(),
+        "final_total_momentum": momentum_after.tolist(),
+        "observed_momentum_change": (momentum_after - momentum_before).tolist(),
+        "expected_body_force_impulse": expected_body_impulse.tolist(),
+        "max_abs_balance_error": float(
+            np.max(np.abs(momentum_after - momentum_before - expected_body_impulse))
+        ),
+        "max_abs_vectorized_vs_direct_reference_velocity": float(
+            np.max(np.abs(body_actual.velocity - body_expected.velocity))
+        ),
+        "gravity": list(body_params.gravity),
+    }
 
     y, x = np.indices((4, 4), dtype=np.float64)
     thermo_phi = 0.2 + 0.08 * np.cos(2.0 * np.pi * x / 4.0) + 0.05 * np.sin(
@@ -130,6 +161,10 @@ def run(output: Path) -> dict[str, object]:
         raise AssertionError("periodic capillary-force check did not exercise a nonuniform force")
     if capillary_balance["net_force_max_abs"] > 2e-15:
         raise AssertionError("periodic capillary stress did not conserve total momentum")
+    if momentum_balance["max_abs_balance_error"] > 2e-14:
+        raise AssertionError("total mixture momentum disagrees with the body-force impulse")
+    if momentum_balance["max_abs_vectorized_vs_direct_reference_velocity"] > 2e-11:
+        raise AssertionError("gravity-driven step disagrees with the independent reference")
     if actual_diagnostics.max_divergence > 1e-9:
         raise AssertionError("pressure projection did not produce a divergence-free velocity")
     if abs(actual_diagnostics.phase_mass_after - actual_diagnostics.phase_mass_before) > 1e-10:
@@ -153,6 +188,8 @@ def run(output: Path) -> dict[str, object]:
         thermodynamic_phase_rhs=ch_rhs,
         capillary_phi=capillary_phi,
         capillary_force=capillary_force,
+        velocity_with_gravity=body_actual.velocity,
+        velocity_with_gravity_reference=body_expected.velocity,
     )
     report: dict[str, object] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -176,10 +213,12 @@ def run(output: Path) -> dict[str, object]:
         "scalar_reference_diagnostics": expected_diagnostics.__dict__,
         "thermodynamic_checks": thermodynamics,
         "capillary_balance": capillary_balance,
+        "momentum_balance": momentum_balance,
         "scope_limitations": [
             "single one-step implementation cross-check on a 4x4 periodic grid",
             "free-energy variation and Cahn-Hilliard dissipation identities checked on smooth 4x4 fields only",
             "periodic capillary stress conservation checked on a nonuniform 4x4 field; interface force balance is not established",
+            "periodic global momentum budget checked with uniform gravity on the same small domain",
             "not a resolved interface, static-drop, Laplace-pressure, wetting, dam-break, or grid-convergence result",
             "not a kinetic LBM population update or end-to-end quantum/hybrid circuit",
             "no QPU job or physical hardware measurement",
@@ -189,7 +228,7 @@ def run(output: Path) -> dict[str, object]:
     (output / "validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
         "# 4x4 NSCH timestep and thermodynamic checks\n\n"
-        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step, the independent direct-DFT/dense-solve oracle, the smooth field used for free-energy checks, and a nonuniform field used for the capillary-force balance. `validation.json` records model parameters, numerical differences, solver residuals, the finite-difference variational derivative, the Cahn-Hilliard dissipation identity, and the net periodic Korteweg force. These checks do not resolve an interface, establish Laplace pressure, or constitute a QPU result.\n",
+        "`step_4x4.npz` preserves the input and outputs from the vectorized NumPy step, the independent direct-DFT/dense-solve oracle, the smooth field used for free-energy checks, the nonuniform capillary-force field, and a gravity-driven step. `validation.json` records numerical differences, solver residuals, the free-energy variation and dissipation checks, the net periodic Korteweg force, and the integrated momentum budget. These checks do not resolve an interface, establish Laplace pressure, or constitute a QPU result.\n",
         encoding="utf-8",
     )
     return report
@@ -212,6 +251,7 @@ def main() -> None:
         ),
         "thermodynamic_checks": report["thermodynamic_checks"],
         "capillary_balance": report["capillary_balance"],
+        "momentum_balance": report["momentum_balance"],
     }, indent=2))
 
 

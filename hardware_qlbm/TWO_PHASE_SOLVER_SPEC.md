@@ -194,6 +194,9 @@ resolved interface. Run them from
 The scripts `two_phase_solver_validation.py` and
 `two_phase_lbm_validation.py` write compared fields and reports to new
 timestamped directories under their respective `increment_results/` folders.
+The continuum report also checks the total periodic momentum budget against
+the integrated body-force impulse, in addition to the capillary stress's zero
+net internal force.
 These checks establish implementation agreement for the declared discrete
 steps only.
 
