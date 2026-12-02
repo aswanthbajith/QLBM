@@ -709,6 +709,7 @@ def _hydrodynamic_force(
     velocity: np.ndarray,
     mu: np.ndarray,
     params: LBMParameters,
+    body_acceleration: np.ndarray | None = None,
 ) -> np.ndarray:
     """Variable-density force corrections for the incompressible phase-field LBM."""
     density = params.density(phi)
@@ -734,7 +735,8 @@ def _hydrodynamic_force(
     diffusion_momentum_force = np.einsum(
         "...j,...ij->...i", diffusive_mass_flux, grad_velocity
     )
-    body_force = density[..., None] * np.asarray(params.gravity, dtype=np.float64)
+    gravity = params.gravity if body_acceleration is None else body_acceleration
+    body_force = density[..., None] * np.asarray(gravity, dtype=np.float64)
     return (
         pressure_density_force
         + capillary_force
@@ -882,7 +884,10 @@ def capillary_pressure_balance(
     return pressure, diagnostics
 
 
-def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
+def macros(
+    state: LBMState, params: LBMParameters, *,
+    body_acceleration: np.ndarray | None = None,
+) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Decode phase, transformed pressure, velocity, chemical potential, and force.
 
     The returned pressure is the LB model's transformed ``p=(p_h +
@@ -890,6 +895,8 @@ def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarr
     hydrodynamic pressure and Laplace-pressure diagnostics.
     """
     _validate_state(state)
+    if body_acceleration is not None:
+        body_acceleration = _validate_body_acceleration(body_acceleration, state.phase.shape[:2])
     phi = np.sum(state.phase, axis=-1)
     if np.min(phi) < -1.0 or np.max(phi) > 1.0:
         raise ValueError("phase populations reconstruct phi outside [-1, 1]")
@@ -899,7 +906,7 @@ def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarr
     density = params.density(phi)
     velocity = raw_momentum.copy()
     for _ in range(params.force_max_iterations):
-        force = _hydrodynamic_force(phi, pressure, velocity, mu, params)
+        force = _hydrodynamic_force(phi, pressure, velocity, mu, params, body_acceleration)
         next_velocity = raw_momentum + force / (2.0 * density[..., None])
         difference = float(np.max(np.abs(next_velocity - velocity)))
         scale = max(1.0, float(np.max(np.abs(next_velocity))))
@@ -908,7 +915,7 @@ def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarr
             break
     else:
         raise ArithmeticError("velocity/force fixed point did not converge")
-    force = _hydrodynamic_force(phi, pressure, velocity, mu, params)
+    force = _hydrodynamic_force(phi, pressure, velocity, mu, params, body_acceleration)
     return phi, pressure, velocity, mu, force
 
 
@@ -1068,11 +1075,20 @@ def apply_phase_bounds_flux_correction(
     return result, diagnostics
 
 
+def _validate_body_acceleration(field: np.ndarray, shape: tuple[int, int]) -> np.ndarray:
+    values = np.asarray(field, dtype=np.float64)
+    if values.shape != shape + (2,) or not np.isfinite(values).all():
+        raise ValueError("body acceleration must be a finite (ny, nx, 2) field")
+    return values
+
+
 def initialize(
     phi: np.ndarray,
     velocity: np.ndarray,
     pressure: np.ndarray | float = 0.0,
     params: LBMParameters = LBMParameters(),
+    *,
+    body_acceleration: np.ndarray | None = None,
 ) -> LBMState:
     """Initialize both equilibria for prescribed phase, pressure, and velocity."""
     phi = np.asarray(phi, dtype=np.float64)
@@ -1089,7 +1105,9 @@ def initialize(
         raise ValueError("initial velocity exceeds configured low-Mach domain")
     mu = chemical_potential(phi, params)
     density = params.density(phi)
-    force = _hydrodynamic_force(phi, pressure_array, velocity, mu, params)
+    if body_acceleration is not None:
+        body_acceleration = _validate_body_acceleration(body_acceleration, phi.shape)
+    force = _hydrodynamic_force(phi, pressure_array, velocity, mu, params, body_acceleration)
     flow_source = _flow_source(velocity, force, gradient(pressure_array), density)
     flow = _pressure_equilibrium(pressure_array, velocity) - 0.5 * flow_source
     phase = _phase_equilibrium(phi, velocity, mu, params)
@@ -1102,10 +1120,12 @@ def initialize(
 def _collide_state(
     state: LBMState,
     params: LBMParameters,
+    *,
+    body_acceleration: np.ndarray | None = None,
 ) -> tuple[LBMState, np.ndarray, np.ndarray, np.ndarray]:
     """Collide locally and return the source phase, density, and velocity."""
     _validate_state(state)
-    phi, pressure, velocity, mu, force = macros(state, params)
+    phi, pressure, velocity, mu, force = macros(state, params, body_acceleration=body_acceleration)
     speed = np.sqrt(np.sum(velocity * velocity, axis=-1))
     max_speed = float(np.max(speed))
     max_mach = max_speed / np.sqrt(CS2)
@@ -1142,9 +1162,11 @@ def _collide_state(
 def collide(
     state: LBMState,
     params: LBMParameters = LBMParameters(),
+    *,
+    body_acceleration: np.ndarray | None = None,
 ) -> LBMState:
     """Return post-collision populations without applying spatial streaming."""
-    collided, _phi, _density, _velocity = _collide_state(state, params)
+    collided, _phi, _density, _velocity = _collide_state(state, params, body_acceleration=body_acceleration)
     return collided
 
 
