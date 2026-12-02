@@ -143,12 +143,12 @@ to one another.
 
 ## Current validation
 
-The focused tests run only on 4x4 arrays. They check a uniform stationary
 The focused tests run only on 4x4 arrays. They check the variable-density
 continuum step against the direct-DFT/dense-solve oracle and the two-distribution
-LBM step against the scalar-loop collision/stream reference. They also check
-uniform stationarity, phase-derived mass conservation, the continuum pressure
-projection, input domains, and rejection rather than clipping. Run them from
+LBM step against the scalar-loop collision/pull-stream reference. They also
+check equilibrium/source moment identities, uniform stationarity,
+phase-derived mass conservation, the continuum pressure projection, input
+domains, and rejection rather than clipping. Run them from
 `hardware_qlbm` with
 `python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py -v`.
 The scripts `two_phase_solver_validation.py` and
@@ -166,22 +166,22 @@ criteria are met or the user changes that constraint.
 
 ## Quantum and hybrid boundary
 
-The present solver stores signed classical fields and is not directly the
-existing nonnegative-population amplitude encoding. The current D1Q3 collision
-and D2Q9 streaming experiments remain separate and are not silently reused as
-a full NSCH circuit. A future QLBM kinetic discretization must derive the
-phase and hydrodynamic population equilibria, source terms, boundary rule, and
-their consistency with the continuum equations above before circuit work can
-represent this solver.
+The new D2Q9 kinetic equations and classical collision/streaming step exist,
+but no quantum circuit implements them. The current D1Q3 collision and reduced
+D2Q9 streaming experiments remain separate and are not silently reused as a
+full NSCH circuit. In particular, both new population distributions can be
+signed, unlike the existing nonnegative-probability encoding. The variable-
+density continuum reference also contains a classical pressure projection;
+that operation is not part of the current equal-density LBM step.
 
-If the future kinetic populations are encoded as measured probabilities, their
-signed values need an explicit sign label (or a validated signed-amplitude
-readout), a documented normalization scale, and finite-shot error accounting.
-At minimum, a two-distribution D2Q9 address space needs cell address bits,
-four direction-code bits, one distribution selector, and signed-value
-information. Preparation and readout scale with the number of populations;
-collisions, chemical-potential/force evaluation, pressure projection, and
-feedback are currently classical. Each step would therefore be a
+If the kinetic populations are encoded as measured probabilities, their signed
+values need an explicit sign label (or a validated signed-amplitude readout), a
+documented normalization scale, and finite-shot error accounting. At minimum,
+a two-distribution D2Q9 address space needs cell address bits, four
+direction-code bits, one distribution selector, and signed-value information.
+Preparation and readout scale with the number of populations; collision,
+chemical-potential/force evaluation, parameter feedback, and re-preparation
+are classical in the proposed hybrid loop. Each timestep would therefore be a
 classical-update/prepare, quantum-stream, measure, classical-reconstruct loop.
 For `Nx×Ny`, a basis-label encoding with one sign bit would need at least
 `ceil(log2(Nx))+ceil(log2(Ny))+4+1+1` system qubits. The 4×4 case therefore

@@ -1,0 +1,50 @@
+{
+  "generated_at_utc": "2026-12-02T01:28:35.331671+00:00",
+  "status": "One periodic equal-density D2Q9 phase-field LBM step cross-checked on 4x4",
+  "execution": "Classical NumPy vectorized collision/streaming vs independent scalar-loop collision/pull-stream reference; no quantum circuit, simulator, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "lattice_timestep": 1,
+  "parameters": {
+    "density": 1.0,
+    "kinematic_viscosity": 0.05,
+    "mobility": 0.01,
+    "phase_coupling": 1.0,
+    "bulk_energy": 0.02,
+    "gradient_energy": 0.005,
+    "gravity": [
+      0.0,
+      0.0
+    ],
+    "tau_flow": 0.65,
+    "tau_phase": 0.53
+  },
+  "max_abs_difference_to_scalar_reference": {
+    "phase_populations_max_abs": 5.551115123125783e-17,
+    "flow_populations_max_abs": 3.7269449679189215e-19
+  },
+  "comparison_tolerances": {
+    "phase_populations_max_abs": 2e-13,
+    "flow_populations_max_abs": 2e-13
+  },
+  "diagnostics": {
+    "order_parameter_before": 3.2,
+    "order_parameter_after": 3.1999999999999993,
+    "mixture_mass": 16.0,
+    "max_speed": 0.001666666666666667,
+    "max_mach": 0.0028867513459481294,
+    "max_divergence": 1.0977059380336347e-06,
+    "min_phi": 0.17998568127239692,
+    "max_phi": 0.22000565206093634
+  },
+  "scope_limitations": [
+    "equal-density and equal-viscosity hydrodynamics only",
+    "single one-step implementation cross-check on a 4x4 periodic grid",
+    "not a resolved interface, static-drop, Laplace-pressure, contact-angle, dam-break, or convergence result",
+    "no large-density-ratio mass-flux coupling or wall boundary condition",
+    "no quantum state preparation, signed-population readout, circuit streaming, QPU job, or physical measurement"
+  ],
+  "raw_arrays": "kinetic_step_4x4.npz"
+}

@@ -173,6 +173,29 @@ def _phase_equilibrium(
     return result
 
 
+def _phase_source(phi: np.ndarray, acceleration: np.ndarray) -> np.ndarray:
+    cu_acceleration = np.einsum("...d,id->...i", acceleration, C)
+    return W * phi[..., None] * cu_acceleration / CS2
+
+
+def _flow_source(
+    velocity: np.ndarray,
+    force: np.ndarray,
+    grad_pressure: np.ndarray,
+    density: float,
+) -> np.ndarray:
+    """Guo-type pressure-distribution source for constant density."""
+    force_minus_grad_pressure = force - grad_pressure
+    cu = np.einsum("...d,id->...i", velocity, C)
+    cu_force = np.einsum("...d,id->...i", force, C)
+    cu_residual_force = np.einsum("...d,id->...i", force_minus_grad_pressure, C)
+    velocity_residual_force = np.sum(velocity * force_minus_grad_pressure, axis=-1)
+    double_contraction = cu * cu_residual_force - CS2 * velocity_residual_force[..., None]
+    return W / density * (
+        cu_force / CS2 + double_contraction / (CS2 * CS2)
+    )
+
+
 def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
     """Decode phase, pressure, velocity, chemical potential, and force density."""
     _validate_state(state)
@@ -242,20 +265,8 @@ def step(
     )
     phase_eq = _phase_equilibrium(phi, velocity, mu, params)
     flow_eq = _pressure_equilibrium(pressure, velocity)
-    cu_acceleration = np.einsum("...d,id->...i", acceleration, C)
-    phase_source = W * phi[..., None] * cu_acceleration / CS2
-
-    force_minus_grad_pressure = force - grad_pressure
-    cu = np.einsum("...d,id->...i", velocity, C)
-    cu_force = np.einsum("...d,id->...i", force, C)
-    cu_residual_force = np.einsum("...d,id->...i", force_minus_grad_pressure, C)
-    velocity_residual_force = np.sum(velocity * force_minus_grad_pressure, axis=-1)
-    double_contraction = (
-        cu * cu_residual_force - CS2 * velocity_residual_force[..., None]
-    )
-    flow_source = W / params.density * (
-        cu_force / CS2 + double_contraction / (CS2 * CS2)
-    )
+    phase_source = _phase_source(phi, acceleration)
+    flow_source = _flow_source(velocity, force, grad_pressure, params.density)
 
     phase_post = state.phase - (state.phase - phase_eq) / params.tau_phase
     phase_post += (1.0 - 0.5 / params.tau_phase) * phase_source

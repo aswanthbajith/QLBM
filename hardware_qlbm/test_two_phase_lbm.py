@@ -54,6 +54,61 @@ class TestTwoPhaseLBM(unittest.TestCase):
         self.assertTrue(np.isfinite(actual.flow).all())
         self.assertTrue(np.isfinite(actual.phase).all())
 
+    def test_equilibria_and_sources_recover_required_d2q9_moments(self):
+        params = lbm.LBMParameters()
+        y, x = np.indices((4, 4), dtype=np.float64)
+        phi = 0.1 + 0.03 * np.cos(2.0 * np.pi * x / 4.0)
+        mu = 0.02 * np.sin(2.0 * np.pi * y / 4.0)
+        velocity = np.empty((4, 4, 2), dtype=np.float64)
+        velocity[..., 0] = 0.012
+        velocity[..., 1] = -0.007
+        pressure = 0.03 + 0.002 * np.sin(2.0 * np.pi * x / 4.0)
+
+        phase_eq = lbm._phase_equilibrium(phi, velocity, mu, params)
+        flow_eq = lbm._pressure_equilibrium(pressure, velocity)
+        phase_mass = np.sum(phase_eq, axis=-1)
+        phase_momentum = np.einsum("...i,id->...d", phase_eq, lbm.C)
+        phase_second = np.einsum("...i,ia,ib->...ab", phase_eq, lbm.C, lbm.C)
+        flow_mass = np.sum(flow_eq, axis=-1)
+        flow_momentum = np.einsum("...i,id->...d", flow_eq, lbm.C)
+        flow_second = np.einsum("...i,ia,ib->...ab", flow_eq, lbm.C, lbm.C)
+        identity = np.eye(2)
+        np.testing.assert_allclose(phase_mass, phi, atol=2e-14)
+        np.testing.assert_allclose(phase_momentum, phi[..., None] * velocity, atol=2e-14)
+        np.testing.assert_allclose(
+            phase_second,
+            phi[..., None, None] * velocity[..., :, None] * velocity[..., None, :]
+            + params.phase_coupling * mu[..., None, None] * lbm.CS2 * identity,
+            atol=3e-14,
+        )
+        np.testing.assert_allclose(flow_mass, pressure / lbm.CS2, atol=2e-14)
+        np.testing.assert_allclose(flow_momentum, velocity, atol=2e-14)
+        np.testing.assert_allclose(
+            flow_second,
+            pressure[..., None, None] * identity
+            + velocity[..., :, None] * velocity[..., None, :],
+            atol=3e-14,
+        )
+
+        acceleration = np.broadcast_to(np.array((0.002, -0.003)), velocity.shape)
+        force = np.broadcast_to(np.array((0.004, 0.006)), velocity.shape)
+        grad_pressure = np.broadcast_to(np.array((-0.001, 0.002)), velocity.shape)
+        phase_source = lbm._phase_source(phi, acceleration)
+        flow_source = lbm._flow_source(velocity, force, grad_pressure, params.density)
+        phase_source_moment = np.einsum("...i,id->...d", phase_source, lbm.C)
+        flow_source_moment = np.einsum("...i,id->...d", flow_source, lbm.C)
+        flow_source_second = np.einsum("...i,ia,ib->...ab", flow_source, lbm.C, lbm.C)
+        force_minus_pressure = force - grad_pressure
+        expected_second = (
+            velocity[..., :, None] * force_minus_pressure[..., None, :]
+            + force_minus_pressure[..., :, None] * velocity[..., None, :]
+        )
+        np.testing.assert_allclose(np.sum(phase_source, axis=-1), 0.0, atol=2e-14)
+        np.testing.assert_allclose(phase_source_moment, phi[..., None] * acceleration, atol=2e-14)
+        np.testing.assert_allclose(np.sum(flow_source, axis=-1), 0.0, atol=2e-14)
+        np.testing.assert_allclose(flow_source_moment, force / params.density, atol=2e-14)
+        np.testing.assert_allclose(flow_source_second, expected_second, atol=3e-14)
+
     def test_signed_populations_are_not_clipped(self):
         params = lbm.LBMParameters()
         state = smooth_initial_state(params)
