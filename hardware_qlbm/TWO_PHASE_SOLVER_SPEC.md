@@ -504,14 +504,20 @@ separately because it contributes to the measured trajectory:
 The separate ten-step 4x4 vectorized-versus-scalar comparison agrees within
 `4.67e-15` for phase populations and `1.82e-19` for flow populations; the
 strict policy rejects its constructed overshoot, and the optional projection
-activates six times. This checks implementation consistency on 16 cells, not
-the 64² hydrodynamic trajectory. A continuum NSCH run did not provide an
-independent high-density transient oracle for these parameters: the explicit
-`dt=1` attempt left phase bounds on step 7, while the `dt=0.1` attempt stopped
-after 49 completed steps on the configured pressure-residual threshold.
-Therefore the projected 64² response remains exploratory, not independently
-validated capillary dynamics. Raw fields and diagnostics are in
-`increment_results/two_phase_lbm_conservative_bounds/two-phase-lbm-conservative-bounds-20261202T071705Z/`;
+activates six times. A further 20-step 64x64 implementation cross-check on
+the first ellipse agrees within `3.89e-15` for phase populations and
+`4.04e-17` for flow populations, with identical projection activation on all
+steps (four activations). The scalar reference retains its 16-cell default
+cap; the validation explicitly raises that limit to 4,096 cells for this
+cross-check. This compares two implementations of the same discrete model and
+does not validate the capillary physics or the remaining 80 steps. A continuum
+NSCH run did not provide an independent high-density transient oracle for
+these parameters: the explicit `dt=1` attempt left phase bounds on step 7,
+while the `dt=0.1` attempt stopped after 49 completed steps on the configured
+pressure-residual threshold. Therefore the projected 64² response remains
+exploratory, not independently validated capillary dynamics. Raw fields and
+diagnostics are in
+`increment_results/two_phase_lbm_conservative_bounds/two-phase-lbm-conservative-bounds-20261202T073927Z/`;
 reproduce with `python3 two_phase_lbm_conservative_bounds_validation.py`.
 
 ### Finite-shot effect of the optional projection

@@ -28,6 +28,8 @@ RHO_LIQUID = 1.0
 RHO_GAS = 1.2 / 1000.0
 MOBILITY = 1e-6
 STEPS = 100
+LARGE_GRID_REFERENCE_STEPS = 20
+LARGE_GRID_REFERENCE_TOLERANCE = 1e-10
 CASES = (
     {"label": "sigma_0p1_nu_0p1", "free_energy_scale": 0.1, "kinematic_viscosity": 0.1},
     {"label": "sigma_0p03_nu_0p1", "free_energy_scale": 0.03, "kinematic_viscosity": 0.1},
@@ -109,6 +111,8 @@ def _free_energy(phi: np.ndarray, params: lbm.LBMParameters) -> float:
 def _run_capillary_case(
     shape: str,
     case: dict[str, float | str],
+    *,
+    scalar_reference_steps: int = 0,
 ) -> tuple[dict[str, object], dict[str, np.ndarray], dict[str, np.ndarray]]:
     params = _parameters(case)
     phi_initial = _initial_phase(shape, params)
@@ -117,6 +121,11 @@ def _run_capillary_case(
         np.zeros(phi_initial.shape + (2,), dtype=np.float64),
         pressure=0.0,
         params=params,
+    )
+    scalar_reference_state = (
+        lbm.LBMState(state.flow.copy(), state.phase.copy(), state.step)
+        if scalar_reference_steps > 0
+        else None
     )
     density_initial = params.density(phi_initial)
     momentum_initial = np.sum(
@@ -136,6 +145,13 @@ def _run_capillary_case(
     max_divergence = 0.0
     max_momentum_residual = 0.0
     failure: dict[str, object] | None = None
+    scalar_reference_failure: dict[str, object] | None = None
+    scalar_reference_phase_errors: list[float] = []
+    scalar_reference_flow_errors: list[float] = []
+    scalar_reference_projection_flags: list[bool] = []
+    scalar_reference_projection_mismatches = 0
+    scalar_reference_flow_step: np.ndarray | None = None
+    scalar_reference_phase_step: np.ndarray | None = None
 
     for step_index in range(STEPS):
         try:
@@ -148,6 +164,46 @@ def _run_capillary_case(
                 "message": str(exc),
             }
             break
+        if (
+            scalar_reference_state is not None
+            and step_index < scalar_reference_steps
+            and scalar_reference_failure is None
+        ):
+            try:
+                scalar_reference_state, scalar_diagnostics = reference.step(
+                    scalar_reference_state,
+                    params,
+                    max_cells=GRID * GRID,
+                )
+            except (ValueError, ArithmeticError) as exc:
+                scalar_reference_failure = {
+                    "attempted_step": step_index + 1,
+                    "last_completed_step": scalar_reference_state.step,
+                    "exception_type": type(exc).__name__,
+                    "message": str(exc),
+                }
+                scalar_reference_state = None
+            else:
+                scalar_reference_phase_errors.append(
+                    float(np.max(np.abs(state.phase - scalar_reference_state.phase)))
+                )
+                scalar_reference_flow_errors.append(
+                    float(np.max(np.abs(state.flow - scalar_reference_state.flow)))
+                )
+                scalar_reference_projection_mismatches += int(
+                    diagnostics.phase_bounds_projection_applied
+                    != scalar_diagnostics.phase_bounds_projection_applied
+                )
+                scalar_reference_projection_flags.append(
+                    scalar_diagnostics.phase_bounds_projection_applied
+                )
+                if state.step != scalar_reference_state.step:
+                    raise AssertionError(
+                        "vectorized and scalar 64x64 cross-check step indices differ"
+                    )
+                if step_index + 1 == scalar_reference_steps:
+                    scalar_reference_flow_step = state.flow.copy()
+                    scalar_reference_phase_step = state.phase.copy()
         projection_applied[step_index] = diagnostics.phase_bounds_projection_applied
         projection_max_abs[step_index] = (
             diagnostics.phase_bounds_projection_max_abs_change
@@ -244,6 +300,52 @@ def _run_capillary_case(
         "phase_range_final": [float(np.min(phi_final)), float(np.max(phi_final))],
         "gates": gates,
     }
+    if scalar_reference_steps > 0:
+        reference_complete = (
+            scalar_reference_failure is None
+            and len(scalar_reference_phase_errors) == scalar_reference_steps
+            and len(scalar_reference_flow_errors) == scalar_reference_steps
+            and scalar_reference_state is not None
+            and scalar_reference_flow_step is not None
+            and scalar_reference_phase_step is not None
+        )
+        maximum_scalar_phase_error = (
+            max(scalar_reference_phase_errors)
+            if scalar_reference_phase_errors
+            else None
+        )
+        maximum_scalar_flow_error = (
+            max(scalar_reference_flow_errors)
+            if scalar_reference_flow_errors
+            else None
+        )
+        scalar_reference_passed = bool(
+            reference_complete
+            and scalar_reference_projection_mismatches == 0
+            and maximum_scalar_phase_error is not None
+            and maximum_scalar_phase_error <= LARGE_GRID_REFERENCE_TOLERANCE
+            and maximum_scalar_flow_error is not None
+            and maximum_scalar_flow_error <= LARGE_GRID_REFERENCE_TOLERANCE
+        )
+        large_reference_metrics: dict[str, object] = {
+            "grid": [GRID, GRID],
+            "requested_steps": scalar_reference_steps,
+            "steps_compared": len(scalar_reference_phase_errors),
+            "max_cells_override": GRID * GRID,
+            "maximum_phase_population_difference": maximum_scalar_phase_error,
+            "maximum_flow_population_difference": maximum_scalar_flow_error,
+            "projection_activation_mismatches": scalar_reference_projection_mismatches,
+            "projection_activations_in_scalar_reference": int(
+                sum(scalar_reference_projection_flags)
+            ),
+            "tolerance": LARGE_GRID_REFERENCE_TOLERANCE,
+            "failure": scalar_reference_failure,
+            "passed": scalar_reference_passed,
+            "execution": "vectorized NumPy D2Q9 step vs independent Python-loop collision/pull-stream and scalar-loop KKT projection; implementation cross-check only, same discrete model",
+        }
+        metrics["large_grid_scalar_reference"] = large_reference_metrics
+        gates["large_grid_scalar_reference_passed"] = scalar_reference_passed
+
     arrays = {
         f"phi_initial_{prefix}": phi_initial,
         f"phi_final_{prefix}": phi_final,
@@ -260,6 +362,35 @@ def _run_capillary_case(
         f"phase_mass_error_{prefix}": phase_mass_error,
         f"mixture_mass_error_{prefix}": mixture_mass_error,
     }
+    if scalar_reference_steps > 0:
+        traces.update(
+            {
+                f"scalar_reference_phase_population_error_{prefix}": np.asarray(
+                    scalar_reference_phase_errors, dtype=np.float64
+                ),
+                f"scalar_reference_flow_population_error_{prefix}": np.asarray(
+                    scalar_reference_flow_errors, dtype=np.float64
+                ),
+                f"scalar_reference_projection_applied_{prefix}": np.asarray(
+                    scalar_reference_projection_flags, dtype=np.bool_
+                ),
+            }
+        )
+        if scalar_reference_state is not None:
+            arrays[f"scalar_reference_flow_step_{scalar_reference_steps}_{prefix}"] = (
+                scalar_reference_state.flow
+            )
+            arrays[f"scalar_reference_phase_step_{scalar_reference_steps}_{prefix}"] = (
+                scalar_reference_state.phase
+            )
+        if scalar_reference_flow_step is not None:
+            arrays[f"vectorized_flow_step_{scalar_reference_steps}_{prefix}"] = (
+                scalar_reference_flow_step
+            )
+        if scalar_reference_phase_step is not None:
+            arrays[f"vectorized_phase_step_{scalar_reference_steps}_{prefix}"] = (
+                scalar_reference_phase_step
+            )
     return metrics, arrays, traces
 
 
@@ -352,7 +483,14 @@ def run(output: Path) -> dict[str, object]:
     arrays: dict[str, np.ndarray] = {}
     traces: dict[str, np.ndarray] = {}
     for case in CASES:
-        metrics, case_arrays, case_traces = _run_capillary_case("ellipse", case)
+        scalar_steps = (
+            LARGE_GRID_REFERENCE_STEPS
+            if case["label"] == CASES[0]["label"]
+            else 0
+        )
+        metrics, case_arrays, case_traces = _run_capillary_case(
+            "ellipse", case, scalar_reference_steps=scalar_steps
+        )
         capillary_metrics.append(metrics)
         arrays.update(case_arrays)
         traces.update(case_traces)
@@ -388,6 +526,9 @@ def run(output: Path) -> dict[str, object]:
             float(reference_metrics["maximum_phase_population_difference"]) <= 2e-12
             and float(reference_metrics["maximum_flow_population_difference"]) <= 2e-12
         ),
+        "large_grid_scalar_implementation_crosscheck_passed": bool(
+            capillary_metrics[0]["large_grid_scalar_reference"]["passed"]
+        ),
     }
     passed = all(gates.values())
     output.mkdir(parents=True, exist_ok=False)
@@ -398,14 +539,14 @@ def run(output: Path) -> dict[str, object]:
     report: dict[str, object] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
         "status": (
-            "mass-conservative phase projection passed the recorded high-density capillary checks"
+            "mass-conservative phase projection and scalar implementation checks passed; hydrodynamic validation remains exploratory"
             if passed
-            else "one or more mass-conservative phase projection validation gates failed"
+            else "one or more mass-conservative phase projection or implementation-check gates failed"
         ),
         "execution": "classical NumPy SRT D2Q9 plus a global classical mass-constrained L2 phase projection; no quantum simulator, QPU, or physical measurement",
         "projection_model": {
-            "objective": "minimize 0.5*sum((phi_projected-phi_streamed)^2) subject to -1<=phi_projected<=1 and sum(phi_projected)=target phase mass",
-            "kkt_form": "phi_projected=clip(phi_streamed-lambda,-1,1), with lambda chosen by scalar bisection",
+            "objective": "minimize 0.5*sum((phi_projected-phi_streamed)^2) subject to lower<=phi_projected<=upper and sum(phi_projected)=target phase mass; adaptive inward roundoff margin is at most 1e-12",
+            "kkt_form": "phi_projected=clip(phi_streamed-lambda,lower,upper), with lambda chosen by scalar bisection",
             "population_reanchoring": "add D2Q9 weights times local phase correction, preserving zeroth correction and zero first moment; correct only floating residual in the rest population",
             "local_or_global": "global; one Lagrange multiplier couples all cells",
             "iterations_when_applied": 64,
@@ -424,12 +565,15 @@ def run(output: Path) -> dict[str, object]:
             "circular_control": circle_metrics,
         },
         "independent_reference": reference_metrics,
+        "large_grid_scalar_implementation_crosscheck": capillary_metrics[0][
+            "large_grid_scalar_reference"
+        ],
         "gates": gates,
         "scope_limitations": [
             "one grid, one ellipse and one circular control; no spatial or temporal convergence study",
             "density and viscosity scales are exploratory lattice parameters, not water-air calibration",
             "the global projection is nonlocal classical work and changes local phase populations; its added error and computational cost must be included in any hybrid/QPU resource analysis",
-            "the scalar independent reference is limited to 4x4 and validates projection/timestep implementation, not the 64x64 capillary trajectory",
+            "the independent scalar implementation matches a 20-step 64x64 segment for one case; it implements the same discrete model and is not an independent hydrodynamic/continuum oracle",
             "no wetting, dam-break, device noise, backend-target synthesis, QPU job, or physical measurement",
         ],
         "raw_arrays": "conservative_phase_bounds_capillary_fields.npz",
@@ -458,6 +602,7 @@ def run(output: Path) -> dict[str, object]:
                 correction=case["maximum_projection_change"],
             )
         )
+    large_reference = capillary_metrics[0]["large_grid_scalar_reference"]
     readme_lines.extend(
         [
             "",
@@ -468,7 +613,15 @@ def run(output: Path) -> dict[str, object]:
                 flow_error=reference_metrics["maximum_flow_population_difference"],
             ),
             "",
-            "The 64x64 results are exploratory and have no independent hydrodynamic trajectory reference or convergence study. No simulator, QPU, or physical measurement was used. See `validation.json` for limitations and `conservative_phase_bounds_capillary_fields.npz` for fields and per-step traces.",
+            "A 20-step 64x64 segment of the first ellipse case also matches the explicit Python-loop implementation within {phase_error:.3e} for phase populations and {flow_error:.3e} for flow populations; the scalar path activated projection {projection_calls} times. This checks two implementations of the same discrete model, not hydrodynamic accuracy.".format(
+                phase_error=large_reference["maximum_phase_population_difference"],
+                flow_error=large_reference["maximum_flow_population_difference"],
+                projection_calls=large_reference[
+                    "projection_activations_in_scalar_reference"
+                ],
+            ),
+            "",
+            "The 64x64 capillary response remains exploratory and has no independent continuum transient or convergence study. No simulator, QPU, or physical measurement was used. See `validation.json` for limitations and `conservative_phase_bounds_capillary_fields.npz` for fields and per-step traces.",
         ]
     )
     (output / "README.md").write_text(
@@ -511,6 +664,9 @@ def main() -> None:
             "free_energy_change": report["capillary_model"]["circular_control"]["free_energy_change"],
         },
         "reference_crosscheck": report["independent_reference"],
+        "large_grid_scalar_implementation_crosscheck": report[
+            "large_grid_scalar_implementation_crosscheck"
+        ],
     }, indent=2, default=_json_default))
 
 

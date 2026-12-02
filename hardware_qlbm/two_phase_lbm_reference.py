@@ -233,15 +233,32 @@ def _project_phase_mass_scalar(
 def step(
     state: lbm.LBMState,
     params: lbm.LBMParameters = lbm.LBMParameters(),
+    *,
+    max_cells: int = 16,
 ) -> tuple[lbm.LBMState, lbm.LBMDiagnostics]:
-    """Scalar collision and pull-stream implementation, capped at 16 cells."""
+    """Scalar collision and pull-stream implementation.
+
+    The default 16-cell cap keeps this oracle focused on small-grid checks.
+    A caller may explicitly raise ``max_cells`` for a large-grid
+    implementation cross-check; that does not make the trajectory a physical
+    validation result.
+    """
     flow = np.asarray(state.flow, dtype=np.float64)
     phase = np.asarray(state.phase, dtype=np.float64)
     if flow.ndim != 3 or flow.shape[-1] != 9 or phase.shape != flow.shape:
         raise ValueError("flow and phase must both have shape (ny, nx, 9)")
     ny, nx = flow.shape[:2]
-    if min(ny, nx) < 4 or ny * nx > 16:
-        raise ValueError("independent D2Q9 reference is limited to 4x4 or smaller grids")
+    if (
+        isinstance(max_cells, (bool, np.bool_))
+        or not isinstance(max_cells, (int, np.integer))
+        or max_cells < 16
+    ):
+        raise ValueError("max_cells must be an integer of at least 16")
+    max_cells = int(max_cells)
+    if min(ny, nx) < 4 or ny * nx > max_cells:
+        raise ValueError(
+            f"independent D2Q9 reference is limited to at most {max_cells} cells"
+        )
     if not np.isfinite(flow).all() or not np.isfinite(phase).all():
         raise ValueError("populations must be finite")
 

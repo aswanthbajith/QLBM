@@ -170,6 +170,20 @@ class TestTwoPhaseLBM(unittest.TestCase):
                 self.assertTrue(np.isfinite(actual.flow).all())
                 self.assertTrue(np.isfinite(actual.phase).all())
 
+    def test_scalar_reference_large_grid_requires_explicit_cell_limit(self):
+        params = lbm.LBMParameters()
+        phi = np.full((8, 8), 0.1, dtype=np.float64)
+        state = lbm.initialize(phi, np.zeros((8, 8, 2)), params=params)
+        with self.assertRaises(ValueError):
+            reference.step(state, params)
+        with self.assertRaises(ValueError):
+            reference.step(state, params, max_cells=15)
+
+        vectorized, _ = lbm.step(state, params)
+        scalar, _ = reference.step(state, params, max_cells=64)
+        np.testing.assert_allclose(vectorized.flow, scalar.flow, rtol=2e-12, atol=2e-14)
+        np.testing.assert_allclose(vectorized.phase, scalar.phase, rtol=2e-12, atol=2e-14)
+
     def test_uniform_gravity_momentum_budget_matches_external_impulse(self):
         params = lbm.LBMParameters(
             rho_liquid=5.0,
