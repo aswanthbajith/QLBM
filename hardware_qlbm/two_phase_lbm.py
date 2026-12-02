@@ -180,6 +180,32 @@ def chemical_potential(phi: np.ndarray, params: LBMParameters) -> np.ndarray:
     return params.bulk_energy * phi * (phi * phi - 1.0) - params.gradient_energy * laplacian(phi)
 
 
+def physical_pressure(
+    phi: np.ndarray,
+    transformed_pressure: np.ndarray,
+    params: LBMParameters,
+) -> np.ndarray:
+    """Recover hydrodynamic pressure from the LBM transformed pressure.
+
+    The pressure distribution stores ``p = (p_h + kappa*|grad(phi)|^2)/rho``.
+    This helper returns ``p_h`` for physical pressure-jump diagnostics.
+    """
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    pressure = np.asarray(transformed_pressure, dtype=np.float64)
+    if order_parameter.ndim != 2 or pressure.shape != order_parameter.shape:
+        raise ValueError("phi and transformed pressure must be matching 2D fields")
+    if (
+        not np.isfinite(order_parameter).all()
+        or not np.isfinite(pressure).all()
+        or np.min(order_parameter) < -1.0
+        or np.max(order_parameter) > 1.0
+    ):
+        raise ValueError("phi and transformed pressure must be finite and phi in [-1, 1]")
+    grad_phi = gradient(order_parameter)
+    capillary_pressure = params.gradient_energy * np.sum(grad_phi * grad_phi, axis=-1)
+    return params.density(order_parameter) * pressure - capillary_pressure
+
+
 def _moments(populations: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     density = np.sum(populations, axis=-1)
     momentum = np.einsum("...i,id->...d", populations, C)
@@ -288,24 +314,23 @@ def capillary_pressure_balance(
     phi: np.ndarray,
     params: LBMParameters,
 ) -> tuple[np.ndarray, CapillaryPressureDiagnostics]:
-    """Find the periodic pressure that balances the resolvable capillary force.
+    """Find a periodic pressure that balances resolvable capillary force.
 
-    This is an initialization helper for zero-velocity static-drop studies,
-    restricted to equal phase densities and zero body acceleration. It solves
-    the least-squares periodic equation ``div(grad(p)) = div(F_capillary)``
-    using the exact Fourier symbol of this module's D2Q9 gradient stencil.
-    Checkerboard/Nyquist null modes are left in the reported force residual;
-    they are not divided by numerically tiny eigenvalues. The helper does not
-    change the evolution equations or claim that arbitrary curved interfaces
-    are exact equilibria.
+    For zero velocity and zero body acceleration, the continuum equilibrium
+    implied by this module's pressure-density force is
+    ``grad(rho * p) = F_capillary``. The helper solves that periodic scalar
+    potential problem in least squares with the exact Fourier symbol of this
+    module's D2Q9 gradient stencil, then returns ``p = potential / rho``.
+    Checkerboard/Nyquist null modes and the discrete product-rule residual are
+    left in the reported force residual. This is an initialization aid; it does
+    not change the evolution equations or claim every curved interface is an
+    exact discrete equilibrium.
     """
     order_parameter = np.asarray(phi, dtype=np.float64)
     if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
         raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
     if not np.isfinite(order_parameter).all() or np.min(order_parameter) < -1.0 or np.max(order_parameter) > 1.0:
         raise ValueError("phi must be finite and lie in [-1, 1]")
-    if not np.isclose(params.rho_liquid, params.rho_gas, rtol=0.0, atol=1e-14):
-        raise ValueError("capillary pressure balance requires equal phase densities")
     if not np.allclose(params.gravity, (0.0, 0.0), rtol=0.0, atol=1e-14):
         raise ValueError("periodic capillary pressure balance requires zero body acceleration")
 
@@ -342,9 +367,74 @@ def capillary_pressure_balance(
     pressure_spectrum[resolvable] = (
         div_force_spectrum[resolvable] / eigenvalues[resolvable]
     )
-    pressure = np.fft.ifft2(pressure_spectrum).real
-    pressure -= np.mean(pressure)
-    unbalanced_force = force - gradient(pressure)
+    pressure_potential = np.fft.ifft2(pressure_spectrum).real
+    pressure_potential -= np.mean(pressure_potential)
+    density = params.density(order_parameter)
+    pressure = pressure_potential / density
+    if not np.allclose(density, density.flat[0], rtol=0.0, atol=1e-14):
+        # The continuum identity grad(rho*p)=Fcap is not an exact product
+        # rule for the lattice stencil. Refine p by solving the discrete
+        # least-squares problem grad(p)+p*grad(log(rho)) ~= Fcap/rho.
+        grad_log_density = gradient(density) / density[..., None]
+        capillary_acceleration = force / density[..., None]
+
+        def apply_operator(candidate: np.ndarray) -> np.ndarray:
+            return gradient(candidate) + candidate[..., None] * grad_log_density
+
+        def apply_adjoint(vector: np.ndarray) -> np.ndarray:
+            divergence = (
+                gradient(vector[..., 0])[..., 0]
+                + gradient(vector[..., 1])[..., 1]
+            )
+            return -divergence + np.sum(grad_log_density * vector, axis=-1)
+
+        def normal_operator(candidate: np.ndarray) -> np.ndarray:
+            return apply_adjoint(apply_operator(candidate))
+
+        pressure_candidate = pressure.copy()
+        right_hand_side = apply_adjoint(capillary_acceleration)
+        residual = right_hand_side - normal_operator(pressure_candidate)
+        direction = residual.copy()
+        residual_norm_squared = float(np.sum(residual * residual))
+        target_norm = 1e-10 * max(1.0, np.sqrt(residual_norm_squared))
+        for _iteration in range(max(200, 2 * ny * nx)):
+            if np.sqrt(residual_norm_squared) <= target_norm:
+                break
+            applied = normal_operator(direction)
+            denominator = float(np.sum(direction * applied))
+            if denominator <= 0.0:
+                break
+            step_size = residual_norm_squared / denominator
+            pressure_candidate += step_size * direction
+            residual -= step_size * applied
+            next_norm_squared = float(np.sum(residual * residual))
+            if np.sqrt(next_norm_squared) <= target_norm:
+                residual_norm_squared = next_norm_squared
+                break
+            direction = residual + (next_norm_squared / residual_norm_squared) * direction
+            residual_norm_squared = next_norm_squared
+        # Fix the transformed-pressure gauge by requiring mean(rho*p)=0.
+        pressure_candidate -= np.mean(density * pressure_candidate) / density
+        baseline_residual = (
+            capillary_acceleration
+            - gradient(pressure)
+            - pressure[..., None] * grad_log_density
+        )
+        candidate_residual = (
+            capillary_acceleration
+            - gradient(pressure_candidate)
+            - pressure_candidate[..., None] * grad_log_density
+        )
+        if np.max(np.abs(candidate_residual)) < np.max(np.abs(baseline_residual)):
+            pressure = pressure_candidate
+    balanced_force = _hydrodynamic_force(
+        order_parameter,
+        pressure,
+        zeros,
+        mu,
+        params,
+    )
+    unbalanced_force = balanced_force - density[..., None] * gradient(pressure)
     unbalanced_divergence = (
         gradient(unbalanced_force[..., 0])[..., 0]
         + gradient(unbalanced_force[..., 1])[..., 1]
@@ -359,7 +449,12 @@ def capillary_pressure_balance(
 
 
 def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:
-    """Decode phase, pressure, velocity, chemical potential, and force density."""
+    """Decode phase, transformed pressure, velocity, chemical potential, and force.
+
+    The returned pressure is the LB model's transformed ``p=(p_h +
+    kappa*|grad(phi)|^2)/rho``. Use :func:`physical_pressure` for bulk
+    hydrodynamic pressure and Laplace-pressure diagnostics.
+    """
     _validate_state(state)
     phi = np.sum(state.phase, axis=-1)
     if np.min(phi) < -1.0 or np.max(phi) > 1.0:

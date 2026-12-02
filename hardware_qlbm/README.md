@@ -88,8 +88,12 @@ radius-12 drop pressure-balance check on 64², 128², and 256² grids; see
 now passes a bounded 200-step 64² planar slab and one equal-density static
 drop when initialized with capillary-balanced pressure; pressure differs from
 the measured discrete `sigma/R` by 2.81%. A zero-pressure saturated-drop run
-still exceeded 1 after 12 steps, and the kinetic drop has no grid-convergence
-or high-density validation. Separately, a uniform-phase
+still exceeded 1 after 12 steps. Kinetic interface grid convergence is still
+open. Separate static-drop cases
+remain bounded through a resolved density ratio of about 800, but physical
+Laplace-pressure errors reach 9.1% at 100:1 and 13.7% at nominal 833:1; see
+`increment_results/two_phase_lbm_density_ratio/` and reproduce them with
+`python3 two_phase_lbm_density_ratio_validation.py`. Separately, a uniform-phase
 shear wave converges to the analytical Navier--Stokes viscosity limit with
 orders 2.008 and 1.998 on 16², 32², and 64² grids; see
 `increment_results/two_phase_lbm_hydrodynamic/` and reproduce it with

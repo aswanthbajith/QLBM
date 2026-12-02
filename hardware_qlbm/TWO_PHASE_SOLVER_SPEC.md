@@ -108,7 +108,8 @@ rho(phi) = rho_l*(1+phi)/2 + rho_g*(1-phi)/2
 eta(phi) = eta_l*(1+phi)/2 + eta_g*(1-phi)/2
 nu(phi) = eta(phi)/rho(phi)
 phi = sum_i h_i
-p   = cs^2 * sum_i g_i
+p   = cs^2 * sum_i g_i = (p_h + kappa*|grad(phi)|^2)/rho
+p_h = rho*p - kappa*|grad(phi)|^2
 u   = sum_i c_i*g_i + F/(2*rho)
 J   = (rho_l-rho_g)/2 * M*grad(mu)
 ```
@@ -163,8 +164,9 @@ periodic boundaries. The code includes their density-gradient, capillary,
 viscous, and diffusive-momentum force corrections. The published method uses
 MRT relaxation and also adds phase-profile/flux corrections and filtering for
 large density ratios. Those features and their published benchmark validation
-are **not** claimed as implemented here; SRT stability with density contrast
-has not been established.
+are **not** claimed as implemented here. Static equilibrium boundedness is now
+checked through an effective density ratio near 800, but high-contrast Laplace
+pressure accuracy and dynamic-flow stability are not established.
 
 `two_phase_lbm_reference.py` performs collision and pull-streaming with scalar
 loops and an independent D2Q9 stencil. Tests compare all 18 post-step
@@ -176,12 +178,16 @@ resolves an interface, that BGK is stable for developed high-contrast flow, or
 that the continuum NSCH and LBM paths converge to one another.
 
 For capillary-equilibrium initialization, `capillary_pressure_balance(phi,
-params)` computes the least-squares periodic pressure for the resolvable part
-of the D2Q9 gradient stencil. It is restricted to equal phase densities and
-zero body force; checkerboard/Nyquist force modes remain in the reported
-residual. A 64x64 planar slab then remained stationary for 200 steps: the two
-zero crossings did not move, maximum speed was `3.36e-19`, and total phase-mass
-error was `7.11e-15`.
+params)` solves for the transformed pressure potential `q=rho*p`, then returns
+`p=q/rho`. With variable density it refines the pressure using the discrete
+least-squares equation `grad(p)+p*grad(log(rho)) ~= F_capillary/rho`; its
+diagnostics report the remaining force residual. This helper rejects body
+force and does not change the LBM timestep. Checkerboard/Nyquist modes and the
+discrete product-rule residual remain. The physical hydrodynamic pressure for
+bulk Laplace checks is recovered as `p_h=rho*p-kappa*|grad(phi)|^2` by
+`physical_pressure`. A 64x64 planar slab with equal densities remained
+stationary for 200 steps: the two zero crossings did not move, maximum speed
+was `3.36e-19`, and total phase-mass error was `7.11e-15`.
 
 A circular drop with radius 12 and bulk amplitude 0.99 was initialized using
 that pressure field and run for 200 steps at density ratio 1:1, `tau_phase=0.8`,
@@ -196,9 +202,10 @@ spread over steps 50, 100, 150, and 200 was `0.278%`. Evidence is in
 This is one equal-density static case at one lattice resolution. The saturated
 drop started from zero pressure in the earlier exploratory run crossed `phi=1`
 after 12 steps; the pressure-balanced initialization and bulk headroom above
-are material assumptions of this successful case. High-density-ratio
+are material assumptions of this successful case. Dynamic high-density-ratio
 stability, spatial convergence of the kinetic pressure jump, dynamic interfaces,
-wetting, and dam-break behavior remain unvalidated.
+wetting, and dam-break behavior remain unvalidated. The separate static
+density-contrast check below identifies where the pressure accuracy degrades.
 
 ## Kinetic Laplace-pressure radius sweep
 
@@ -217,6 +224,25 @@ The data and radius-specific fields are in
 This is a radius sweep at one lattice spacing, not spatial grid refinement.
 It remains an equal-density equilibrium check and does not establish
 high-density-ratio stability, dynamic interface transport, or wetting.
+
+## Variable-density static-drop check
+
+The same 64x64, radius-12 drop was run for 200 steps at nominal density ratios
+`10:1`, `100:1`, and `1000:1.2` (833.33:1). The bulk dynamic viscosities were
+scaled with density to keep each phase's kinematic viscosity at `0.1`. With
+bulk phase amplitude `0.9999`, the resolved density ratios were approximately
+`9.99`, `99.50`, and `799.65`. All three cases remained bounded, conserved
+phase mass to printed precision, and had maximum speed no greater than
+`1.08e-5`.
+
+Pressure accuracy did not pass the same gate at all ratios. Using the physical
+pressure `p_h`, a discrete planar tension measured at the same phase amplitude,
+and the Laplace estimate `sigma/R`, relative errors were `3.42%`, `9.06%`, and
+`13.67%`. Thus this run verifies bounded static equilibrium at high density
+contrast, while exposing a growing pressure-balance error. It does not validate
+high-density dynamic flow or a pressure-accurate high-contrast interface.
+Raw fields and the case-by-case report are in
+`increment_results/two_phase_lbm_density_ratio/two-phase-lbm-density-ratio-20261202T033711Z/`.
 
 ## Kinetic bulk-flow convergence check
 
@@ -262,10 +288,11 @@ Raw fields and the full report are in
 `increment_results/two_phase_interface/two-phase-interface-20261202T023421Z/`.
 
 This establishes a static interface-force balance for the continuum spectral
-backend at density ratio 1:1. The kinetic D2Q9 backend has a single bounded
-static-drop check at one lattice resolution, but still lacks high-density-ratio
-stability and spatially converged Laplace-pressure evidence. Neither result
-establishes dynamic interface transport, wall wetting, or a dam-break solution.
+backend at density ratio 1:1. The kinetic D2Q9 backend now also has bounded
+static-drop evidence through a resolved density ratio near 800, but pressure
+accuracy degrades at high contrast and no interface grid convergence is shown.
+Neither backend has validated dynamic interface transport, wall wetting, or a
+dam-break solution.
 
 ## Current validation
 
@@ -303,11 +330,12 @@ net internal force.
 These checks establish implementation agreement for the declared discrete
 steps only.
 
-The tests alone do **not** establish high-density-ratio stability,
-contact-angle behavior, dam-break agreement, or physical QPU behavior. The
-three-grid continuum check establishes a static capillary balance; the kinetic
-D2Q9 check establishes one bounded static-drop case at one resolution. Neither
-is a larger-grid dam-break benchmark.
+The focused tests alone do **not** establish dynamic high-density-ratio
+stability, high-contrast Laplace-pressure accuracy, contact-angle behavior,
+dam-break agreement, or physical QPU behavior. The continuum interface check
+establishes static capillary balance under grid refinement; the kinetic
+interface checks remain at one lattice spacing and include a documented
+high-contrast pressure-accuracy failure. Neither is a dam-break benchmark.
 
 ## Quantum and hybrid boundary
 

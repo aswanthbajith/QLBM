@@ -72,14 +72,44 @@ class TestTwoPhaseLBM(unittest.TestCase):
         self.assertLess(diagnostics.max_unbalanced_force_divergence, 2e-14)
         np.testing.assert_allclose(velocity, 0.0, atol=2e-14)
 
-    def test_capillary_pressure_initializer_rejects_nonuniform_density_or_gravity(self):
+    def test_capillary_pressure_initializer_supports_variable_density(self):
+        y, x = np.indices((8, 8), dtype=np.float64)
+        phi = 0.3 + 0.2 * np.cos(2.0 * np.pi * x / 8.0) + 0.1 * np.sin(
+            2.0 * np.pi * (x + y) / 8.0
+        )
+        params = lbm.LBMParameters(rho_liquid=10.0, rho_gas=1.0)
+        pressure, diagnostics = lbm.capillary_pressure_balance(phi, params)
+        state = lbm.initialize(
+            phi,
+            np.zeros(phi.shape + (2,), dtype=np.float64),
+            pressure=pressure,
+            params=params,
+        )
+        density = params.density(phi)
+        _, _, velocity, _, _ = lbm.macros(state, params)
+        self.assertAlmostEqual(float(np.mean(density * pressure)), 0.0, places=14)
+        self.assertTrue(np.isfinite(diagnostics.max_unbalanced_force))
+        np.testing.assert_allclose(velocity, 0.0, atol=2e-14)
+
+    def test_capillary_pressure_initializer_rejects_body_force(self):
         phi = np.zeros((4, 4), dtype=np.float64)
         with self.assertRaises(ValueError):
-            lbm.capillary_pressure_balance(
-                phi, lbm.LBMParameters(rho_liquid=2.0, rho_gas=1.0)
-            )
-        with self.assertRaises(ValueError):
             lbm.capillary_pressure_balance(phi, lbm.LBMParameters(gravity=(0.0, -0.01)))
+
+    def test_physical_pressure_removes_transformed_capillary_pressure(self):
+        y, x = np.indices((8, 8), dtype=np.float64)
+        phi = 0.2 + 0.3 * np.cos(2.0 * np.pi * x / 8.0) * np.sin(
+            2.0 * np.pi * y / 8.0
+        )
+        transformed = np.full(phi.shape, 0.4)
+        params = lbm.LBMParameters(rho_liquid=4.0, rho_gas=1.0)
+        grad_phi = lbm.gradient(phi)
+        expected = params.density(phi) * transformed - params.gradient_energy * np.sum(
+            grad_phi * grad_phi, axis=-1
+        )
+        np.testing.assert_allclose(
+            lbm.physical_pressure(phi, transformed, params), expected, atol=1e-14
+        )
 
     def test_complete_kinetic_step_matches_independent_scalar_reference(self):
         density_pairs = ((1.0, 1.0), (10.0, 1.0), (100.0, 1.0), (1000.0, 1.2))

@@ -1,0 +1,158 @@
+{
+  "generated_at_utc": "2026-12-02T03:38:05.944002+00:00",
+  "status": "static-drop cases were recorded; Laplace-pressure gate failed for density ratio 100, density ratio 833.333",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "stability_gates_passed_for_all_cases": true,
+  "laplace_pressure_failed_nominal_density_ratios": [
+    100.0,
+    833.3333333333334
+  ],
+  "grid": [
+    64,
+    64
+  ],
+  "drop_radius": 12.0,
+  "steps_per_case": 200,
+  "phase_bulk_amplitude": 0.9999,
+  "interface_width_scale": 2.5495097567963922,
+  "free_energy_parameters": {
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325
+  },
+  "density_and_viscosity_pairs": [
+    {
+      "rho_liquid": 10.0,
+      "rho_gas": 1.0,
+      "eta_liquid": 1.0,
+      "eta_gas": 0.1
+    },
+    {
+      "rho_liquid": 100.0,
+      "rho_gas": 1.0,
+      "eta_liquid": 10.0,
+      "eta_gas": 0.1
+    },
+    {
+      "rho_liquid": 1000.0,
+      "rho_gas": 1.2,
+      "eta_liquid": 100.0,
+      "eta_gas": 0.12
+    }
+  ],
+  "cases": [
+    {
+      "nominal_density_ratio": 10.0,
+      "initially_resolved_density_ratio": 9.9943182113156,
+      "final_resolved_density_ratio": 9.994433203731173,
+      "kinematic_viscosity_liquid": 0.1,
+      "kinematic_viscosity_gas": 0.1,
+      "phase_range_initial": [
+        -0.9998999999906364,
+        0.9997368122070708
+      ],
+      "phase_range_final": [
+        -0.9999024799304398,
+        0.9997375919837258
+      ],
+      "steps": 200,
+      "initial_capillary_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 1.9192478281942712e-05,
+        "max_unbalanced_force_divergence": 1.730738367613178e-05,
+        "pressure_mean": -0.00010719767113833268
+      },
+      "maximum_initial_acceleration_residual": 6.707000026358509e-06,
+      "maximum_speed": 1.0759045718343502e-05,
+      "maximum_mach": 1.8635213825127337e-05,
+      "maximum_per_step_phase_mass_error": 9.094947017729282e-13,
+      "total_phase_mass_error": 0.0,
+      "bounded_phase_gate_passed": true,
+      "positive_density_gate_passed": true,
+      "phase_mass_gate_passed": true,
+      "spurious_velocity_gate_passed": true,
+      "final_hydrodynamic_pressure_jump": 0.0013927198111943937,
+      "discrete_planar_sigma_over_radius": 0.0013466142454715356,
+      "relative_laplace_pressure_error": 0.03423813900521575,
+      "laplace_pressure_gate_passed": true
+    },
+    {
+      "nominal_density_ratio": 100.0,
+      "initially_resolved_density_ratio": 99.49447450931281,
+      "final_resolved_density_ratio": 99.50344891957884,
+      "kinematic_viscosity_liquid": 0.1,
+      "kinematic_viscosity_gas": 0.1,
+      "phase_range_initial": [
+        -0.9998999999906364,
+        0.9997368122070708
+      ],
+      "phase_range_final": [
+        -0.9999018162355259,
+        0.9997382882350796
+      ],
+      "steps": 200,
+      "initial_capillary_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.134983156208513e-06,
+        "max_unbalanced_force_divergence": 5.121509976365795e-07,
+        "pressure_mean": -0.00011223714047116125
+      },
+      "maximum_initial_acceleration_residual": 1.5996891286110687e-07,
+      "maximum_speed": 2.924810159050515e-06,
+      "maximum_mach": 5.065919797969101e-06,
+      "maximum_per_step_phase_mass_error": 4.547473508864641e-13,
+      "total_phase_mass_error": 0.0,
+      "bounded_phase_gate_passed": true,
+      "positive_density_gate_passed": true,
+      "phase_mass_gate_passed": true,
+      "spurious_velocity_gate_passed": true,
+      "final_hydrodynamic_pressure_jump": 0.001468609397695167,
+      "discrete_planar_sigma_over_radius": 0.0013466142454715356,
+      "relative_laplace_pressure_error": 0.09059398609058465,
+      "laplace_pressure_gate_passed": false
+    },
+    {
+      "nominal_density_ratio": 833.3333333333334,
+      "initially_resolved_density_ratio": 799.9332450161845,
+      "final_resolved_density_ratio": 799.6549123057162,
+      "kinematic_viscosity_liquid": 0.1,
+      "kinematic_viscosity_gas": 0.1,
+      "phase_range_initial": [
+        -0.9998999999906364,
+        0.9997368122070708
+      ],
+      "phase_range_final": [
+        -0.9998991300517436,
+        0.999735828775968
+      ],
+      "steps": 200,
+      "initial_capillary_balance": {
+        "max_capillary_force": 0.0003482608963575709,
+        "max_unbalanced_force": 5.16184826157175e-06,
+        "max_unbalanced_force_divergence": 5.695694838184985e-07,
+        "pressure_mean": -8.275606442339066e-05
+      },
+      "maximum_initial_acceleration_residual": 1.0774683339544389e-07,
+      "maximum_speed": 2.389771527510518e-06,
+      "maximum_mach": 4.139205704129702e-06,
+      "maximum_per_step_phase_mass_error": 4.547473508864641e-13,
+      "total_phase_mass_error": 0.0,
+      "bounded_phase_gate_passed": true,
+      "positive_density_gate_passed": true,
+      "phase_mass_gate_passed": true,
+      "spurious_velocity_gate_passed": true,
+      "final_hydrodynamic_pressure_jump": 0.0015306383951961715,
+      "discrete_planar_sigma_over_radius": 0.0013466142454715356,
+      "relative_laplace_pressure_error": 0.13665691592338486,
+      "laplace_pressure_gate_passed": false
+    }
+  ],
+  "limitations": [
+    "static equal-radius drops only; no dynamic high-density-ratio benchmark",
+    "one 64x64 lattice spacing; no interface grid convergence",
+    "the 0.9999 phase amplitude gives a resolved density ratio below the nominal material ratio",
+    "single-relaxation-time periodic LBM only; no filtering, wall wetting, or dam-break validation",
+    "pressure initializer balances the resolvable capillary potential and reports its discrete force residual",
+    "no Qiskit execution, noisy simulator, or physical QPU result"
+  ],
+  "raw_arrays": "density_ratio_static_drops.npz"
+}
