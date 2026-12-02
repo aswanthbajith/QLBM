@@ -159,14 +159,15 @@ through the pressure distribution; unlike the continuum reference above, this
 LBM path does not solve a separate pressure Poisson projection.
 
 The kinetic equilibrium/source structure follows the phase-field LBM equations
-in Zhang, Guo, and Li (2019), specialized here to single-relaxation-time and
-periodic boundaries. The code includes their density-gradient, capillary,
-viscous, and diffusive-momentum force corrections. The published method uses
-MRT relaxation and also adds phase-profile/flux corrections and filtering for
-large density ratios. Those features and their published benchmark validation
-are **not** claimed as implemented here. Static equilibrium boundedness is now
-checked through an effective density ratio near 800, but high-contrast Laplace
-pressure accuracy and dynamic-flow stability are not established.
+in [Zhang, Guo, and Li (2019)](https://arxiv.org/abs/1812.02459), specialized
+here to single-relaxation-time and periodic boundaries. The code includes
+density-gradient, capillary, viscous, and diffusive-momentum force corrections.
+The published method uses MRT relaxation and also adds phase-profile/flux
+corrections and filtering for large density ratios. Those features and their
+published benchmark validation are **not** claimed as implemented here. Static
+equilibrium boundedness is checked through an effective density ratio near
+800, but high-contrast Laplace-pressure accuracy and dynamic-flow stability
+are not established.
 
 `two_phase_lbm_reference.py` performs collision and pull-streaming with scalar
 loops and an independent D2Q9 stencil. Tests compare all 18 post-step
@@ -257,7 +258,14 @@ and the Laplace estimate `sigma/R`, relative errors were `3.42%`, `9.06%`, and
 contrast, while exposing a growing pressure-balance error. It does not validate
 high-density dynamic flow or a pressure-accurate high-contrast interface.
 Raw fields and the case-by-case report are in
-`increment_results/two_phase_lbm_density_ratio/two-phase-lbm-density-ratio-20261202T033711Z/`.
+`increment_results/two_phase_lbm_density_ratio/two-phase-lbm-density-ratio-20261202T035319Z/`.
+The report also compares initialized and final pressure jumps. Across 200 steps
+they changed by `0.59%`, `6.92%`, and `11.83%`; the radial-shell mean zero
+crossing shifted by at most `7.2e-5` lattice units, while total phase mass was
+unchanged. This makes resolved radial interface motion an unlikely explanation
+for the pressure drift in these cases, but does not identify which part of the
+discrete force/collision update causes it or prove the full interface shape is
+stationary.
 
 ## Kinetic bulk-flow convergence check
 

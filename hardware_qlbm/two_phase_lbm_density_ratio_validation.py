@@ -50,6 +50,24 @@ def _discrete_planar_tension(params: lbm.LBMParameters) -> float:
     )
 
 
+def _radial_mean_zero_crossing(
+    phi: np.ndarray, radial_distance: np.ndarray
+) -> float:
+    """Estimate the radius where the integer-shell mean of phi crosses zero."""
+    shell = np.floor(radial_distance).astype(np.int64)
+    means = np.asarray(
+        [np.mean(phi[shell == radius]) for radius in range(int(np.max(shell)))],
+        dtype=np.float64,
+    )
+    crossings = np.flatnonzero((means[:-1] >= 0.0) & (means[1:] < 0.0))
+    if crossings.size != 1:
+        raise AssertionError(
+            f"expected one radial-mean interface crossing, found {crossings.size}"
+        )
+    inner = int(crossings[0])
+    return float(inner + means[inner] / (means[inner] - means[inner + 1]))
+
+
 def run(output: Path) -> dict[str, object]:
     if output.exists():
         raise FileExistsError(f"refusing to overwrite existing output: {output}")
@@ -86,11 +104,16 @@ def run(output: Path) -> dict[str, object]:
         max_initial_acceleration_residual = float(
             np.max(np.abs(initial_acceleration_residual))
         )
-        if float(np.max(np.abs(u0))) > 2e-13:
-            raise AssertionError("pressure-balanced initialization did not start at rest")
-
         inside = radial_distance < DROP_RADIUS - 3.0 * interface_scale
         outside = radial_distance > DROP_RADIUS + 3.0 * interface_scale
+        initial_physical_pressure = lbm.physical_pressure(phi0, p0, params)
+        initial_pressure_jump = float(
+            np.mean(initial_physical_pressure[inside])
+            - np.mean(initial_physical_pressure[outside])
+        )
+        initial_crossing = _radial_mean_zero_crossing(phi0, radial_distance)
+        if float(np.max(np.abs(u0))) > 2e-13:
+            raise AssertionError("pressure-balanced initialization did not start at rest")
         max_speed = 0.0
         max_mach = 0.0
         max_phase_mass_error = 0.0
@@ -117,6 +140,7 @@ def run(output: Path) -> dict[str, object]:
             np.mean(pressure_hydro_final[inside])
             - np.mean(pressure_hydro_final[outside])
         )
+        final_crossing = _radial_mean_zero_crossing(phi_final, radial_distance)
         sigma = _discrete_planar_tension(params)
         laplace_pressure = sigma / DROP_RADIUS
         relative_laplace_error = abs(pressure_jump - laplace_pressure) / laplace_pressure
@@ -160,6 +184,14 @@ def run(output: Path) -> dict[str, object]:
                 "phase_mass_gate_passed": mass_conserved,
                 "spurious_velocity_gate_passed": low_spurious_velocity,
                 "final_hydrodynamic_pressure_jump": pressure_jump,
+                "initial_hydrodynamic_pressure_jump": initial_pressure_jump,
+                "hydrodynamic_pressure_jump_change": pressure_jump - initial_pressure_jump,
+                "relative_pressure_jump_change_from_initial": (
+                    pressure_jump - initial_pressure_jump
+                ) / abs(initial_pressure_jump),
+                "initial_radial_mean_zero_crossing": initial_crossing,
+                "final_radial_mean_zero_crossing": final_crossing,
+                "radial_mean_zero_crossing_shift": final_crossing - initial_crossing,
                 "discrete_planar_sigma_over_radius": laplace_pressure,
                 "relative_laplace_pressure_error": relative_laplace_error,
                 "laplace_pressure_gate_passed": relative_laplace_error <= 0.05,
@@ -170,6 +202,7 @@ def run(output: Path) -> dict[str, object]:
                 f"phi_initial_{density_label}": phi_initial,
                 f"transformed_pressure_initial_{density_label}": pressure_initial,
                 f"phi_final_{density_label}": phi_final,
+                f"hydrodynamic_pressure_initial_{density_label}": initial_physical_pressure,
                 f"hydrodynamic_pressure_final_{density_label}": pressure_hydro_final,
                 f"transformed_pressure_final_{density_label}": transformed_pressure,
                 f"velocity_final_{density_label}": velocity_final,
@@ -224,6 +257,7 @@ def run(output: Path) -> dict[str, object]:
             "single-relaxation-time periodic LBM only; no filtering, wall wetting, or dam-break validation",
             "pressure initializer balances the resolvable capillary potential and reports its discrete force residual",
             "no Qiskit execution, noisy simulator, or physical QPU result",
+            "radial interface-location diagnostic uses an integer-shell mean and linear zero-crossing interpolation",
         ],
         "raw_arrays": "density_ratio_static_drops.npz",
     }
@@ -236,8 +270,9 @@ def run(output: Path) -> dict[str, object]:
         "Three periodic static drops use nominal material density ratios 10, 100, "
         "and 833.33. Each starts from the least-squares capillary-pressure field "
         "and is evolved for 200 SRT-LBM steps. The report retains the resolved "
-        "density ratio from the finite bulk amplitude, the physical hydrodynamic "
-        "pressure jump, phase/mass bounds, and the initial pressure-balance residual. "
+        "density ratio from the finite bulk amplitude, initial and final physical "
+        "hydrodynamic pressure jumps, an integer-shell radial-mean interface "
+        "location, phase/mass bounds, and the initial pressure-balance residual. "
         "This checks one static equilibrium, not high-density dynamic-flow stability "
         "or grid convergence.\n",
         encoding="utf-8",
