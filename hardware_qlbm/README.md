@@ -1,6 +1,6 @@
 # Hardware-oriented two-phase QLBM — independent research prototype
 
-This standalone prototype does not modify or depend on the original QLBM or prior approaches. It is not a finished production two-phase solver. All bundled numeric data are from a local NumPy quantum gate/density-matrix simulator; no QPU job has been submitted. Qiskit was unavailable in the build environment and the package could not be installed there, so the Qiskit adapter is syntax checked but not SDK-tested or hardware-transpiled.
+This standalone prototype does not modify or depend on the original QLBM or prior approaches. It is not a finished production two-phase solver. Most bundled numeric data are from local NumPy quantum gate/density-matrix and classical-fluid simulations; no QPU job has been submitted. An optional isolated environment has Qiskit 2.6.2 and compiles one known-state signed two-distribution streaming case to a generic basis. No backend target, hardware routing, noisy simulation, or physical execution has been used.
 
 ## Run locally
 
@@ -30,7 +30,7 @@ Generic state preparation uses a binary tree of multi-controlled Ry gates (233�
 
 The 1 December 2026 local addition factors the full-link wall permutation into 42 logical gates with four clean work qubits. It matches all 512 system basis states, preserves invalid codes, and returns the work qubits to zero on complex superpositions. The recovered transposition circuit uses 378 logical gates and no work qubits. Both use multi-controlled logical X operations; native gate counts and routing costs have not been measured because Qiskit and a backend are unavailable. D1Q3 periodic streaming remains the four-gate, four-layer circuit.
 
-The exact comparison, 17-qubit one-step resource accounting, and limitations are in [`STREAMING_OPTIMIZATION.md`](STREAMING_OPTIMIZATION.md). New 12-step fields and visualizations are saved under `increment_results/stream_optimized/`; the recovered ZIP outputs at their original paths are preserved.
+The exact comparison, 17-qubit one-step resource accounting, and limitations are in [`STREAMING_OPTIMIZATION.md`](STREAMING_OPTIMIZATION.md). New 12-step fields and visualizations are saved under `increment_results/stream_optimized/`; the recovered ZIP outputs at their original paths are preserved. Qiskit generic-basis compilation now exists for a separate signed two-distribution 4x4 streaming case; the recovered wall-streaming circuit still has no target-aware routing or native-device estimate.
 
 Run `python3 collision_increment.py` for the 128-case D1Q3 reference study; its current outputs go to `increment_results/collision_verified/`. Run `python3 dam_increment.py` and the export command in `STREAMING_OPTIMIZATION.md` for the 12-step factored full-link run. The milestone status and probability-versus-physical-mass accounting are summarized in [`RESEARCH_STATUS.md`](RESEARCH_STATUS.md).
 
@@ -82,13 +82,33 @@ density/viscosity corrections, and periodic streaming. Its four density-ratio
 checks cover only one 4×4 step on a smooth weak-composition field; they do not
 establish high-contrast stability. Separate direct-DFT and scalar-loop
 references cross-check the two implementations on the existing 4×4 gate.
+The continuum model additionally passes a static planar-interface check and a
+radius-12 drop pressure-balance check on 64², 128², and 256² grids; see
+`increment_results/two_phase_interface/`. The separate D2Q9 population LBM
+now passes a bounded 200-step 64² planar slab and one equal-density static
+drop when initialized with capillary-balanced pressure; pressure differs from
+the measured discrete `sigma/R` by 2.81%. A zero-pressure saturated-drop run
+still exceeded 1 after 12 steps, and the kinetic drop has no grid-convergence
+or high-density validation. Separately, a uniform-phase
+shear wave converges to the analytical Navier--Stokes viscosity limit with
+orders 2.008 and 1.998 on 16², 32², and 64² grids; see
+`increment_results/two_phase_lbm_hydrodynamic/` and reproduce it with
+`python3 two_phase_lbm_hydrodynamic_validation.py`.
 
 This is the first classical kinetic milestone for new QLBM development. An
 ideal logical hybrid step now separates classical collision, direct ideal
 statevector loading, logical streaming, and exact decode; it matches the
-classical kinetic step and scalar reference on the 4×4 case. There is still no
-executable Qiskit circuit, measurement-driven feedback, wall/wetting boundary,
-resolved interface benchmark, or physical QPU result. The previous D1Q3 and
+classical kinetic step and scalar reference on the 4×4 case. Qiskit 2.6.2 has
+also compiled preparation plus logical streaming for one known post-collision
+state: the factorized circuit uses 1,084 generic CX gates, with 76 CX beyond
+separate preparation. A ten-step finite-shot Statevector experiment also feeds
+8,192-shot counts back into each next classical timestep; it restores global
+phase mass and flow moments, while maximum order-parameter error reaches 0.055
+against the deterministic run. This remains ideal simulator sampling of one
+4×4 case. The shear-wave result validates bulk viscosity only; it does not
+validate interface dynamics. Wall/wetting, spatial convergence of the kinetic
+drop, high-density stability, dynamic-interface validation, noisy-device
+simulation, and physical QPU results remain open. The previous D1Q3 and
 reduced D2Q9 quantum artifacts remain separate experiments.
 
 ## Signed two-distribution logical periodic streaming
@@ -107,9 +127,23 @@ logical counts, not device costs. Run
 an ideal seeded 8,192-shot sample. `logical_hybrid_step_exact` additionally
 compares a complete classical-collision/logical-streaming/exact-decode step to
 the vectorized kinetic solver and independent scalar reference. This is a
-NumPy logical-gate simulation, not Qiskit transpilation, native-device
-synthesis, noisy simulation, or QPU execution. Quantum state preparation and
-measurement-driven feedback remain unimplemented for this encoding.
+NumPy logical-gate simulation. A separate Qiskit script compiles one known
+post-collision state and checks its generic-basis measurement probabilities:
+
+```sh
+/home/aswa/.venvs/qlbm-quantum-20261201/bin/python two_phase_qiskit_streaming_compile.py
+```
+
+Its 6,034-gate / 1,084-CX result omits target topology, routing, noise, and
+finite-shot feedback. Generic costs are not hardware costs; state preparation
+is specific to this classically known field. Reproduce the ideal simulator
+feedback loop with:
+
+```sh
+/home/aswa/.venvs/qlbm-quantum-20261201/bin/python two_phase_qiskit_hybrid_validation.py --shots 8192 --steps 10
+```
+
+This is not a physical measurement, noisy run, or complete hardware result.
 
 ## References
 

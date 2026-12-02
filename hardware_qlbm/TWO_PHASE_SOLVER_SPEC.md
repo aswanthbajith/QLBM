@@ -175,9 +175,83 @@ intentionally limited to 16 cells. This is not evidence that the 4x4 grid
 resolves an interface, that BGK is stable for developed high-contrast flow, or
 that the continuum NSCH and LBM paths converge to one another.
 
+For capillary-equilibrium initialization, `capillary_pressure_balance(phi,
+params)` computes the least-squares periodic pressure for the resolvable part
+of the D2Q9 gradient stencil. It is restricted to equal phase densities and
+zero body force; checkerboard/Nyquist force modes remain in the reported
+residual. A 64x64 planar slab then remained stationary for 200 steps: the two
+zero crossings did not move, maximum speed was `3.36e-19`, and total phase-mass
+error was `7.11e-15`.
+
+A circular drop with radius 12 and bulk amplitude 0.99 was initialized using
+that pressure field and run for 200 steps at density ratio 1:1, `tau_phase=0.8`,
+and the parameters saved in the validation report. It remained inside
+`[-1,1]`, with total phase-mass error `-4.55e-13`, maximum Mach `8.25e-5`, and
+maximum speed `4.76e-5`. The final pressure jump was `0.00135715`; the
+single-interface mechanical tension measured with the same D2Q9 gradient
+stencil gives `sigma/R=0.00132008`, a `2.81%` difference. The pressure jump
+spread over steps 50, 100, 150, and 200 was `0.278%`. Evidence is in
+`increment_results/two_phase_lbm_interface/two-phase-lbm-interface-20261202T025841Z/`.
+
+This is one equal-density static case at one lattice resolution. The saturated
+drop started from zero pressure in the earlier exploratory run crossed `phi=1`
+after 12 steps; the pressure-balanced initialization and bulk headroom above
+are material assumptions of this successful case. High-density-ratio
+stability, spatial convergence of the kinetic pressure jump, dynamic interfaces,
+wetting, and dam-break behavior remain unvalidated.
+
+## Kinetic bulk-flow convergence check
+
+The D2Q9 backend also passes a periodic shear-wave viscosity check in the
+uniform-composition limit. The experiment uses a unit-square domain with
+`dx=1/N` and diffusive scaling `dt=dx^2`, equal phase densities, constant
+`phi=0.25`, and lattice kinematic viscosity `nu=0.1` (`tau_flow=0.8`). It
+projects the simulated velocity onto the initial sinusoidal shear mode and
+compares its decay with the independent incompressible Navier--Stokes solution
+`U(t)=U(0)*exp(-nu*(2*pi)^2*t)`. At physical time approximately `0.1`, the
+relative amplitude errors for `N=16,32,64` are `1.152e-2`, `2.865e-3`, and
+`7.172e-4`; the observed spatial orders are `2.008` and `1.998`. Phase and
+mixture mass remain conserved, and the maximum Mach number is below `5.28e-4`.
+Raw fields and the report are in
+`increment_results/two_phase_lbm_hydrodynamic/two-phase-lbm-shear-20261202T030956Z/`.
+
+This verifies the bulk shear-viscosity limit under refinement. It does not
+validate variable-density interface dynamics, kinetic Laplace-pressure
+convergence, wetting, a dam-break, or quantum execution.
+
+## Resolved continuum interface check
+
+The continuum spectral backend now has a separate planar-interface and static
+drop validation. For bulk coefficient `A=0.01` and gradient coefficient
+`kappa=0.0325`, the equilibrium tanh scale is
+`xi=sqrt(2*kappa/A)=2.54951`, and the planar surface tension is
+`sigma=(2*sqrt(2)/3)*sqrt(A*kappa)=0.0169967`. A periodic 64x64 planar slab
+advanced one complete step with unchanged zero crossings, zero velocity and
+divergence, and phase-mass error `3.55e-15`; the largest phase-field change
+was `1.89e-9`.
+
+A circular drop with radius 12 in a fixed physical 64x64 domain was repeated
+at `dx=1`, `0.5`, and `0.25` (64x64, 128x128, and 256x256 grids). The measured
+pressure jumps were `0.0014382243`, `0.0014382034`, and `0.0014382043`; their
+relative spread was `1.46e-5`. The sharp-interface estimate `sigma/R` is
+`0.0014163943`. Since the interface is diffuse and the drop is finite, the
+appropriate direct comparison is the independent radial Korteweg-stress
+integral `kappa*integral((dphi/dr)^2/r dr)` for the initialized tanh profile,
+`0.0014382308`. The three-grid pressure errors against that reference are at
+most `1.91e-5`; maximum projected speed is at most `1.35e-9`. Each grid also
+conserves phase mass and meets the reported pressure-projection residual.
+Raw fields and the full report are in
+`increment_results/two_phase_interface/two-phase-interface-20261202T023421Z/`.
+
+This establishes a static interface-force balance for the continuum spectral
+backend at density ratio 1:1. The kinetic D2Q9 backend has a single bounded
+static-drop check at one lattice resolution, but still lacks high-density-ratio
+stability and spatially converged Laplace-pressure evidence. Neither result
+establishes dynamic interface transport, wall wetting, or a dam-break solution.
+
 ## Current validation
 
-The focused tests run only on 4x4 arrays. They check the variable-density
+The focused implementation tests run on 4x4 arrays. They check the variable-density
 continuum step against the direct-DFT/dense-solve oracle and the two-distribution
 LBM step against the scalar-loop collision/pull-stream reference. They also
 check equilibrium/source moment identities, uniform stationarity,
@@ -188,34 +262,41 @@ variational derivative of its discrete free energy, that the scalar DFT oracle
 gives the same energy, and that zero-velocity Cahn--Hilliard evolution follows
 the predicted free-energy dissipation identity. These validate the discrete
 thermodynamic equations on smooth small-grid fields; they do not validate a
-resolved interface. Run them from
+resolved interface in the kinetic backend. The continuum interface evidence is
+described in the preceding section. Run them from
 `hardware_qlbm` with
-`python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py -v`.
-Run the signed logical streaming checks separately with
-`python3 -m unittest test_two_phase_quantum_streaming.py -v`, and regenerate its
-ideal signed-population sample with
-`python3 two_phase_quantum_streaming_validation.py`.
-The scripts `two_phase_solver_validation.py` and
-`two_phase_lbm_validation.py` write compared fields and reports to new
-timestamped directories under their respective `increment_results/` folders.
+`python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py test_two_phase_interface.py test_two_phase_hybrid_sampling.py test_two_phase_quantum_streaming.py -v`.
+Run the resolved-interface workflows with
+`python3 two_phase_interface_validation.py` and
+`python3 two_phase_lbm_interface_validation.py` to reproduce the continuum and
+kinetic interface runs. Run `python3 two_phase_lbm_hydrodynamic_validation.py`
+for the kinetic shear-wave convergence check. The scripts
+`two_phase_solver_validation.py`,
+`two_phase_lbm_validation.py`, and `two_phase_quantum_streaming_validation.py`
+write fields and reports to new timestamped directories under
+`increment_results/`. The optional Qiskit environment runs
+`two_phase_qiskit_streaming_compile.py` and
+`two_phase_qiskit_hybrid_validation.py` for generic-basis compilation and
+ideal finite-shot feedback.
 The continuum report also checks the total periodic momentum budget against
 the integrated body-force impulse, in addition to the capillary stress's zero
 net internal force.
 These checks establish implementation agreement for the declared discrete
 steps only.
 
-They do **not** establish resolved interface width, stationary planar-interface
-behavior, spurious-current level, Laplace pressure, contact-angle behavior,
-high-density-ratio stability, dam-break agreement, grid convergence, or
-physical QPU behavior. Per the existing 4x4 research gate, this implementation
-must not be benchmarked on a larger fluid grid until the small-domain acceptance
-criteria are met or the user changes that constraint.
+The tests alone do **not** establish high-density-ratio stability,
+contact-angle behavior, dam-break agreement, or physical QPU behavior. The
+three-grid continuum check establishes a static capillary balance; the kinetic
+D2Q9 check establishes one bounded static-drop case at one resolution. Neither
+is a larger-grid dam-break benchmark.
 
 ## Quantum and hybrid boundary
 
 The new D2Q9 kinetic equations and classical collision/streaming step exist.
-There is an ideal logical hybrid timestep, but not an executable Qiskit circuit
-or measurement-driven hybrid run.
+An ideal finite-shot Qiskit Statevector loop now feeds measured counts through
+ten classical feedback steps, and one known post-collision state has a generic
+Qiskit preparation/streaming compilation. This is simulator sampling, not
+physical device execution.
 The current D1Q3 collision and reduced D2Q9 streaming experiments remain
 separate and are not silently reused as a full NSCH circuit. In particular,
 both new population distributions can be signed, unlike the existing
@@ -234,18 +315,30 @@ the same 4x4 shifts; both maps pass the same exhaustive checks. This is a
 logical gate-count comparison only, not a native-cost comparison. An
 independent coordinate reference checks all 1024 basis labels, inverse
 streaming, four periodic steps, complex superpositions, and exact
-signed-population decoding.
-The 448 unused direction labels receive a reversible extension but are not
-populated by the encoder. These logical gates have not been decomposed into
-Qiskit or synthesized against device connectivity.
+signed-population decoding. The 448 unused direction labels receive a
+reversible extension but are not populated by the encoder.
+
+For one 4x4 post-collision field, Qiskit 2.6.2 compiles the known-state
+preparation plus factorized streaming to 6,034 generic-basis gates, including
+1,084 CX gates; the separate preparation has 1,008 CX, so the streaming
+increment is 76 CX. The direct direction-index baseline uses 7,380 gates / 1,550
+CX, with a 576-CX streaming increment. Logical and transpiled
+computational-basis probabilities agree with the NumPy reference within
+`1.55e-10`. Relative amplitudes are not compared because the operation after
+preparation is a basis permutation followed by measurement. This is a
+classically known `StatePreparation` example, not general data loading. No
+backend target, coupling map, routing, noise, or QPU was used; see
+`increment_results/two_phase_qiskit_streaming/qiskit-two-phase-streaming-20261202T023900Z/`.
 
 `logical_hybrid_step_exact` connects the LBM stages: classical BGK collision
 and force evaluation, direct NumPy amplitude loading, logical periodic
 streaming, and exact probability/sign/L1 decoding. On the saved 4x4 case its
 phase output agrees with the vectorized classical step within `2.78e-17` and
-the independent scalar reference within `8.33e-17`. State preparation is not
-compiled, exact probabilities stand in for measurement, and finite-shot counts
-are not fed back into a following timestep.
+the independent scalar reference within `8.33e-17`. This NumPy logical seam
+uses exact probabilities in place of measurement, and it does not feed
+finite-shot counts into a following timestep. The separate
+`two_phase_qiskit_hybrid.py` simulator loop does use ideal sampled counts as the
+next timestep's input.
 
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a
@@ -259,9 +352,11 @@ classical-update/prepare, quantum-stream, measure, classical-reconstruct loop.
 For `Nx×Ny`, a basis-label encoding with one sign bit would need at least
 `ceil(log2(Nx))+ceil(log2(Ny))+4+1+1` system qubits. The 4×4 case therefore
 has a 10-qubit label register for 288 signed population values (576 possible
-sign-labeled basis states, with unused direction codes). State preparation,
-collision gates, measurement/readout overhead, routing, readout error, and
-classical wall-clock costs have not been measured. Reconstructing every small
+sign-labeled basis states, with unused direction codes). Generic-basis
+state-preparation and streaming counts have been measured for one known field,
+but general state-loading cost, collision gates, measurement/readout overhead,
+routing, readout error, and classical wall-clock costs have not been measured.
+Reconstructing every small
 population from finite shots is governed by its probability under the common
 L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate
 sampling cost. The 8192-shot example in
@@ -270,8 +365,9 @@ sample, not a noise or hardware result. In the 4x4 logical comparison, the
 factorized direction code reduces the controlled-X operation count from 24 to
 8 and maximum control count from five to three. The existing 9-qubit
 single-distribution D2Q9 streaming result is not the circuit for this
-two-distribution signed state. No QPU job, measurement-driven timestep, or
-quantum advantage is claimed.
+two-distribution signed state. The ten-step measured-count feedback loop uses
+ideal Qiskit Statevector sampling only. No physical QPU job, noisy-hardware
+result, or quantum advantage is claimed.
 
 ## Primary model source
 

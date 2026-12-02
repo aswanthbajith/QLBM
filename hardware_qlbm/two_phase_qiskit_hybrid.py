@@ -1,0 +1,182 @@
+"""Ideal finite-shot Qiskit hybrid step for the signed two-distribution LBM.
+
+Classical collision and force evaluation produce the state-preparation input.
+Qiskit's Statevector simulator applies the known-state preparation and logical
+periodic streaming, then samples computational-basis outcomes. The sampled
+populations are decoded and corrected only for global conserved moments before
+they feed a later classical timestep. This is a simulator workflow, not QPU
+execution or a claim of quantum advantage.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+import two_phase_lbm as lbm
+import two_phase_quantum_streaming as transport
+
+
+@dataclass(frozen=True)
+class SampledHybridStep:
+    state: lbm.LBMState
+    diagnostics: lbm.LBMDiagnostics
+    counts: np.ndarray
+    report: dict[str, object]
+
+
+def reconcile_global_moments(
+    flow: np.ndarray,
+    phase: np.ndarray,
+    *,
+    target_phase_mass: float,
+    target_flow_population_sum: float,
+    target_flow_momentum: np.ndarray,
+) -> tuple[np.ndarray, np.ndarray, dict[str, object]]:
+    """Apply uniform zero-mode corrections to shot-decoded signed populations.
+
+    Phase mass, the zeroth flow-distribution moment, and total flow momentum
+    are conserved by local collision plus periodic streaming. Sampling changes
+    these global moments, so their known post-collision values are restored
+    classically. The phase correction changes only the uniform mode; the flow
+    momentum correction uses the D2Q9 isotropic second moment. No clipping or
+    local rescaling is performed.
+    """
+    corrected_flow = np.asarray(flow, dtype=np.float64).copy()
+    corrected_phase = np.asarray(phase, dtype=np.float64).copy()
+    target_momentum = np.asarray(target_flow_momentum, dtype=np.float64)
+    if corrected_flow.shape != (4, 4, 9) or corrected_phase.shape != (4, 4, 9):
+        raise ValueError("flow and phase must both have shape (4, 4, 9)")
+    if target_momentum.shape != (2,) or not np.isfinite(target_momentum).all():
+        raise ValueError("target flow momentum must contain two finite components")
+    if not (
+        np.isfinite(corrected_flow).all()
+        and np.isfinite(corrected_phase).all()
+        and np.isfinite(target_phase_mass)
+        and np.isfinite(target_flow_population_sum)
+    ):
+        raise ValueError("sampled populations and target moments must be finite")
+
+    cell_count = int(np.prod(corrected_phase.shape[:2]))
+    raw_phase_mass = float(np.sum(corrected_phase))
+    raw_flow_sum = float(np.sum(corrected_flow))
+    raw_flow_momentum = np.sum(
+        np.einsum("...i,id->...d", corrected_flow, lbm.C), axis=(0, 1)
+    )
+
+    phase_mass_correction = float(target_phase_mass - raw_phase_mass)
+    flow_sum_correction = float(target_flow_population_sum - raw_flow_sum)
+    momentum_correction = target_momentum - raw_flow_momentum
+
+    # A rest-population zero-mode shift changes the zeroth moment only.
+    corrected_phase[..., 0] += phase_mass_correction / cell_count
+    corrected_flow[..., 0] += flow_sum_correction / cell_count
+
+    # D2Q9 gives sum_i w_i c_i c_i^T = cs^2 I and sum_i w_i c_i = 0.
+    momentum_per_cell = momentum_correction / cell_count
+    corrected_flow += (
+        lbm.W
+        * np.einsum("id,d->i", lbm.C, momentum_per_cell)[None, None, :]
+        / lbm.CS2
+    )
+
+    final_phase_mass = float(np.sum(corrected_phase))
+    final_flow_sum = float(np.sum(corrected_flow))
+    final_flow_momentum = np.sum(
+        np.einsum("...i,id->...d", corrected_flow, lbm.C), axis=(0, 1)
+    )
+    residual = max(
+        abs(final_phase_mass - target_phase_mass),
+        abs(final_flow_sum - target_flow_population_sum),
+        float(np.max(np.abs(final_flow_momentum - target_momentum))),
+    )
+    if residual > 2e-12 * max(
+        1.0,
+        abs(target_phase_mass),
+        abs(target_flow_population_sum),
+        float(np.max(np.abs(target_momentum))),
+    ):
+        raise ArithmeticError(f"shot reconstruction failed global-moment correction: {residual:.3e}")
+
+    report: dict[str, object] = {
+        "target_phase_mass": float(target_phase_mass),
+        "raw_sampled_phase_mass": raw_phase_mass,
+        "phase_mass_correction": phase_mass_correction,
+        "target_flow_population_sum": float(target_flow_population_sum),
+        "raw_sampled_flow_population_sum": raw_flow_sum,
+        "flow_population_sum_correction": flow_sum_correction,
+        "target_flow_momentum": target_momentum.tolist(),
+        "raw_sampled_flow_momentum": raw_flow_momentum.tolist(),
+        "flow_momentum_correction": momentum_correction.tolist(),
+        "final_max_global_moment_residual": residual,
+    }
+    return corrected_flow, corrected_phase, report
+
+
+def sampled_logical_step(
+    state: lbm.LBMState,
+    params: lbm.LBMParameters,
+    *,
+    shots: int,
+    seed: int,
+) -> SampledHybridStep:
+    """Run one ideal finite-shot Qiskit simulation and classical feedback step."""
+    if shots <= 0:
+        raise ValueError("shots must be positive")
+    try:
+        from qiskit.quantum_info import Statevector
+    except ImportError as error:
+        raise RuntimeError(
+            "use the optional interpreter documented in QPU_SDK_SETUP.md"
+        ) from error
+
+    # Local import keeps all Qiskit dependencies optional for the classical LBM.
+    from two_phase_qiskit_streaming_compile import build_circuit
+
+    collided, phi_before, density_before = lbm._collide_state(state, params)
+    target_phase_mass = float(np.sum(phi_before))
+    target_flow_sum = float(np.sum(collided.flow))
+    target_flow_momentum = np.sum(
+        np.einsum("...i,id->...d", collided.flow, lbm.C), axis=(0, 1)
+    )
+    amplitudes, normalization = transport.encode_signed_populations(
+        collided.flow, collided.phase
+    )
+    circuit = build_circuit(amplitudes, transport.periodic_streaming_gates())
+    statevector = Statevector.from_instruction(circuit)
+    statevector.seed(int(seed))
+    raw_counts = statevector.sample_counts(shots=int(shots))
+
+    counts = np.zeros(transport.STATE_DIMENSION, dtype=np.int64)
+    for bitstring, count in raw_counts.items():
+        # Qiskit displays q_(n-1)...q_0, so base-2 parsing recovers the
+        # repository's little-endian integer label (q0 is its least-significant bit).
+        counts[int(str(bitstring).replace(" ", ""), 2)] += int(count)
+    if int(np.sum(counts)) != shots:
+        raise ArithmeticError("Qiskit simulator returned the wrong shot total")
+
+    sampled_flow, sampled_phase = transport.decode_signed_probabilities(
+        counts / float(shots), normalization
+    )
+    flow, phase, moment_report = reconcile_global_moments(
+        sampled_flow,
+        sampled_phase,
+        target_phase_mass=target_phase_mass,
+        target_flow_population_sum=target_flow_sum,
+        target_flow_momentum=target_flow_momentum,
+    )
+    result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
+    diagnostics = lbm._step_diagnostics(phi_before, density_before, result, params)
+    report: dict[str, object] = {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": int(shots),
+        "seed": int(seed),
+        "qubits": transport.N_QUBITS,
+        "classical_measurement_bits_per_shot": transport.N_QUBITS,
+        "l1_population_normalization": normalization,
+        "moment_reconciliation": moment_report,
+        "diagnostics": diagnostics.__dict__,
+        "phase_range_after": [diagnostics.min_phi, diagnostics.max_phi],
+        "finite_shot_counts_fed_into_next_classical_timestep": True,
+    }
+    return SampledHybridStep(result, diagnostics, counts, report)

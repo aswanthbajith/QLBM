@@ -1,0 +1,3 @@
+# 64x64 bounded D2Q9 static-drop check
+
+The report records a 200-step periodic two-distribution SRT LBM static drop. The initial pressure comes from `capillary_pressure_balance`, which solves the resolvable part of the D2Q9 discrete pressure-gradient equation and reports force in its discrete nullspace. Phase values are not clipped. The observed drop pressure is compared with `sigma/R` using the mechanical surface tension measured from the same D2Q9 planar gradient stencil. This is one equal-density, one-resolution static case; it is not a converged high-contrast, wetting, dam-break, or QPU validation.

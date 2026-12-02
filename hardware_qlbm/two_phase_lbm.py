@@ -108,6 +108,14 @@ class LBMDiagnostics:
     max_phi: float
 
 
+@dataclass(frozen=True)
+class CapillaryPressureDiagnostics:
+    max_capillary_force: float
+    max_unbalanced_force: float
+    max_unbalanced_force_divergence: float
+    pressure_mean: float
+
+
 def _validate_state(state: LBMState) -> tuple[int, int]:
     flow = np.asarray(state.flow, dtype=np.float64)
     phase = np.asarray(state.phase, dtype=np.float64)
@@ -274,6 +282,80 @@ def _hydrodynamic_force(
         + diffusion_momentum_force
         + body_force
     )
+
+
+def capillary_pressure_balance(
+    phi: np.ndarray,
+    params: LBMParameters,
+) -> tuple[np.ndarray, CapillaryPressureDiagnostics]:
+    """Find the periodic pressure that balances the resolvable capillary force.
+
+    This is an initialization helper for zero-velocity static-drop studies,
+    restricted to equal phase densities and zero body acceleration. It solves
+    the least-squares periodic equation ``div(grad(p)) = div(F_capillary)``
+    using the exact Fourier symbol of this module's D2Q9 gradient stencil.
+    Checkerboard/Nyquist null modes are left in the reported force residual;
+    they are not divided by numerically tiny eigenvalues. The helper does not
+    change the evolution equations or claim that arbitrary curved interfaces
+    are exact equilibria.
+    """
+    order_parameter = np.asarray(phi, dtype=np.float64)
+    if order_parameter.ndim != 2 or min(order_parameter.shape) < 4:
+        raise ValueError("phi must be a two-dimensional periodic grid of at least 4x4")
+    if not np.isfinite(order_parameter).all() or np.min(order_parameter) < -1.0 or np.max(order_parameter) > 1.0:
+        raise ValueError("phi must be finite and lie in [-1, 1]")
+    if not np.isclose(params.rho_liquid, params.rho_gas, rtol=0.0, atol=1e-14):
+        raise ValueError("capillary pressure balance requires equal phase densities")
+    if not np.allclose(params.gravity, (0.0, 0.0), rtol=0.0, atol=1e-14):
+        raise ValueError("periodic capillary pressure balance requires zero body acceleration")
+
+    zeros = np.zeros(order_parameter.shape + (2,), dtype=np.float64)
+    mu = chemical_potential(order_parameter, params)
+    force = _hydrodynamic_force(
+        order_parameter,
+        np.zeros_like(order_parameter),
+        zeros,
+        mu,
+        params,
+    )
+    ny, nx = order_parameter.shape
+    kx_values = 2.0 * np.pi * np.fft.fftfreq(nx)
+    ky_values = 2.0 * np.pi * np.fft.fftfreq(ny)
+    kx, ky = np.meshgrid(kx_values, ky_values)
+    symbol_x = np.zeros(order_parameter.shape, dtype=np.float64)
+    symbol_y = np.zeros(order_parameter.shape, dtype=np.float64)
+    for direction in range(1, 9):
+        phase = kx * C[direction, 0] + ky * C[direction, 1]
+        symbol_x += W[direction] * C[direction, 0] * np.sin(phase) / CS2
+        symbol_y += W[direction] * C[direction, 1] * np.sin(phase) / CS2
+    # These are exact nulls of the integer-lattice central-gradient stencil;
+    # floating sin(pi) residuals must not become huge pressure modes.
+    symbol_x[np.abs(symbol_x) < 1e-14] = 0.0
+    symbol_y[np.abs(symbol_y) < 1e-14] = 0.0
+    eigenvalues = -(symbol_x * symbol_x + symbol_y * symbol_y)
+    div_force_spectrum = 1j * (
+        symbol_x * np.fft.fft2(force[..., 0])
+        + symbol_y * np.fft.fft2(force[..., 1])
+    )
+    pressure_spectrum = np.zeros_like(div_force_spectrum)
+    resolvable = eigenvalues < -1e-28
+    pressure_spectrum[resolvable] = (
+        div_force_spectrum[resolvable] / eigenvalues[resolvable]
+    )
+    pressure = np.fft.ifft2(pressure_spectrum).real
+    pressure -= np.mean(pressure)
+    unbalanced_force = force - gradient(pressure)
+    unbalanced_divergence = (
+        gradient(unbalanced_force[..., 0])[..., 0]
+        + gradient(unbalanced_force[..., 1])[..., 1]
+    )
+    diagnostics = CapillaryPressureDiagnostics(
+        max_capillary_force=float(np.max(np.abs(force))),
+        max_unbalanced_force=float(np.max(np.abs(unbalanced_force))),
+        max_unbalanced_force_divergence=float(np.max(np.abs(unbalanced_divergence))),
+        pressure_mean=float(np.mean(pressure)),
+    )
+    return pressure, diagnostics
 
 
 def macros(state: LBMState, params: LBMParameters) -> tuple[np.ndarray, np.ndarray, np.ndarray, np.ndarray, np.ndarray]:

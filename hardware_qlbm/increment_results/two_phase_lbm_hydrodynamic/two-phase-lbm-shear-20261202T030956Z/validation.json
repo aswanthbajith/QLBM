@@ -1,0 +1,89 @@
+{
+  "generated_at_utc": "2026-12-02T03:10:11.386415+00:00",
+  "status": "D2Q9 shear-wave viscosity limit converged against an analytical Navier-Stokes reference",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "model_scope": "bulk hydrodynamic limit with uniform composition; not interface validation",
+  "scaling": {
+    "domain": "unit periodic square",
+    "spatial_spacing": "dx=1/N",
+    "time_step": "dt=dx^2 (diffusive scaling)",
+    "physical_viscosity": 0.1,
+    "physical_time_target": 0.1,
+    "physical_velocity_amplitude": 0.005,
+    "phase_value": 0.25,
+    "lattice_tau_flow": 0.8
+  },
+  "reference_solution": "u_x(y,t)=U0*exp(-nu*(2*pi)^2*t)*sin(2*pi*y), u_y=0",
+  "grid_results": [
+    {
+      "grid": [
+        16,
+        16
+      ],
+      "dx": 0.0625,
+      "dt": 0.00390625,
+      "steps": 26,
+      "elapsed_physical_time": 0.1015625,
+      "initial_projected_physical_velocity_amplitude": 0.005,
+      "final_projected_physical_velocity_amplitude": 0.0033098235416834836,
+      "measured_amplitude_ratio": 0.6619647083366967,
+      "analytical_amplitude_ratio": 0.6696817504360344,
+      "relative_amplitude_error": 0.011523446912377465,
+      "maximum_mach": 0.0005275320734916964,
+      "maximum_divergence": 1.9481757786848905e-20,
+      "phase_mass_error": -2.842170943040401e-14,
+      "mixture_mass_error": 0.0,
+      "maximum_per_step_phase_mass_error": 1.4210854715202004e-14
+    },
+    {
+      "grid": [
+        32,
+        32
+      ],
+      "dx": 0.03125,
+      "dt": 0.0009765625,
+      "steps": 102,
+      "elapsed_physical_time": 0.099609375,
+      "initial_projected_physical_velocity_amplitude": 0.004999999999999999,
+      "final_projected_physical_velocity_amplitude": 0.0033646602588000784,
+      "measured_amplitude_ratio": 0.6729320517600158,
+      "analytical_amplitude_ratio": 0.6748653764103577,
+      "relative_amplitude_error": 0.0028647560208605676,
+      "maximum_mach": 0.0002688995600058249,
+      "maximum_divergence": 1.1858461261560206e-20,
+      "phase_mass_error": -1.7053025658242404e-13,
+      "mixture_mass_error": 0.0,
+      "maximum_per_step_phase_mass_error": 5.684341886080802e-14
+    },
+    {
+      "grid": [
+        64,
+        64
+      ],
+      "dx": 0.015625,
+      "dt": 0.000244140625,
+      "steps": 410,
+      "elapsed_physical_time": 0.10009765625,
+      "initial_projected_physical_velocity_amplitude": 0.004999999999999999,
+      "final_projected_physical_velocity_amplitude": 0.003365413275923654,
+      "measured_amplitude_ratio": 0.6730826551847309,
+      "analytical_amplitude_ratio": 0.6735657204175082,
+      "relative_amplitude_error": 0.0007171760945284973,
+      "maximum_mach": 0.0001350992740794413,
+      "maximum_divergence": 6.776263578034403e-21,
+      "phase_mass_error": -2.3874235921539366e-12,
+      "mixture_mass_error": 0.0,
+      "maximum_per_step_phase_mass_error": 2.2737367544323206e-13
+    }
+  ],
+  "observed_spatial_orders": [
+    2.0080881415471614,
+    1.9980129708995087
+  ],
+  "limitations": [
+    "equal-density constant-composition shear flow only",
+    "does not validate capillary forces, variable-density interfaces, wetting, or a dam-break",
+    "analytical Navier-Stokes comparison is not a physical QPU result"
+  ],
+  "raw_arrays": "shear_wave_fields.npz"
+}

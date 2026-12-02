@@ -1,0 +1,168 @@
+{
+  "generated_at_utc": "2026-12-02T02:39:05.422447+00:00",
+  "status": "Qiskit logical and generic-basis streaming measurement probabilities verified locally; no backend or QPU used",
+  "execution": "Qiskit Statevector probabilities and generic-basis transpilation of known-state StatePreparation plus basis-permutation streaming; no backend target or QPU",
+  "software": {
+    "qiskit": "2.6.2",
+    "numpy": "2.5.5"
+  },
+  "grid": [
+    4,
+    4
+  ],
+  "register_qubits": 10,
+  "basis": [
+    "rz",
+    "sx",
+    "x",
+    "cx"
+  ],
+  "optimization_level": 2,
+  "seed_transpiler": 17,
+  "backend_target": null,
+  "coupling_map": null,
+  "routing_performed": false,
+  "state_preparation_compiled": true,
+  "state_preparation_scope": "Qiskit StatePreparation for this classically known post-collision population field; not a general loading algorithm",
+  "verification_scope": "computational-basis measurement probabilities; relative phases are not compared because the remaining streaming gates only permute basis states and are followed by measurement",
+  "physical_qpu_job": null,
+  "circuits": {
+    "factorized_state_preparation": {
+      "logical_max_abs_measurement_probability_error": 1.8234538878836304e-11,
+      "generic_basis_max_abs_measurement_probability_error": 1.602613181050927e-11,
+      "logical_metrics": {
+        "qubits": 10,
+        "depth": 1,
+        "gate_count": 1,
+        "operation_counts": {
+          "state_preparation": 1
+        },
+        "cx_count": 0,
+        "two_qubit_gate_count": 0
+      },
+      "generic_basis_metrics": {
+        "qubits": 10,
+        "depth": 5801,
+        "gate_count": 5838,
+        "operation_counts": {
+          "rz": 2887,
+          "sx": 1930,
+          "cx": 1008,
+          "x": 13
+        },
+        "cx_count": 1008,
+        "two_qubit_gate_count": 1008
+      }
+    },
+    "factorized_preparation_plus_streaming": {
+      "logical_max_abs_measurement_probability_error": 1.8234649901138766e-11,
+      "generic_basis_max_abs_measurement_probability_error": 1.6026284466175156e-11,
+      "logical_metrics": {
+        "qubits": 10,
+        "depth": 5,
+        "gate_count": 9,
+        "operation_counts": {
+          "mcx_o1": 2,
+          "ccx_o1": 2,
+          "mcx_o6": 2,
+          "ccx_o2": 2,
+          "state_preparation": 1
+        },
+        "cx_count": 0,
+        "two_qubit_gate_count": 0
+      },
+      "generic_basis_metrics": {
+        "qubits": 10,
+        "depth": 5875,
+        "gate_count": 6034,
+        "operation_counts": {
+          "rz": 2983,
+          "sx": 1942,
+          "cx": 1084,
+          "x": 25
+        },
+        "cx_count": 1084,
+        "two_qubit_gate_count": 1084
+      }
+    },
+    "direct_state_preparation": {
+      "logical_max_abs_measurement_probability_error": 3.769186907032207e-10,
+      "generic_basis_max_abs_measurement_probability_error": 1.5487272575498423e-10,
+      "logical_metrics": {
+        "qubits": 10,
+        "depth": 1,
+        "gate_count": 1,
+        "operation_counts": {
+          "state_preparation": 1
+        },
+        "cx_count": 0,
+        "two_qubit_gate_count": 0
+      },
+      "generic_basis_metrics": {
+        "qubits": 10,
+        "depth": 5654,
+        "gate_count": 5697,
+        "operation_counts": {
+          "rz": 2810,
+          "sx": 1911,
+          "cx": 974,
+          "x": 2
+        },
+        "cx_count": 974,
+        "two_qubit_gate_count": 974
+      }
+    },
+    "direct_preparation_plus_streaming": {
+      "logical_max_abs_measurement_probability_error": 3.769238116069218e-10,
+      "generic_basis_max_abs_measurement_probability_error": 1.5487376658906982e-10,
+      "logical_metrics": {
+        "qubits": 10,
+        "depth": 25,
+        "gate_count": 25,
+        "operation_counts": {
+          "mcx_o5": 4,
+          "mcx_o6": 3,
+          "mcx_o7": 3,
+          "mcx_o1": 2,
+          "mcx_o2": 2,
+          "mcx_o24": 2,
+          "mcx_o8": 2,
+          "state_preparation": 1,
+          "mcx_o19": 1,
+          "mcx_o3": 1,
+          "mcx_o20": 1,
+          "mcx_o4": 1,
+          "mcx_o22": 1,
+          "mcx_o23": 1
+        },
+        "cx_count": 0,
+        "two_qubit_gate_count": 0
+      },
+      "generic_basis_metrics": {
+        "qubits": 10,
+        "depth": 7074,
+        "gate_count": 7380,
+        "operation_counts": {
+          "rz": 3627,
+          "sx": 2179,
+          "cx": 1550,
+          "x": 24
+        },
+        "cx_count": 1550,
+        "two_qubit_gate_count": 1550
+      }
+    }
+  },
+  "generic_basis_streaming_delta_from_separate_state_preparation": {
+    "factorized_streaming_gate_count_over_state_preparation": 196,
+    "factorized_streaming_cx_count_over_state_preparation": 76,
+    "direct_streaming_gate_count_over_state_preparation": 1683,
+    "direct_streaming_cx_count_over_state_preparation": 576
+  },
+  "logical_controlled_x_reduction_fraction": 0.6666666666666667,
+  "omitted_costs": [
+    "collision and force evaluation",
+    "measurement, readout error, and finite-shot feedback",
+    "backend-native compilation, qubit layout, routing, and noise"
+  ]
+}

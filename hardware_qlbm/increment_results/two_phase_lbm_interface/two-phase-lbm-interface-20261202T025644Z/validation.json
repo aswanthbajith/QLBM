@@ -1,0 +1,133 @@
+{
+  "generated_at_utc": "2026-12-02T02:56:53.265346+00:00",
+  "status": "one bounded periodic D2Q9 static drop completed 200 timesteps from a discrete capillary-pressure-balanced initialization",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "grid": [
+    64,
+    64
+  ],
+  "steps": 200,
+  "density_ratio": 1.0,
+  "parameters": {
+    "rho_liquid": 1.0,
+    "rho_gas": 1.0,
+    "dynamic_viscosity_liquid": 0.1,
+    "dynamic_viscosity_gas": 0.1,
+    "mobility": 0.0001,
+    "phase_coupling": 0.001,
+    "tau_phase": 0.8,
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325,
+    "interface_scale": 2.5495097567963922,
+    "drop_radius": 12.0,
+    "bulk_amplitude": 0.99
+  },
+  "pressure_initialization": {
+    "max_capillary_force": 0.00034139878086223997,
+    "max_unbalanced_force": 5.087080009635257e-06,
+    "max_unbalanced_force_divergence": 2.4800529125564876e-19,
+    "pressure_mean": 2.0328790734103208e-20
+  },
+  "planar_discrete_korteweg_surface_tension": 0.015840967498929936,
+  "sharp_laplace_pressure_estimate": 0.0013200806249108281,
+  "final_pressure_jump_inside_minus_outside": 0.0013571547289107058,
+  "relative_pressure_error_to_discrete_sigma_over_radius": 0.028084727023686216,
+  "late_pressure_jump_relative_spread": 0.0027806895154691112,
+  "maximum_speed_over_run": 4.761278313983146e-05,
+  "maximum_mach_over_run": 8.246775948794691e-05,
+  "maximum_per_step_phase_mass_error": 9.094947017729282e-13,
+  "total_phase_mass_error": -4.547473508864641e-13,
+  "final_phase_range": [
+    -0.9900040209789809,
+    0.9898371654176259
+  ],
+  "pressure_and_flow_checkpoints": [
+    {
+      "step": 1,
+      "pressure_jump_inside_minus_outside": 0.001357351364802875,
+      "maximum_speed": 3.238752894697915e-05,
+      "maximum_divergence": 2.2928861796708453e-05,
+      "phi_range": [
+        -0.9899999999907287,
+        0.9898384221818203
+      ]
+    },
+    {
+      "step": 5,
+      "pressure_jump_inside_minus_outside": 0.0013584276075926645,
+      "maximum_speed": 3.439130096454467e-05,
+      "maximum_divergence": 2.0194497635270594e-05,
+      "phi_range": [
+        -0.9899999999894673,
+        0.9898386198041377
+      ]
+    },
+    {
+      "step": 10,
+      "pressure_jump_inside_minus_outside": 0.001372103308696812,
+      "maximum_speed": 2.2186227692226148e-05,
+      "maximum_divergence": 1.4987147640072565e-05,
+      "phi_range": [
+        -0.9899999999896711,
+        0.989855588900041
+      ]
+    },
+    {
+      "step": 20,
+      "pressure_jump_inside_minus_outside": 0.0013475724911343522,
+      "maximum_speed": 3.432498821568982e-05,
+      "maximum_divergence": 3.752779678837975e-05,
+      "phi_range": [
+        -0.9899999999897227,
+        0.9897881495872126
+      ]
+    },
+    {
+      "step": 50,
+      "pressure_jump_inside_minus_outside": 0.0013571652097553186,
+      "maximum_speed": 1.6588160225466183e-05,
+      "maximum_divergence": 2.2825300297260277e-06,
+      "phi_range": [
+        -0.9900129312580666,
+        0.9898392768874876
+      ]
+    },
+    {
+      "step": 100,
+      "pressure_jump_inside_minus_outside": 0.0013609330082022348,
+      "maximum_speed": 1.6197053154114808e-05,
+      "maximum_divergence": 1.2851285292528942e-06,
+      "phi_range": [
+        -0.9900059895146994,
+        0.9898495906182375
+      ]
+    },
+    {
+      "step": 150,
+      "pressure_jump_inside_minus_outside": 0.001359772100711117,
+      "maximum_speed": 1.4754038972319271e-05,
+      "maximum_divergence": 1.3108621339940251e-06,
+      "phi_range": [
+        -0.9900044124633748,
+        0.9898457831642359
+      ]
+    },
+    {
+      "step": 200,
+      "pressure_jump_inside_minus_outside": 0.0013571547289107058,
+      "maximum_speed": 1.3526526501867204e-05,
+      "maximum_divergence": 6.478908832375053e-07,
+      "phi_range": [
+        -0.9900040209789809,
+        0.9898371654176259
+      ]
+    }
+  ],
+  "scope_limitations": [
+    "one density-ratio-1 static drop and one lattice resolution; no spatial-convergence claim",
+    "the pressure initializer solves the resolvable pressure-gradient component; null-mode force residual is reported",
+    "single-relaxation-time periodic LBM only; no wall wetting, dynamic dam break, or high-density-ratio stability",
+    "this does not validate Qiskit finite-shot feedback or physical QPU execution"
+  ],
+  "raw_arrays": "static_drop_64.npz"
+}

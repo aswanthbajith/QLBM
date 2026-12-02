@@ -1,0 +1,810 @@
+{
+  "generated_at_utc": "2026-12-02T02:49:50.273207+00:00",
+  "status": "finite-shot ideal Qiskit Statevector feedback loop completed and stayed in declared phase/Mach domains",
+  "execution": "classical BGK collision, known-state Qiskit StatePreparation, logical MCX streaming, Qiskit Statevector ideal sampling, classical signed decode and global-moment correction; no noise, backend, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "steps": 10,
+  "shots_per_step": 8192,
+  "seed_sequence": [
+    20261202,
+    20261203,
+    20261204,
+    20261205,
+    20261206,
+    20261207,
+    20261208,
+    20261209,
+    20261210,
+    20261211
+  ],
+  "system_qubits": 10,
+  "measurement_bits_per_shot": 10,
+  "classical_feedback": {
+    "finite_shot_counts_fed_into_next_timestep": true,
+    "global_corrections": [
+      "phase-distribution zeroth moment restored to its conserved pre-collision total",
+      "flow-distribution zeroth moment restored to its pre-streaming total",
+      "flow first moment restored to its post-collision global value, which periodic streaming preserves"
+    ],
+    "local_population_values_clipped_or_rescaled": false
+  },
+  "maximum_errors_vs_classical_trajectory": {
+    "flow_population_max_abs": 0.007575597308245971,
+    "phase_population_max_abs": 0.054735973779059005,
+    "order_parameter_max_abs": 0.055114184492827456,
+    "velocity_max_abs": 0.0064570757768761386
+  },
+  "step_records": [
+    {
+      "step": 1,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.0014464748440384853,
+        "phase_max_abs_vs_classical": 0.01676980115532875,
+        "phi_max_abs_vs_classical": 0.019081090241543475,
+        "velocity_max_abs_vs_classical": 0.001691073413609567
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.002766190905679172,
+        "max_mach": 0.004791183192071294,
+        "max_divergence": 0.0006732931747650947,
+        "min_phi": 0.17687921058917047,
+        "max_phi": 0.22291886111903192
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0016668553723611112,
+        "max_mach": 0.0028870781937985843,
+        "max_divergence": 1.73695300782804e-08,
+        "min_phi": 0.17998571851851855,
+        "max_phi": 0.22000561481481473
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261202,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.308393132812499,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.1743127470588677,
+          "phase_mass_correction": 0.0256872529411325,
+          "target_flow_population_sum": 3.469446951953614e-18,
+          "raw_sampled_flow_population_sum": -0.008884844839096066,
+          "flow_population_sum_correction": 0.00888484483909607,
+          "target_flow_momentum": [
+            1.6155871338926322e-27,
+            -1.1316558333377301e-06
+          ],
+          "raw_sampled_flow_momentum": [
+            0.005250135586738585,
+            0.00040385658359527623
+          ],
+          "flow_momentum_correction": [
+            -0.005250135586738585,
+            -0.000404988239428614
+          ],
+          "final_max_global_moment_residual": 1.630114906990901e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.002766190905679172,
+          "max_mach": 0.004791183192071294,
+          "max_divergence": 0.0006732931747650947,
+          "min_phi": 0.17687921058917047,
+          "max_phi": 0.22291886111903192
+        },
+        "phase_range_after": [
+          0.17687921058917047,
+          0.22291886111903192
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 2,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.0025703871430589054,
+        "phase_max_abs_vs_classical": 0.01593801232060557,
+        "phi_max_abs_vs_classical": 0.016252698296215784,
+        "velocity_max_abs_vs_classical": 0.0027066979187027854
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.005256331336288275,
+        "max_mach": 0.009104232935867703,
+        "max_divergence": 0.0013612174071930302,
+        "min_phi": 0.17558051184983442,
+        "max_phi": 0.21926511343090394
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.1999999999999993,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0025487021216623997,
+        "max_mach": 0.004414481568077871,
+        "max_divergence": 1.699194788584539e-08,
+        "min_phi": 0.17996267325063953,
+        "max_phi": 0.22001029583020196
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261203,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.3445257584310424,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.1995908653349705,
+          "phase_mass_correction": 0.00040913466502967566,
+          "target_flow_population_sum": 2.8189256484623115e-18,
+          "raw_sampled_flow_population_sum": -0.006940544176431607,
+          "flow_population_sum_correction": 0.00694054417643161,
+          "target_flow_momentum": [
+            -2.9452036138119747e-06,
+            -1.0319479322391166e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            0.0008165346089919535,
+            0.0016330692179839085
+          ],
+          "flow_momentum_correction": [
+            -0.0008194798126057655,
+            -0.0016433886973062997
+          ],
+          "final_max_global_moment_residual": 1.951563910473908e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.005256331336288275,
+          "max_mach": 0.009104232935867703,
+          "max_divergence": 0.0013612174071930302,
+          "min_phi": 0.17558051184983442,
+          "max_phi": 0.21926511343090394
+        },
+        "phase_range_after": [
+          0.17558051184983442,
+          0.21926511343090394
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 3,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.00344529488284776,
+        "phase_max_abs_vs_classical": 0.020304438749733478,
+        "phi_max_abs_vs_classical": 0.02188129122355298,
+        "velocity_max_abs_vs_classical": 0.0038908969766551513
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.006270731982447897,
+        "max_mach": 0.010861226394246868,
+        "max_divergence": 0.0029846656383950973,
+        "min_phi": 0.1752339061904098,
+        "max_phi": 0.2221916557836453
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.00389855785754944,
+        "max_mach": 0.0067525002855224996,
+        "max_divergence": 1.487443673352934e-08,
+        "min_phi": 0.17994472214218604,
+        "max_phi": 0.22000050557449885
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261204,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.374367409366535,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.2038366345279425,
+          "phase_mass_correction": -0.003836634527942362,
+          "target_flow_population_sum": 0.0,
+          "raw_sampled_flow_population_sum": 0.00247146050490713,
+          "flow_population_sum_correction": -0.00247146050490713,
+          "target_flow_momentum": [
+            -5.721674454495923e-06,
+            -2.4438143958065736e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            0.001235730252453565,
+            0.002883370589058319
+          ],
+          "flow_momentum_correction": [
+            -0.001241451926908061,
+            -0.002907808733016385
+          ],
+          "final_max_global_moment_residual": 1.734723475976807e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.006270731982447897,
+          "max_mach": 0.010861226394246868,
+          "max_divergence": 0.0029846656383950973,
+          "min_phi": 0.1752339061904098,
+          "max_phi": 0.2221916557836453
+        },
+        "phase_range_after": [
+          0.1752339061904098,
+          0.2221916557836453
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 4,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.0038806196476601465,
+        "phase_max_abs_vs_classical": 0.028801332944379837,
+        "phi_max_abs_vs_classical": 0.028739843452844055,
+        "velocity_max_abs_vs_classical": 0.004081936046876919
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.005495347945020695,
+        "max_mach": 0.009518221846045066,
+        "max_divergence": 0.0035161107684282262,
+        "min_phi": 0.17125801344510858,
+        "max_phi": 0.22304537660707516
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0011511269626470072,
+        "max_mach": 0.0019938103852670578,
+        "max_divergence": 1.6055879672839106e-08,
+        "min_phi": 0.17991922010897285,
+        "max_phi": 0.2199880133756655
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261205,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.3939366321826427,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.2108165160419286,
+          "phase_mass_correction": -0.010816516041928459,
+          "target_flow_population_sum": 3.469446951953614e-18,
+          "raw_sampled_flow_population_sum": 0.00911457591650612,
+          "flow_population_sum_correction": -0.009114575916506117,
+          "target_flow_momentum": [
+            -2.173532542040378e-05,
+            -2.9115074264882297e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            -0.0008285978105914661,
+            0.0008285978105914662
+          ],
+          "flow_momentum_correction": [
+            0.0008068624851710623,
+            -0.0008577128848563484
+          ],
+          "final_max_global_moment_residual": 7.047314121155779e-19
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.005495347945020695,
+          "max_mach": 0.009518221846045066,
+          "max_divergence": 0.0035161107684282262,
+          "min_phi": 0.17125801344510858,
+          "max_phi": 0.22304537660707516
+        },
+        "phase_range_after": [
+          0.17125801344510858,
+          0.22304537660707516
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 5,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.004781009157508374,
+        "phase_max_abs_vs_classical": 0.03676928411577468,
+        "phi_max_abs_vs_classical": 0.03671979869917216,
+        "velocity_max_abs_vs_classical": 0.005551752284259615
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.005776827956412548,
+        "max_mach": 0.010005759527090822,
+        "max_divergence": 0.0037160486421982837,
+        "min_phi": 0.16327857288097403,
+        "max_phi": 0.23495046467640632
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.003031455674990652,
+        "max_mach": 0.005250635249976815,
+        "max_divergence": 2.268535989109478e-08,
+        "min_phi": 0.17987803348239745,
+        "max_phi": 0.2199859507787778
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261206,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.413582195280124,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.2077338548909173,
+          "phase_mass_correction": -0.007733854890917158,
+          "target_flow_population_sum": 1.734723475976807e-18,
+          "raw_sampled_flow_population_sum": -0.003333576362578243,
+          "flow_population_sum_correction": 0.0033335763625782448,
+          "target_flow_momentum": [
+            -4.037796930761277e-05,
+            -3.4187396322277815e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            -0.001250091135966842,
+            0.0020834852266114028
+          ],
+          "flow_momentum_correction": [
+            0.0012097131666592292,
+            -0.0021176726229336805
+          ],
+          "final_max_global_moment_residual": 1.734723475976807e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.005776827956412548,
+          "max_mach": 0.010005759527090822,
+          "max_divergence": 0.0037160486421982837,
+          "min_phi": 0.16327857288097403,
+          "max_phi": 0.23495046467640632
+        },
+        "phase_range_after": [
+          0.16327857288097403,
+          0.23495046467640632
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 6,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.00653604311005718,
+        "phase_max_abs_vs_classical": 0.04915423833122293,
+        "phi_max_abs_vs_classical": 0.04879368140568169,
+        "velocity_max_abs_vs_classical": 0.0036674737094589734
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0047617446426403195,
+        "max_mach": 0.00824758365372194,
+        "max_divergence": 0.0020445978798934684,
+        "min_phi": 0.1585433792977909,
+        "max_phi": 0.2487862552088065
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.002714746355165879,
+        "max_mach": 0.004702078616809728,
+        "max_divergence": 9.327151344924052e-09,
+        "min_phi": 0.17983154206026314,
+        "max_phi": 0.21998292522065843
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261207,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.406772532087743,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.1917699198942175,
+          "phase_mass_correction": 0.008230080105782633,
+          "target_flow_population_sum": -1.734723475976807e-18,
+          "raw_sampled_flow_population_sum": 0.0020793289380418353,
+          "flow_population_sum_correction": -0.002079328938041837,
+          "target_flow_momentum": [
+            -3.501981278242021e-05,
+            -1.7125816644566257e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            -0.0012475973628251012,
+            -0.008317315752167341
+          ],
+          "flow_momentum_correction": [
+            0.001212577550042681,
+            0.008300189935522775
+          ],
+          "final_max_global_moment_residual": 4.336808689942018e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.2,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.0047617446426403195,
+          "max_mach": 0.00824758365372194,
+          "max_divergence": 0.0020445978798934684,
+          "min_phi": 0.1585433792977909,
+          "max_phi": 0.2487862552088065
+        },
+        "phase_range_after": [
+          0.1585433792977909,
+          0.2487862552088065
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 7,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.007575597308245971,
+        "phase_max_abs_vs_classical": 0.04413094925502356,
+        "phi_max_abs_vs_classical": 0.04742405904108171,
+        "velocity_max_abs_vs_classical": 0.00610880154229165
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.006145624241590248,
+        "max_mach": 0.01064453343066126,
+        "max_divergence": 0.003514884446021603,
+        "min_phi": 0.1525763723510695,
+        "max_phi": 0.2439803279516484
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.001207218408992421,
+        "max_mach": 0.002090963620207338,
+        "max_divergence": 9.489338935829418e-09,
+        "min_phi": 0.17978886408583694,
+        "max_phi": 0.21997140938385684
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261208,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.4190922569860387,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.2,
+          "raw_sampled_phase_mass": 3.2162506020916037,
+          "phase_mass_correction": -0.01625060209160356,
+          "target_flow_population_sum": -7.806255641895632e-18,
+          "raw_sampled_flow_population_sum": 0.01419056844940495,
+          "flow_population_sum_correction": -0.014190568449404958,
+          "target_flow_momentum": [
+            -4.913422222935389e-05,
+            1.769679625884498e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            -0.002504217961659695,
+            0.0025042179616596985
+          ],
+          "flow_momentum_correction": [
+            0.002455083739430341,
+            -0.0024865211654008534
+          ],
+          "final_max_global_moment_residual": 4.336808689942018e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.2,
+          "order_parameter_after": 3.1999999999999997,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.006145624241590248,
+          "max_mach": 0.01064453343066126,
+          "max_divergence": 0.003514884446021603,
+          "min_phi": 0.1525763723510695,
+          "max_phi": 0.2439803279516484
+        },
+        "phase_range_after": [
+          0.1525763723510695,
+          0.2439803279516484
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 8,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.004534807733171712,
+        "phase_max_abs_vs_classical": 0.043436521518445126,
+        "phi_max_abs_vs_classical": 0.04590895928995187,
+        "velocity_max_abs_vs_classical": 0.0056549245145377305
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.1999999999999997,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.008220362799831552,
+        "max_mach": 0.014238086025957398,
+        "max_divergence": 0.0034179176760119894,
+        "min_phi": 0.15409419959095585,
+        "max_phi": 0.23193788165210416
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.0030134586582512466,
+        "max_mach": 0.005219463502599497,
+        "max_divergence": 2.265645261793416e-08,
+        "min_phi": 0.17974316371970883,
+        "max_phi": 0.21996071516614976
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261209,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.428470126047994,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.1999999999999997,
+          "raw_sampled_phase_mass": 3.192009478926764,
+          "phase_mass_correction": 0.007990521073235612,
+          "target_flow_population_sum": -6.288372600415926e-18,
+          "raw_sampled_flow_population_sum": -0.00292960093778515,
+          "flow_population_sum_correction": 0.002929600937785144,
+          "target_flow_momentum": [
+            -6.418359519632191e-05,
+            -1.589501455188415e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            0.0016740576787343735,
+            0.0033481153574687447
+          ],
+          "flow_momentum_correction": [
+            -0.0017382412739306954,
+            -0.003364010372020629
+          ],
+          "final_max_global_moment_residual": 1.734723475976807e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.1999999999999997,
+          "order_parameter_after": 3.1999999999999997,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.008220362799831552,
+          "max_mach": 0.014238086025957398,
+          "max_divergence": 0.0034179176760119894,
+          "min_phi": 0.15409419959095585,
+          "max_phi": 0.23193788165210416
+        },
+        "phase_range_after": [
+          0.15409419959095585,
+          0.23193788165210416
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 9,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.004179285204337538,
+        "phase_max_abs_vs_classical": 0.054735973779059005,
+        "phi_max_abs_vs_classical": 0.055114184492827456,
+        "velocity_max_abs_vs_classical": 0.004699409305879557
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.1999999999999997,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.005292084177746281,
+        "max_mach": 0.009166158673787925,
+        "max_divergence": 0.0035152113091248306,
+        "min_phi": 0.14489214042162057,
+        "max_phi": 0.22516304825698402
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.001784342419541362,
+        "max_mach": 0.0030905717287460204,
+        "max_divergence": 2.3796262704875548e-08,
+        "min_phi": 0.17968798112083537,
+        "max_phi": 0.21995610171040195
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261210,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.4248920676421744,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.1999999999999997,
+          "raw_sampled_phase_mass": 3.209582080479611,
+          "phase_mass_correction": -0.009582080479611399,
+          "target_flow_population_sum": -7.806255641895632e-18,
+          "raw_sampled_flow_population_sum": -0.0029265435148309623,
+          "flow_population_sum_correction": 0.0029265435148309545,
+          "target_flow_momentum": [
+            -7.935307695605356e-05,
+            -1.1237399424927907e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            0.0050169317397102155,
+            0.005435009384686067
+          ],
+          "flow_momentum_correction": [
+            -0.005096284816666269,
+            -0.005446246784110995
+          ],
+          "final_max_global_moment_residual": 4.336808689942018e-18
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.1999999999999997,
+          "order_parameter_after": 3.1999999999999993,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.005292084177746281,
+          "max_mach": 0.009166158673787925,
+          "max_divergence": 0.0035152113091248306,
+          "min_phi": 0.14489214042162057,
+          "max_phi": 0.22516304825698402
+        },
+        "phase_range_after": [
+          0.14489214042162057,
+          0.22516304825698402
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    },
+    {
+      "step": 10,
+      "errors_vs_independent_classical_timestep": {
+        "flow_max_abs_vs_classical": 0.0059613562795454555,
+        "phase_max_abs_vs_classical": 0.05299419373011566,
+        "phi_max_abs_vs_classical": 0.05426356195261489,
+        "velocity_max_abs_vs_classical": 0.0064570757768761386
+      },
+      "sampled_diagnostics": {
+        "order_parameter_before": 3.1999999999999993,
+        "order_parameter_after": 3.1999999999999993,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.4,
+        "max_speed": 0.006465615735601349,
+        "max_mach": 0.011198774956278358,
+        "max_divergence": 0.0031555344487331025,
+        "min_phi": 0.14574721661219225,
+        "max_phi": 0.23161646044637174
+      },
+      "classical_diagnostics": {
+        "order_parameter_before": 3.2,
+        "order_parameter_after": 3.2,
+        "mixture_mass_before": 102.4,
+        "mixture_mass_after": 102.39999999999999,
+        "max_speed": 0.001493105318355485,
+        "max_mach": 0.0025861342724430034,
+        "max_divergence": 1.8303720666088333e-08,
+        "min_phi": 0.17963074161736342,
+        "max_phi": 0.2199524929461194
+      },
+      "hybrid_step": {
+        "execution": "Qiskit Statevector ideal sampling of StatePreparation plus logical streaming; no noise, backend, or QPU",
+        "shots": 8192,
+        "seed": 20261211,
+        "qubits": 10,
+        "classical_measurement_bits_per_shot": 10,
+        "l1_population_normalization": 3.4823804232158344,
+        "moment_reconciliation": {
+          "target_phase_mass": 3.1999999999999993,
+          "raw_sampled_phase_mass": 3.194165832524875,
+          "phase_mass_correction": 0.005834167475124108,
+          "target_flow_population_sum": -1.0408340855860843e-17,
+          "raw_sampled_flow_population_sum": 1.734723475976807e-18,
+          "flow_population_sum_correction": -1.214306433183765e-17,
+          "target_flow_momentum": [
+            -7.945033131524922e-05,
+            2.691031158581368e-05
+          ],
+          "raw_sampled_flow_momentum": [
+            -0.012327762728669336,
+            -0.012327762728669336
+          ],
+          "flow_momentum_correction": [
+            0.012248312397354086,
+            0.01235467304025515
+          ],
+          "final_max_global_moment_residual": 4.440892098500626e-16
+        },
+        "diagnostics": {
+          "order_parameter_before": 3.1999999999999993,
+          "order_parameter_after": 3.1999999999999993,
+          "mixture_mass_before": 102.4,
+          "mixture_mass_after": 102.4,
+          "max_speed": 0.006465615735601349,
+          "max_mach": 0.011198774956278358,
+          "max_divergence": 0.0031555344487331025,
+          "min_phi": 0.14574721661219225,
+          "max_phi": 0.23161646044637174
+        },
+        "phase_range_after": [
+          0.14574721661219225,
+          0.23161646044637174
+        ],
+        "finite_shot_counts_fed_into_next_classical_timestep": true
+      }
+    }
+  ],
+  "resource_limitations": [
+    "each step uses classically calculated populations for known-state preparation",
+    "the saved Qiskit generic-basis cost is for one known 4x4 post-collision state, not a scalable state-loading method",
+    "all ten measurement bits are sampled in an ideal statevector simulator; no device readout error or gate noise is included",
+    "finite-shot global-moment corrections are classical and do not restore local populations",
+    "this is a 4x4 feasibility experiment, not evidence of quantum advantage"
+  ],
+  "raw_arrays": "finite_shot_feedback_4x4.npz"
+}

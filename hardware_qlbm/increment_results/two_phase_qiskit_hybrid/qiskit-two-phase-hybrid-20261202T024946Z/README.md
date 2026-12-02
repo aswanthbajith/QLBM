@@ -1,0 +1,3 @@
+# 4x4 finite-shot ideal Qiskit hybrid feedback
+
+This experiment runs classical BGK collision, known-state Qiskit preparation, logical signed-population streaming, ideal Qiskit Statevector sampling, and classical feedback for ten 4x4 steps. Sampled counts are fed to the next classical collision after uniform corrections restore global phase mass and flow moments; no local values are clipped. `validation.json` compares each sampled trajectory with the deterministic classical LBM, and the compressed array file preserves all count vectors and the final fields. This is ideal simulator sampling only: no backend, noise model, QPU job, or quantum-advantage claim is involved.
