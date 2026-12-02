@@ -1,0 +1,313 @@
+{
+  "generated_at_utc": "2026-12-02T03:20:46.736289+00:00",
+  "status": "five-radius periodic D2Q9 static-drop pressure sweep follows the discrete Laplace law",
+  "execution": "classical NumPy two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "grid": [
+    64,
+    64
+  ],
+  "steps_per_drop": 200,
+  "density_ratio": 1.0,
+  "parameters": {
+    "rho_liquid": 1.0,
+    "rho_gas": 1.0,
+    "dynamic_viscosity_liquid": 0.1,
+    "dynamic_viscosity_gas": 0.1,
+    "mobility": 0.0001,
+    "phase_coupling": 0.001,
+    "tau_phase": 0.8,
+    "bulk_energy": 0.01,
+    "gradient_energy": 0.0325,
+    "interface_width_scale": 2.5495097567963922,
+    "bulk_amplitude": 0.99
+  },
+  "measured_discrete_planar_surface_tension": 0.015840967498929936,
+  "pressure_jump_fit": {
+    "regression": "pressure_jump = slope*(1/R) + intercept",
+    "slope": 0.016784360366153675,
+    "intercept": -3.9116264885498514e-05,
+    "r_squared": 0.9999411233964066,
+    "through_origin_slope": 0.016282168531551143,
+    "through_origin_slope_relative_error_to_discrete_sigma": 0.027851899364796363
+  },
+  "drop_cases": [
+    {
+      "radius": 10.0,
+      "interface_width_scale": 2.5495097567963922,
+      "radius_over_interface_scale": 3.922322702763681,
+      "steps": 200,
+      "pressure_jump_inside_minus_outside": 0.0016415821891247336,
+      "discrete_planar_sigma_over_radius": 0.0015840967498929937,
+      "relative_error_to_discrete_sigma_over_radius": 0.036289096127255505,
+      "late_pressure_jump_relative_spread": 0.00294699279020134,
+      "maximum_speed": 5.850356737200027e-05,
+      "maximum_mach": 0.0001013311511123333,
+      "maximum_per_step_phase_mass_error": 9.094947017729282e-13,
+      "total_phase_mass_error": -9.094947017729282e-13,
+      "final_phase_range": [
+        -0.9900045637660205,
+        0.9892143380951444
+      ],
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.00040931528617460544,
+        "max_unbalanced_force": 5.2169686201146166e-06,
+        "max_unbalanced_force_divergence": 3.6775291981250036e-19,
+        "pressure_mean": 0.0
+      },
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "jump_inside_minus_outside": 0.0016420151972464932,
+          "max_speed": 1.4969997783711846e-05,
+          "minimum_phi": -0.9900155098755232,
+          "maximum_phi": 0.9892226764256179
+        },
+        {
+          "step": 100.0,
+          "jump_inside_minus_outside": 0.0016464267028279058,
+          "max_speed": 1.4976896385260129e-05,
+          "minimum_phi": -0.9900083932352337,
+          "maximum_phi": 0.989233333897897
+        },
+        {
+          "step": 150.0,
+          "jump_inside_minus_outside": 0.0016455111062448889,
+          "max_speed": 1.3292080746659903e-05,
+          "minimum_phi": -0.9900059098240036,
+          "maximum_phi": 0.9892285389068842
+        },
+        {
+          "step": 200.0,
+          "jump_inside_minus_outside": 0.0016415821891247336,
+          "max_speed": 1.2168318673916815e-05,
+          "minimum_phi": -0.9900045637660205,
+          "maximum_phi": 0.9892143380951444
+        }
+      ]
+    },
+    {
+      "radius": 12.0,
+      "interface_width_scale": 2.5495097567963922,
+      "radius_over_interface_scale": 4.706787243316417,
+      "steps": 200,
+      "pressure_jump_inside_minus_outside": 0.0013571547289107058,
+      "discrete_planar_sigma_over_radius": 0.0013200806249108281,
+      "relative_error_to_discrete_sigma_over_radius": 0.028084727023686216,
+      "late_pressure_jump_relative_spread": 0.0027806895154691112,
+      "maximum_speed": 4.761278313983146e-05,
+      "maximum_mach": 8.246775948794691e-05,
+      "maximum_per_step_phase_mass_error": 9.094947017729282e-13,
+      "total_phase_mass_error": -4.547473508864641e-13,
+      "final_phase_range": [
+        -0.9900040209789809,
+        0.9898371654176259
+      ],
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.00034139878086223997,
+        "max_unbalanced_force": 5.087080009635257e-06,
+        "max_unbalanced_force_divergence": 2.4800529125564876e-19,
+        "pressure_mean": 2.0328790734103208e-20
+      },
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "jump_inside_minus_outside": 0.0013571652097553186,
+          "max_speed": 1.6588160225466183e-05,
+          "minimum_phi": -0.9900129312580666,
+          "maximum_phi": 0.9898392768874876
+        },
+        {
+          "step": 100.0,
+          "jump_inside_minus_outside": 0.0013609330082022348,
+          "max_speed": 1.6197053154114808e-05,
+          "minimum_phi": -0.9900059895146994,
+          "maximum_phi": 0.9898495906182375
+        },
+        {
+          "step": 150.0,
+          "jump_inside_minus_outside": 0.001359772100711117,
+          "max_speed": 1.4754038972319271e-05,
+          "minimum_phi": -0.9900044124633748,
+          "maximum_phi": 0.9898457831642359
+        },
+        {
+          "step": 200.0,
+          "jump_inside_minus_outside": 0.0013571547289107058,
+          "max_speed": 1.3526526501867204e-05,
+          "minimum_phi": -0.9900040209789809,
+          "maximum_phi": 0.9898371654176259
+        }
+      ]
+    },
+    {
+      "radius": 14.0,
+      "interface_width_scale": 2.5495097567963922,
+      "radius_over_interface_scale": 5.491251783869154,
+      "steps": 200,
+      "pressure_jump_inside_minus_outside": 0.0011577394300671868,
+      "discrete_planar_sigma_over_radius": 0.0011314976784949954,
+      "relative_error_to_discrete_sigma_over_radius": 0.023192050740303366,
+      "late_pressure_jump_relative_spread": 0.0024302689586867357,
+      "maximum_speed": 4.0613290590024075e-05,
+      "maximum_mach": 7.034428276448068e-05,
+      "maximum_per_step_phase_mass_error": 4.547473508864641e-13,
+      "total_phase_mass_error": 0.0,
+      "final_phase_range": [
+        -0.9900025688916849,
+        0.9899665757788411
+      ],
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.00029278188019084516,
+        "max_unbalanced_force": 4.928627230779716e-06,
+        "max_unbalanced_force_divergence": 2.3267267142136584e-19,
+        "pressure_mean": 0.0
+      },
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "jump_inside_minus_outside": 0.0011583377025978338,
+          "max_speed": 1.7687595807787566e-05,
+          "minimum_phi": -0.9900106548664663,
+          "maximum_phi": 0.9899684157963835
+        },
+        {
+          "step": 100.0,
+          "jump_inside_minus_outside": 0.0011605559987872098,
+          "max_speed": 1.7946638764260697e-05,
+          "minimum_phi": -0.9900028593451536,
+          "maximum_phi": 0.9899744313987632
+        },
+        {
+          "step": 150.0,
+          "jump_inside_minus_outside": 0.001159180875808948,
+          "max_speed": 1.505994744240877e-05,
+          "minimum_phi": -0.9900030402812774,
+          "maximum_phi": 0.9899710153670916
+        },
+        {
+          "step": 200.0,
+          "jump_inside_minus_outside": 0.0011577394300671868,
+          "max_speed": 1.4949416461717197e-05,
+          "minimum_phi": -0.9900025688916849,
+          "maximum_phi": 0.9899665757788411
+        }
+      ]
+    },
+    {
+      "radius": 16.0,
+      "interface_width_scale": 2.5495097567963922,
+      "radius_over_interface_scale": 6.275716324421889,
+      "steps": 200,
+      "pressure_jump_inside_minus_outside": 0.0010097631735627845,
+      "discrete_planar_sigma_over_radius": 0.000990060468683121,
+      "relative_error_to_discrete_sigma_over_radius": 0.019900506588117803,
+      "late_pressure_jump_relative_spread": 0.0022852286743342523,
+      "maximum_speed": 3.553858869432395e-05,
+      "maximum_mach": 6.155464124786198e-05,
+      "maximum_per_step_phase_mass_error": 9.094947017729282e-13,
+      "total_phase_mass_error": -4.547473508864641e-13,
+      "final_phase_range": [
+        -0.9900005804628084,
+        0.9899927422808177
+      ],
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.000256271100025219,
+        "max_unbalanced_force": 4.9609361718676e-06,
+        "max_unbalanced_force_divergence": 2.574326686969156e-19,
+        "pressure_mean": 6.776263578034403e-21
+      },
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "jump_inside_minus_outside": 0.0010107075781310253,
+          "max_speed": 1.6604484610490397e-05,
+          "minimum_phi": -0.9900056015604659,
+          "maximum_phi": 0.9899967837058304
+        },
+        {
+          "step": 100.0,
+          "jump_inside_minus_outside": 0.001012072947267585,
+          "max_speed": 1.8591459304071595e-05,
+          "minimum_phi": -0.9900007310270165,
+          "maximum_phi": 0.9899975668400631
+        },
+        {
+          "step": 150.0,
+          "jump_inside_minus_outside": 0.0010104192320432494,
+          "max_speed": 1.515991362643394e-05,
+          "minimum_phi": -0.9900052638432946,
+          "maximum_phi": 0.9899939111420633
+        },
+        {
+          "step": 200.0,
+          "jump_inside_minus_outside": 0.0010097631735627845,
+          "max_speed": 1.577655988583997e-05,
+          "minimum_phi": -0.9900005804628084,
+          "maximum_phi": 0.9899927422808177
+        }
+      ]
+    },
+    {
+      "radius": 18.0,
+      "interface_width_scale": 2.5495097567963922,
+      "radius_over_interface_scale": 7.060180864974626,
+      "steps": 200,
+      "pressure_jump_inside_minus_outside": 0.0008956817586695513,
+      "discrete_planar_sigma_over_radius": 0.000880053749940552,
+      "relative_error_to_discrete_sigma_over_radius": 0.01775801617805154,
+      "late_pressure_jump_relative_spread": 0.0033353553970043555,
+      "maximum_speed": 3.154537068954958e-05,
+      "maximum_mach": 5.463818477789395e-05,
+      "maximum_per_step_phase_mass_error": 4.547473508864641e-13,
+      "total_phase_mass_error": -4.547473508864641e-13,
+      "final_phase_range": [
+        -0.9899988366360478,
+        0.9899967655410709
+      ],
+      "initial_pressure_balance": {
+        "max_capillary_force": 0.0002278492495466,
+        "max_unbalanced_force": 5.057630246518808e-06,
+        "max_unbalanced_force_divergence": 1.9174915138622362e-19,
+        "pressure_mean": 0.0
+      },
+      "pressure_history": [
+        {
+          "step": 50.0,
+          "jump_inside_minus_outside": 0.0008945163805013996,
+          "max_speed": 1.6759263865158113e-05,
+          "minimum_phi": -0.9900110586584431,
+          "maximum_phi": 0.9900052656028685
+        },
+        {
+          "step": 100.0,
+          "jump_inside_minus_outside": 0.0008975044806767279,
+          "max_speed": 1.807507462411812e-05,
+          "minimum_phi": -0.9899993363937082,
+          "maximum_phi": 0.9900005795569828
+        },
+        {
+          "step": 150.0,
+          "jump_inside_minus_outside": 0.0008958437428722505,
+          "max_speed": 1.585602911783333e-05,
+          "minimum_phi": -0.9900086474783945,
+          "maximum_phi": 0.9899959487801367
+        },
+        {
+          "step": 200.0,
+          "jump_inside_minus_outside": 0.0008956817586695513,
+          "max_speed": 1.6474943347009634e-05,
+          "minimum_phi": -0.9899988366360478,
+          "maximum_phi": 0.9899967655410709
+        }
+      ]
+    }
+  ],
+  "scope_limitations": [
+    "radius sweep at one 64x64 lattice spacing; this is not spatial grid refinement",
+    "equal phase densities only; no high-density-ratio interface stability claim",
+    "the pressure initializer balances the resolvable periodic capillary-force component and reports its residual",
+    "single-relaxation-time periodic LBM only; no wall wetting, dynamic interface, or dam-break validation",
+    "no Qiskit execution, noisy simulator, or physical QPU result"
+  ],
+  "raw_arrays": "laplace_radius_sweep.npz"
+}

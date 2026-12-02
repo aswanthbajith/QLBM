@@ -94,6 +94,10 @@ shear wave converges to the analytical Navier--Stokes viscosity limit with
 orders 2.008 and 1.998 on 16², 32², and 64² grids; see
 `increment_results/two_phase_lbm_hydrodynamic/` and reproduce it with
 `python3 two_phase_lbm_hydrodynamic_validation.py`.
+The kinetic pressure jump also follows the discrete Laplace trend across five
+drop radii on a fixed 64² grid (R²=0.99994); see
+`increment_results/two_phase_lbm_laplace/`. This radius sweep is not grid
+refinement or high-density-ratio validation.
 
 This is the first classical kinetic milestone for new QLBM development. An
 ideal logical hybrid step now separates classical collision, direct ideal

@@ -200,6 +200,24 @@ are material assumptions of this successful case. High-density-ratio
 stability, spatial convergence of the kinetic pressure jump, dynamic interfaces,
 wetting, and dam-break behavior remain unvalidated.
 
+## Kinetic Laplace-pressure radius sweep
+
+The D2Q9 static-drop check was extended to radii `R=10,12,14,16,18` on a
+single periodic 64x64 lattice, with 200 steps per drop. All runs stayed within
+`[-1,1]`, conserved total phase mass to at most `9.1e-13`, and had maximum
+speed at most `5.86e-5`. The measured pressure jumps differ from the discrete
+planar-stencil `sigma/R` values by `3.63%`, `2.81%`, `2.32%`, `1.99%`, and
+`1.78%`, respectively. A linear fit of pressure jump against `1/R` has
+`R^2=0.999941`; its through-origin slope is `2.79%` above the independently
+measured discrete planar tension. The decreasing relative error is consistent
+with finite diffuse-interface curvature effects.
+
+The data and radius-specific fields are in
+`increment_results/two_phase_lbm_laplace/two-phase-lbm-laplace-20261202T032004Z/`.
+This is a radius sweep at one lattice spacing, not spatial grid refinement.
+It remains an equal-density equilibrium check and does not establish
+high-density-ratio stability, dynamic interface transport, or wetting.
+
 ## Kinetic bulk-flow convergence check
 
 The D2Q9 backend also passes a periodic shear-wave viscosity check in the
@@ -272,7 +290,8 @@ Run the resolved-interface workflows with
 kinetic interface runs. Run `python3 two_phase_lbm_hydrodynamic_validation.py`
 for the kinetic shear-wave convergence check. The scripts
 `two_phase_solver_validation.py`,
-`two_phase_lbm_validation.py`, and `two_phase_quantum_streaming_validation.py`
+`two_phase_lbm_validation.py`, `two_phase_lbm_laplace_validation.py`, and
+`two_phase_quantum_streaming_validation.py`
 write fields and reports to new timestamped directories under
 `increment_results/`. The optional Qiskit environment runs
 `two_phase_qiskit_streaming_compile.py` and
