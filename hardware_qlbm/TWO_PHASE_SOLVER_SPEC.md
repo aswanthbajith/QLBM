@@ -214,7 +214,8 @@ criteria are met or the user changes that constraint.
 ## Quantum and hybrid boundary
 
 The new D2Q9 kinetic equations and classical collision/streaming step exist.
-There is not yet an executable Qiskit circuit or end-to-end hybrid timestep.
+There is an ideal logical hybrid timestep, but not an executable Qiskit circuit
+or measurement-driven hybrid run.
 The current D1Q3 collision and reduced D2Q9 streaming experiments remain
 separate and are not silently reused as a full NSCH circuit. In particular,
 both new population distributions can be signed, unlike the existing
@@ -237,6 +238,14 @@ signed-population decoding.
 The 448 unused direction labels receive a reversible extension but are not
 populated by the encoder. These logical gates have not been decomposed into
 Qiskit or synthesized against device connectivity.
+
+`logical_hybrid_step_exact` connects the LBM stages: classical BGK collision
+and force evaluation, direct NumPy amplitude loading, logical periodic
+streaming, and exact probability/sign/L1 decoding. On the saved 4x4 case its
+phase output agrees with the vectorized classical step within `2.78e-17` and
+the independent scalar reference within `8.33e-17`. State preparation is not
+compiled, exact probabilities stand in for measurement, and finite-shot counts
+are not fed back into a following timestep.
 
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a
@@ -261,7 +270,7 @@ sample, not a noise or hardware result. In the 4x4 logical comparison, the
 factorized direction code reduces the controlled-X operation count from 24 to
 8 and maximum control count from five to three. The existing 9-qubit
 single-distribution D2Q9 streaming result is not the circuit for this
-two-distribution signed state. No QPU job, end-to-end quantum timestep, or
+two-distribution signed state. No QPU job, measurement-driven timestep, or
 quantum advantage is claimed.
 
 ## Primary model source

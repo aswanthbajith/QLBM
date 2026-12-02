@@ -1,15 +1,18 @@
 """Logical periodic streaming for signed two-distribution D2Q9 populations.
 
-This module describes and simulates a 10-qubit basis permutation. It does not
-build a Qiskit circuit, prepare the encoded amplitudes, or submit a QPU job.
-Each population magnitude is encoded as a probability and its sign is stored in
-one label bit; the distribution selector distinguishes flow from phase.
+This module describes and simulates a 10-qubit basis permutation and an ideal
+logical hybrid timestep. It does not build a Qiskit circuit, synthesize state
+preparation, or submit a QPU job. Each population magnitude is encoded as a
+probability and its sign is stored in one label bit; the distribution selector
+distinguishes flow from phase.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass
 
 import numpy as np
+
+import two_phase_lbm as lbm
 
 
 N_QUBITS = 10
@@ -446,3 +449,23 @@ def validate_population_streaming(
         "nonzero_population_values": int(np.count_nonzero(flow) + np.count_nonzero(phase)),
         "nonzero_signed_label_support": int(np.count_nonzero(source_state)),
     }
+
+
+def logical_hybrid_step_exact(
+    state: lbm.LBMState,
+    params: lbm.LBMParameters = lbm.LBMParameters(),
+) -> tuple[lbm.LBMState, lbm.LBMDiagnostics]:
+    """Run classical collision plus exact logical streaming and probability decode.
+
+    This validates hybrid-step orchestration with an ideal NumPy statevector.
+    State preparation is direct amplitude loading, probabilities are decoded
+    exactly, and collision/force evaluation remains classical. It is not an
+    executable Qiskit or finite-shot/QPU timestep.
+    """
+    collided, phi_before, density_before = lbm._collide_state(state, params)
+    amplitudes, normalization = encode_signed_populations(collided.flow, collided.phase)
+    streamed = apply_streaming(amplitudes)
+    flow, phase = decode_signed_probabilities(np.abs(streamed) ** 2, normalization)
+    result = lbm.LBMState(flow=flow, phase=phase, step=state.step + 1)
+    diagnostics = lbm._step_diagnostics(phi_before, density_before, result, params)
+    return result, diagnostics

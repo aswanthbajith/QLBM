@@ -5,9 +5,10 @@ import numpy as np
 
 import two_phase_lbm as lbm
 import two_phase_quantum_streaming as transport
+import two_phase_lbm_reference as lbm_reference
 
 
-def signed_state() -> lbm.LBMState:
+def signed_state(params: lbm.LBMParameters = lbm.LBMParameters()) -> lbm.LBMState:
     y, x = np.indices((4, 4), dtype=np.float64)
     angle_x = 2.0 * np.pi * x / 4.0
     angle_y = 2.0 * np.pi * y / 4.0
@@ -15,7 +16,7 @@ def signed_state() -> lbm.LBMState:
     velocity = np.empty((4, 4, 2), dtype=np.float64)
     velocity[..., 0] = 0.005 * np.sin(angle_x) * np.cos(angle_y)
     velocity[..., 1] = -0.005 * np.cos(angle_x) * np.sin(angle_y)
-    return lbm.initialize(phi, velocity, pressure=0.0)
+    return lbm.initialize(phi, velocity, pressure=0.0, params=params)
 
 
 class TestTwoPhaseQuantumStreaming(unittest.TestCase):
@@ -63,6 +64,32 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
         self.assertEqual(report["nonzero_signed_label_support"], expected_support)
         self.assertGreater(report["sampled_population_errors"]["flow_max_abs"], 0.0)
         self.assertGreater(report["sampled_population_errors"]["phase_max_abs"], 0.0)
+
+    def test_exact_logical_hybrid_step_matches_classical_lbm_and_reference(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+            mobility=0.01,
+            phase_coupling=1.0,
+            bulk_energy=0.02,
+            gradient_energy=0.005,
+        )
+        state = signed_state(params)
+        target, target_diagnostics = lbm.step(state, params)
+        expected, _ = lbm_reference.step(state, params)
+        hybrid, hybrid_diagnostics = transport.logical_hybrid_step_exact(state, params)
+        self.assertEqual(hybrid.step, state.step + 1)
+        np.testing.assert_allclose(hybrid.flow, target.flow, rtol=2e-13, atol=2e-14)
+        np.testing.assert_allclose(hybrid.phase, target.phase, rtol=2e-13, atol=2e-14)
+        np.testing.assert_allclose(hybrid.flow, expected.flow, rtol=2e-12, atol=2e-13)
+        np.testing.assert_allclose(hybrid.phase, expected.phase, rtol=2e-12, atol=2e-13)
+        self.assertAlmostEqual(
+            hybrid_diagnostics.mixture_mass_after,
+            target_diagnostics.mixture_mass_after,
+            places=10,
+        )
 
     def test_invalid_shapes_and_zero_normalization_are_rejected(self):
         with self.assertRaises(ValueError):

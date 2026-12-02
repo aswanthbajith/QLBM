@@ -83,10 +83,13 @@ checks cover only one 4×4 step on a smooth weak-composition field; they do not
 establish high-contrast stability. Separate direct-DFT and scalar-loop
 references cross-check the two implementations on the existing 4×4 gate.
 
-This is the first classical kinetic milestone for new QLBM development. It is
-not yet wired to a two-distribution quantum circuit; it has no wall/wetting
-boundary, resolved interface benchmark, or physical QPU result. The previous
-D1Q3 and reduced D2Q9 quantum artifacts remain separate experiments.
+This is the first classical kinetic milestone for new QLBM development. An
+ideal logical hybrid step now separates classical collision, direct ideal
+statevector loading, logical streaming, and exact decode; it matches the
+classical kinetic step and scalar reference on the 4×4 case. There is still no
+executable Qiskit circuit, measurement-driven feedback, wall/wetting boundary,
+resolved interface benchmark, or physical QPU result. The previous D1Q3 and
+reduced D2Q9 quantum artifacts remain separate experiments.
 
 ## Signed two-distribution logical periodic streaming
 
@@ -101,10 +104,12 @@ operations and five controls for a direct direction-index baseline; both are
 logical counts, not device costs. Run
 `python3 -m unittest test_two_phase_quantum_streaming.py -v` and
 `python3 two_phase_quantum_streaming_validation.py` to reproduce the checks and
-an ideal seeded 8,192-shot sample. This is a NumPy logical-gate simulation,
-not Qiskit transpilation, native-device synthesis, noisy simulation, or QPU
-execution. State preparation, collision, and the full hybrid loop are still
-unimplemented for this encoding.
+an ideal seeded 8,192-shot sample. `logical_hybrid_step_exact` additionally
+compares a complete classical-collision/logical-streaming/exact-decode step to
+the vectorized kinetic solver and independent scalar reference. This is a
+NumPy logical-gate simulation, not Qiskit transpilation, native-device
+synthesis, noisy simulation, or QPU execution. Quantum state preparation and
+measurement-driven feedback remain unimplemented for this encoding.
 
 ## References
 

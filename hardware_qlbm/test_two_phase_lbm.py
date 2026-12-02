@@ -19,6 +19,29 @@ def smooth_initial_state(params: lbm.LBMParameters) -> lbm.LBMState:
 
 
 class TestTwoPhaseLBM(unittest.TestCase):
+    def test_collision_and_periodic_stream_are_separate_conservative_stages(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+        )
+        state = smooth_initial_state(params)
+        collided = lbm.collide(state, params)
+        self.assertEqual(collided.step, state.step)
+        np.testing.assert_allclose(
+            np.sum(collided.phase, axis=-1), np.sum(state.phase, axis=-1), atol=2e-14
+        )
+        np.testing.assert_allclose(
+            np.sum(collided.flow, axis=-1), np.sum(state.flow, axis=-1), atol=2e-14
+        )
+
+        streamed = lbm.stream(collided)
+        self.assertEqual(streamed.step, state.step + 1)
+        advanced, _ = lbm.step(state, params)
+        np.testing.assert_allclose(streamed.phase, advanced.phase, rtol=0.0, atol=2e-14)
+        np.testing.assert_allclose(streamed.flow, advanced.flow, rtol=0.0, atol=2e-14)
+
     def test_uniform_equilibrium_is_stationary(self):
         params = lbm.LBMParameters()
         phi = np.full((4, 4), 0.25)

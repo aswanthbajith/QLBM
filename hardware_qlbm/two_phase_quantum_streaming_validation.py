@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 
 import two_phase_lbm as lbm
+import two_phase_lbm_reference as lbm_reference
 import two_phase_quantum_streaming as transport
 
 
@@ -16,7 +17,7 @@ SHOTS = 8192
 SEED = 20261202
 
 
-def initial_state() -> lbm.LBMState:
+def initial_state() -> tuple[lbm.LBMState, lbm.LBMParameters]:
     y, x = np.indices((4, 4), dtype=np.float64)
     angle_x = 2.0 * np.pi * x / 4.0
     angle_y = 2.0 * np.pi * y / 4.0
@@ -34,17 +35,34 @@ def initial_state() -> lbm.LBMState:
         bulk_energy=0.02,
         gradient_energy=0.005,
     )
-    return lbm.initialize(phi, velocity, pressure=0.0, params=params)
+    return lbm.initialize(phi, velocity, pressure=0.0, params=params), params
 
 
 def run(output: Path) -> dict[str, object]:
     if output.exists():
         raise FileExistsError(f"refusing to overwrite existing output: {output}")
-    state = initial_state()
+    state, params = initial_state()
     permutation = transport.verify_streaming_permutation()
     population = transport.validate_population_streaming(
         state.flow, state.phase, shots=SHOTS, seed=SEED
     )
+    hybrid, hybrid_diagnostics = transport.logical_hybrid_step_exact(state, params)
+    classical, classical_diagnostics = lbm.step(state, params)
+    reference, reference_diagnostics = lbm_reference.step(state, params)
+    hybrid_errors = {
+        "flow_vs_vectorized_classical_max_abs": float(
+            np.max(np.abs(hybrid.flow - classical.flow))
+        ),
+        "phase_vs_vectorized_classical_max_abs": float(
+            np.max(np.abs(hybrid.phase - classical.phase))
+        ),
+        "flow_vs_scalar_reference_max_abs": float(
+            np.max(np.abs(hybrid.flow - reference.flow))
+        ),
+        "phase_vs_scalar_reference_max_abs": float(
+            np.max(np.abs(hybrid.phase - reference.phase))
+        ),
+    }
     amplitudes, normalization = transport.encode_signed_populations(state.flow, state.phase)
     streamed_amplitudes = transport.apply_streaming(amplitudes)
     classical_flow, classical_phase = transport.classical_stream(state.flow, state.phase)
@@ -56,6 +74,8 @@ def run(output: Path) -> dict[str, object]:
         raise AssertionError("the logical streaming map is not a reversible permutation")
     if population["exact_decoded_vs_classical_max_abs_error"] > 2e-14:
         raise AssertionError("logical signed streaming disagrees with classical transport")
+    if max(hybrid_errors.values()) > 2e-13:
+        raise AssertionError("ideal logical hybrid step disagrees with the classical references")
 
     output.mkdir(parents=True, exist_ok=False)
     np.savez_compressed(
@@ -68,6 +88,12 @@ def run(output: Path) -> dict[str, object]:
         phase_classical_streamed=classical_phase,
         ideal_probabilities=np.abs(streamed_amplitudes) ** 2,
         sampled_counts=sampled_counts,
+        hybrid_flow=hybrid.flow,
+        hybrid_phase=hybrid.phase,
+        vectorized_classical_flow=classical.flow,
+        vectorized_classical_phase=classical.phase,
+        scalar_reference_flow=reference.flow,
+        scalar_reference_phase=reference.phase,
         l1_normalization=np.asarray(normalization),
     )
     report: dict[str, object] = {
@@ -89,6 +115,28 @@ def run(output: Path) -> dict[str, object]:
         "population_validation": {
             key: value for key, value in population.items() if key != "sampled_counts"
         },
+        "ideal_logical_hybrid_timestep": {
+            "stages": [
+                "classical variable-density BGK collision and force evaluation",
+                "direct ideal NumPy amplitude loading from signed post-collision populations",
+                "10-qubit logical controlled-X periodic streaming permutation",
+                "exact statevector probability readout and sign/L1 decoding",
+            ],
+            "step_index": hybrid.step,
+            "max_abs_difference_to_vectorized_classical_step": {
+                "flow": hybrid_errors["flow_vs_vectorized_classical_max_abs"],
+                "phase": hybrid_errors["phase_vs_vectorized_classical_max_abs"],
+            },
+            "max_abs_difference_to_independent_scalar_step": {
+                "flow": hybrid_errors["flow_vs_scalar_reference_max_abs"],
+                "phase": hybrid_errors["phase_vs_scalar_reference_max_abs"],
+            },
+            "diagnostics": hybrid_diagnostics.__dict__,
+            "vectorized_classical_diagnostics": classical_diagnostics.__dict__,
+            "scalar_reference_diagnostics": reference_diagnostics.__dict__,
+            "finite_shot_counts_fed_back_into_timestep": False,
+            "qiskit_or_qpu_execution": False,
+        },
         "logical_resource_boundary": {
             "system_qubits": permutation["qubits"],
             "valid_signed_population_labels": permutation["valid_population_label_states"],
@@ -103,7 +151,7 @@ def run(output: Path) -> dict[str, object]:
             "physical_qpu_job": None,
         },
         "hybrid_boundary": [
-            "The NumPy solver computes both signed distributions and their L1 normalization classically.",
+            "The NumPy solver computes both signed distributions, the collision target, and their L1 normalization classically.",
             "The measured probability must be multiplied by the externally known L1 normalization and its sign label to reconstruct each value.",
             "Collision, chemical potential, force evaluation, and population re-preparation between timesteps are not implemented as quantum operations.",
             "The 8192-shot counts are one deterministic-seed ideal multinomial sample, not a noisy simulator or hardware measurement.",
@@ -113,7 +161,7 @@ def run(output: Path) -> dict[str, object]:
     (output / "validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
         "# 4x4 signed two-distribution D2Q9 logical streaming\n\n"
-        "`validation.json` records an exhaustive logical permutation check over all 1024 labels, including inverse and four-step periodic return, plus an exact population-level comparison and a seeded ideal 8192-shot sample. The factorized direction-code map uses 8 logical controlled-X operations with at most 3 controls, versus 24 operations with at most 5 controls for the direct direction-index baseline; both are exhaustively checked. `signed_streaming_4x4.npz` preserves the signed source populations, encoded statevector, streamed statevector, classical output, ideal probabilities, and sampled counts. These are logical gates only: no Qiskit synthesis, backend topology, noise model, QPU job, or physical measurement is included. State preparation, collision, and re-preparation costs remain unmeasured.\n",
+        "`validation.json` records an exhaustive logical permutation check over all 1024 labels, including inverse and four-step periodic return, plus an exact population-level comparison, a complete ideal logical hybrid step, and a seeded ideal 8192-shot sample. The factorized direction-code map uses 8 logical controlled-X operations with at most 3 controls, versus 24 operations with at most 5 controls for the direct direction-index baseline; both are exhaustively checked. `signed_streaming_4x4.npz` preserves the signed source populations, encoded statevector, streamed statevector, exact hybrid-step output, classical outputs, ideal probabilities, and sampled counts. These are logical gates only: no Qiskit synthesis, backend topology, noise model, QPU job, or physical measurement is included. State preparation and re-preparation costs remain unmeasured; collision is classical.\n",
         encoding="utf-8",
     )
     return report

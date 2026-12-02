@@ -332,12 +332,12 @@ def initialize(
     return state
 
 
-def step(
+def _collide_state(
     state: LBMState,
-    params: LBMParameters = LBMParameters(),
-) -> tuple[LBMState, LBMDiagnostics]:
-    """Apply local phase/flow collisions followed by periodic D2Q9 streaming."""
-    ny, nx = _validate_state(state)
+    params: LBMParameters,
+) -> tuple[LBMState, np.ndarray, np.ndarray]:
+    """Apply local BGK collisions and return the pre-collision phase/density fields."""
+    _validate_state(state)
     phi, pressure, velocity, mu, force = macros(state, params)
     speed = np.sqrt(np.sum(velocity * velocity, axis=-1))
     max_speed = float(np.max(speed))
@@ -366,14 +366,38 @@ def step(
     tau_flow = params.tau_flow(phi)
     flow_post = state.flow - (state.flow - flow_eq) / tau_flow[..., None]
     flow_post += (1.0 - 0.5 / tau_flow[..., None]) * flow_source
+    collided = LBMState(flow=flow_post, phase=phase_post, step=state.step)
+    if not np.isfinite(collided.flow).all() or not np.isfinite(collided.phase).all():
+        raise ArithmeticError("local collision produced non-finite populations")
+    return collided, phi, density
 
-    phase_streamed = np.empty_like(phase_post)
-    flow_streamed = np.empty_like(flow_post)
+
+def collide(
+    state: LBMState,
+    params: LBMParameters = LBMParameters(),
+) -> LBMState:
+    """Return post-collision populations without applying spatial streaming."""
+    collided, _phi, _density = _collide_state(state, params)
+    return collided
+
+
+def stream(state: LBMState) -> LBMState:
+    """Stream already-collided populations one periodic D2Q9 link step."""
+    _validate_state(state)
+    phase_streamed = np.empty_like(state.phase)
+    flow_streamed = np.empty_like(state.flow)
     for i in range(9):
-        phase_streamed[..., i] = _shift(phase_post[..., i], i, 1)
-        flow_streamed[..., i] = _shift(flow_post[..., i], i, 1)
+        phase_streamed[..., i] = _shift(state.phase[..., i], i, 1)
+        flow_streamed[..., i] = _shift(state.flow[..., i], i, 1)
+    return LBMState(flow=flow_streamed, phase=phase_streamed, step=state.step + 1)
 
-    result = LBMState(flow=flow_streamed, phase=phase_streamed, step=state.step + 1)
+
+def _step_diagnostics(
+    source_phi: np.ndarray,
+    source_density: np.ndarray,
+    result: LBMState,
+    params: LBMParameters,
+) -> LBMDiagnostics:
     phi_new, _, velocity_new, _, _ = macros(result, params)
     if np.min(phi_new) < -1.0 or np.max(phi_new) > 1.0:
         raise ValueError("phase LBM left [-1, 1]; reduce mobility/timestep or revise parameters")
@@ -381,15 +405,15 @@ def step(
     if max_mach_new > params.max_mach:
         raise ValueError(f"low-Mach limit exceeded after streaming: Ma={max_mach_new:.6g}")
     divergence = gradient(velocity_new[..., 0])[..., 0] + gradient(velocity_new[..., 1])[..., 1]
-    phase_before = float(np.sum(phi))
+    phase_before = float(np.sum(source_phi))
     phase_after = float(np.sum(phi_new))
     if abs(phase_after - phase_before) > 1e-10 * max(1.0, abs(phase_before)):
         raise ArithmeticError("periodic D2Q9 phase streaming failed global conservation")
-    mixture_mass_before = float(np.sum(density))
+    mixture_mass_before = float(np.sum(source_density))
     mixture_mass_after = float(np.sum(params.density(phi_new)))
     if abs(mixture_mass_after - mixture_mass_before) > 1e-10 * max(1.0, abs(mixture_mass_before)):
         raise ArithmeticError("periodic D2Q9 phase update changed total mixture mass")
-    diagnostics = LBMDiagnostics(
+    return LBMDiagnostics(
         order_parameter_before=phase_before,
         order_parameter_after=phase_after,
         mixture_mass_before=mixture_mass_before,
@@ -400,4 +424,13 @@ def step(
         min_phi=float(np.min(phi_new)),
         max_phi=float(np.max(phi_new)),
     )
-    return result, diagnostics
+
+
+def step(
+    state: LBMState,
+    params: LBMParameters = LBMParameters(),
+) -> tuple[LBMState, LBMDiagnostics]:
+    """Apply local BGK collision followed by periodic D2Q9 streaming."""
+    collided, phi, density = _collide_state(state, params)
+    result = stream(collided)
+    return result, _step_diagnostics(phi, density, result, params)
