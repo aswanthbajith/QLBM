@@ -1,0 +1,68 @@
+{
+  "generated_at_utc": "2026-12-02T01:10:07.817541+00:00",
+  "status": "One complete periodic NSCH timestep cross-checked on 4x4",
+  "execution": "Classical NumPy vectorized solver vs direct scalar DFT and dense pressure solve; no quantum circuit, simulator, or QPU",
+  "grid": [
+    4,
+    4
+  ],
+  "timestep": 1e-05,
+  "reference_densities_liquid_gas": [
+    10.0,
+    1.0
+  ],
+  "relative_density_ratio": 10.0,
+  "parameters": {
+    "viscosities_liquid_gas": [
+      0.05,
+      0.07
+    ],
+    "mobility": 0.001,
+    "bulk_energy": 0.02,
+    "gradient_energy": 0.005,
+    "dx": 1.0,
+    "gravity": [
+      0.0,
+      0.0
+    ]
+  },
+  "max_abs_difference_to_scalar_reference": {
+    "phase_max_abs": 0.0,
+    "velocity_max_abs": 2.5266092611444774e-18,
+    "pressure_max_abs": 1.2061342131577352e-12
+  },
+  "comparison_tolerances": {
+    "phase_max_abs": 2e-12,
+    "velocity_max_abs": 2e-11,
+    "pressure_max_abs": 2e-09
+  },
+  "vectorized_diagnostics": {
+    "phase_mass_before": 3.2,
+    "phase_mass_after": 3.2,
+    "mixture_mass_before": 102.4,
+    "mixture_mass_after": 102.4,
+    "max_divergence": 2.4048884643222145e-19,
+    "pressure_iterations": 2,
+    "pressure_residual": 6.801872689090851e-14,
+    "min_phi": 0.18000000000698968,
+    "max_phi": 0.21999999999301034
+  },
+  "scalar_reference_diagnostics": {
+    "phase_mass_before": 3.2,
+    "phase_mass_after": 3.2,
+    "mixture_mass_before": 102.4,
+    "mixture_mass_after": 102.4,
+    "max_divergence": 1.2369631722098255e-18,
+    "pressure_iterations": 0,
+    "pressure_residual": 1.0309522939288875e-19,
+    "min_phi": 0.18000000000698968,
+    "max_phi": 0.21999999999301034
+  },
+  "scope_limitations": [
+    "single one-step implementation cross-check on a 4x4 periodic grid",
+    "not a resolved interface, static-drop, Laplace-pressure, wetting, dam-break, or grid-convergence result",
+    "not a kinetic LBM population update or end-to-end quantum/hybrid circuit",
+    "no QPU job or physical hardware measurement"
+  ],
+  "raw_arrays": "step_4x4.npz"
+}

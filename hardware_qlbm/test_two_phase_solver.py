@@ -1,0 +1,94 @@
+"""Small-grid tests for the first complete periodic NSCH timestep."""
+import unittest
+
+import numpy as np
+
+import two_phase_reference as reference
+import two_phase_solver as solver
+
+
+def smooth_state() -> solver.TwoPhaseState:
+    y, x = np.indices((4, 4), dtype=np.float64)
+    angle_x = 2.0 * np.pi * x / 4.0
+    angle_y = 2.0 * np.pi * y / 4.0
+    phi = 0.2 + 0.02 * np.cos(angle_x) * np.sin(angle_y)
+    velocity = np.empty((4, 4, 2), dtype=np.float64)
+    velocity[..., 0] = 0.01 * np.sin(angle_x) * np.cos(angle_y)
+    velocity[..., 1] = -0.01 * np.cos(angle_x) * np.sin(angle_y)
+    return solver.TwoPhaseState(phi, velocity, np.zeros((4, 4), dtype=np.float64))
+
+
+class TestTwoPhaseSolver(unittest.TestCase):
+    def test_uniform_periodic_state_is_stationary(self):
+        state = solver.TwoPhaseState(
+            phi=np.full((4, 4), 0.3),
+            velocity=np.broadcast_to(np.array((0.01, -0.02)), (4, 4, 2)).copy(),
+            pressure=np.zeros((4, 4)),
+        )
+        params = solver.TwoPhaseParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            viscosity_liquid=0.08,
+            viscosity_gas=0.06,
+            mobility=0.001,
+            bulk_energy=0.02,
+            gradient_energy=0.01,
+            dt=1e-4,
+        )
+        advanced, diagnostics = solver.step(state, params)
+        np.testing.assert_allclose(advanced.phi, state.phi, atol=1e-14)
+        np.testing.assert_allclose(advanced.velocity, state.velocity, atol=1e-13)
+        self.assertLess(diagnostics.max_divergence, 1e-12)
+        self.assertAlmostEqual(diagnostics.phase_mass_after, diagnostics.phase_mass_before, places=12)
+        self.assertAlmostEqual(diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=11)
+
+    def test_complete_step_matches_independent_scalar_reference_on_4x4(self):
+        state = smooth_state()
+        params = solver.TwoPhaseParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            viscosity_liquid=0.05,
+            viscosity_gas=0.07,
+            mobility=0.001,
+            bulk_energy=0.02,
+            gradient_energy=0.005,
+            dt=1e-5,
+        )
+        actual, diagnostics = solver.step(state, params)
+        expected, reference_diagnostics = reference.step(state, params)
+        np.testing.assert_allclose(actual.phi, expected.phi, rtol=2e-11, atol=2e-12)
+        np.testing.assert_allclose(actual.velocity, expected.velocity, rtol=2e-9, atol=2e-11)
+        np.testing.assert_allclose(actual.pressure, expected.pressure, rtol=2e-8, atol=2e-9)
+        self.assertLess(diagnostics.max_divergence, 1e-9)
+        self.assertLess(diagnostics.pressure_residual, 1e-8)
+        self.assertLess(reference_diagnostics.pressure_residual, 1e-8)
+        self.assertAlmostEqual(diagnostics.phase_mass_after, diagnostics.phase_mass_before, places=12)
+        self.assertAlmostEqual(diagnostics.mixture_mass_after, diagnostics.mixture_mass_before, places=10)
+
+    def test_state_bound_is_enforced_without_clipping(self):
+        state = solver.TwoPhaseState(
+            phi=np.full((4, 4), 1.01),
+            velocity=np.zeros((4, 4, 2)),
+            pressure=np.zeros((4, 4)),
+        )
+        with self.assertRaises(ValueError):
+            solver.step(state)
+
+    def test_parameter_domains_are_checked(self):
+        with self.assertRaises(ValueError):
+            solver.TwoPhaseParameters(rho_liquid=0.0)
+        with self.assertRaises(ValueError):
+            solver.TwoPhaseParameters(mobility=-0.1)
+
+    def test_scalar_reference_refuses_grids_larger_than_validation_gate(self):
+        state = solver.TwoPhaseState(
+            phi=np.zeros((5, 5)),
+            velocity=np.zeros((5, 5, 2)),
+            pressure=np.zeros((5, 5)),
+        )
+        with self.assertRaises(ValueError):
+            reference.step(state)
+
+
+if __name__ == "__main__":
+    unittest.main()

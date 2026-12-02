@@ -67,7 +67,25 @@ python qpu.py --backend BACKEND --suite diffusion
 python qpu.py --backend BACKEND --suite dam-step
 ```
 
-The runner stores native depth, active physical qubits, two-qubit count, QPY, logical metrics, backend, and job ID. On retrieval it saves raw counts, total variation distance, invalid-state leakage, valid reconstructed masses (no postselection renormalization). Each time point is an independent circuit with t operations after common initial preparation. Physical QPU execution and hardware/noise validation remain open. No noise-model results are included. Suggested first acceptance criteria (provisional): TVD <= 0.10, leakage <= 0.02 and each phase mass error <= 10% at 0–3 steps, plus reporting raw counts and shot uncertainty. These are engineering goals, not measured results. Qiskit integration must be tested on the installed version before claiming hardware readiness. See official docs below.
+
+## New NSCH two-phase solver milestone
+
+[`TWO_PHASE_SOLVER_SPEC.md`](TWO_PHASE_SOLVER_SPEC.md) documents a new
+periodic incompressible Navier--Stokes/Cahn--Hilliard model and a complete
+variable-density continuum timestep in `two_phase_solver.py`, plus a
+two-distribution D2Q9 kinetic timestep in `two_phase_lbm.py`. The continuum
+step includes conserved interface transport, phase-dependent density and
+viscosity, diffusion-induced mixture mass flux, capillary forcing, and a
+variable-density pressure projection. The kinetic step evolves a pressure
+distribution and a Cahn--Hilliard distribution with BGK collision and periodic
+streaming; its current hydrodynamics are limited to equal density and
+viscosity. Separate direct-DFT and scalar-loop references cross-check the two
+implementations on the existing 4×4 gate.
+
+This is the first classical kinetic milestone for new QLBM development. It is
+not yet wired to a two-distribution quantum circuit; it has no wall/wetting
+boundary, resolved interface benchmark, or physical QPU result. The previous
+D1Q3 and reduced D2Q9 quantum artifacts remain separate experiments.
 
 ## References
 

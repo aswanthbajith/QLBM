@@ -36,7 +36,7 @@ The intended continuum phase transport is
 
 `∂t alpha + ∇·(alpha u) = ∇·(M ∇mu)`.
 
-This advection/diffusion equation, its coupling to the discrete phase populations, and the divergence of the capillary stress are **not implemented**. Therefore the repository currently has local collision/drag components and a closure primitive, not a complete two-phase D2Q9 solver.
+At the time this local-component model was added, this advection/diffusion equation, its coupling to discrete phase populations, and capillary forcing were not implemented. A separate periodic continuum NSCH timestep has since been added in [`two_phase_solver.py`](two_phase_solver.py), with its own small-grid direct-DFT reference in [`two_phase_reference.py`](two_phase_reference.py). That backend does not complete this candidate's two-population D2Q9 collision model or make it a quantum solver; see [`TWO_PHASE_SOLVER_SPEC.md`](TWO_PHASE_SOLVER_SPEC.md).
 
 ## Quantum probability and physical mass
 
@@ -50,7 +50,7 @@ The audited ideal multinomial study uses 8,192 shots, 512 deterministic replicat
 
 The local collision/drag component sweep has 288 seeded cases: four liquid-to-gas population-density ratios (1, 10, 100, 833.33), three relaxation pairs, three drag strengths, and eight reproducible seeds on a 4×4 field. A separately implemented scalar-loop reference agrees with the vectorized target to maximum absolute error `1.71e-13`. Maximum phase-mass error is `4.55e-13`, mixture-momentum error `4.98e-14`, analytic drag-impulse error `4.91e-14`, and the smallest output population is positive (`0.01626`). The recorded checks cover local conservation and positivity only. Uniform closure checks do not validate nonuniform interface behavior.
 
-No independent spatial solver, interface motion, capillary-equilibrium check, Laplace-pressure check, positivity-preserving phase diffusion, or physical dam-break reference has been implemented. The D1Q3 hybrid transport/collision work remains a separate reduced model. The recovered parent QLBM two-phase proxy also remains untouched; neither model is claimed to implement the other's closure.
+The new NSCH backend supplies a spatial timestep and an independent 4×4 implementation oracle, but no resolved interface motion, capillary-equilibrium check, Laplace-pressure check, positivity-preserving phase diffusion, or physical dam-break reference has been validated. The D1Q3 hybrid transport/collision work remains a separate reduced model. The recovered parent QLBM two-phase proxy also remains untouched; neither model is claimed to implement the other's closure.
 
 ## 4×4 dam-break decision
 
