@@ -88,6 +88,21 @@ not yet wired to a two-distribution quantum circuit; it has no wall/wetting
 boundary, resolved interface benchmark, or physical QPU result. The previous
 D1Q3 and reduced D2Q9 quantum artifacts remain separate experiments.
 
+## Signed two-distribution logical periodic streaming
+
+`two_phase_quantum_streaming.py` adds a 10-qubit label map for the new signed
+flow and phase populations on a periodic 4×4 grid. Magnitudes use a common
+L1-normalized probability, with separate sign and distribution bits. Eight
+logical controlled-X operations stream all valid populations; the independent
+coordinate map checks all 1,024 basis labels, inverse streaming, four-step
+periodicity, and complex superpositions. Run
+`python3 -m unittest test_two_phase_quantum_streaming.py -v` and
+`python3 two_phase_quantum_streaming_validation.py` to reproduce the checks and
+an ideal seeded 8,192-shot sample. This is a NumPy logical-gate simulation,
+not Qiskit transpilation, native-device synthesis, noisy simulation, or QPU
+execution. State preparation, collision, and the full hybrid loop are still
+unimplemented for this encoding.
+
 ## References
 
 - IBM Quantum Sampler quickstart: https://quantum.cloud.ibm.com/docs/en/ibm-quantum-compute/get-started-with-sampler

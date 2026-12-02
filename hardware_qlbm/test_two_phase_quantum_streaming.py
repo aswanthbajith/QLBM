@@ -1,0 +1,71 @@
+"""Logical tests for 10-qubit signed two-distribution D2Q9 streaming."""
+import unittest
+
+import numpy as np
+
+import two_phase_lbm as lbm
+import two_phase_quantum_streaming as transport
+
+
+def signed_state() -> lbm.LBMState:
+    y, x = np.indices((4, 4), dtype=np.float64)
+    angle_x = 2.0 * np.pi * x / 4.0
+    angle_y = 2.0 * np.pi * y / 4.0
+    phi = 0.2 + 0.02 * np.cos(angle_x) * np.sin(angle_y)
+    velocity = np.empty((4, 4, 2), dtype=np.float64)
+    velocity[..., 0] = 0.005 * np.sin(angle_x) * np.cos(angle_y)
+    velocity[..., 1] = -0.005 * np.cos(angle_x) * np.sin(angle_y)
+    return lbm.initialize(phi, velocity, pressure=0.0)
+
+
+class TestTwoPhaseQuantumStreaming(unittest.TestCase):
+    def test_all_10_qubit_basis_labels_follow_reversible_periodic_map(self):
+        report = transport.verify_streaming_permutation()
+        self.assertEqual(report["qubits"], 10)
+        self.assertEqual(report["basis_states_checked"], 1024)
+        self.assertEqual(report["valid_population_label_states"], 576)
+        self.assertEqual(report["padded_direction_label_states"], 448)
+        self.assertEqual(report["valid_population_basis_labels_checked"], 576)
+        self.assertTrue(report["all_basis_destinations_unique"])
+        self.assertTrue(report["inverse_checked_on_all_basis_states"])
+        self.assertTrue(report["four_step_periodic_return_checked_on_all_basis_states"])
+        self.assertEqual(report["logical_controlled_x_count"], 8)
+        self.assertEqual(report["max_logical_controls"], 3)
+        self.assertFalse(report["qiskit_transpilation_or_hardware_target_used"])
+
+    def test_signed_populations_stream_and_decode_against_coordinate_reference(self):
+        state = signed_state()
+        self.assertLess(float(np.min(state.flow)), 0.0)
+        self.assertGreater(float(np.max(state.flow)), 0.0)
+        self.assertLess(float(np.min(state.phase)), 0.0)
+        self.assertGreater(float(np.max(state.phase)), 0.0)
+
+        amplitudes, normalization = transport.encode_signed_populations(
+            state.flow, state.phase
+        )
+        decoded_flow, decoded_phase = transport.decode_signed_probabilities(
+            np.abs(amplitudes) ** 2, normalization
+        )
+        np.testing.assert_allclose(decoded_flow, state.flow, rtol=2e-14, atol=2e-14)
+        np.testing.assert_allclose(decoded_phase, state.phase, rtol=2e-14, atol=2e-14)
+
+        report = transport.validate_population_streaming(
+            state.flow, state.phase, shots=8192, seed=17
+        )
+        self.assertLess(report["exact_decoded_vs_classical_max_abs_error"], 2e-14)
+        self.assertEqual(report["sampled_count_total"], 8192)
+        expected_support = int(np.count_nonzero(state.flow) + np.count_nonzero(state.phase))
+        self.assertEqual(report["nonzero_population_values"], expected_support)
+        self.assertEqual(report["nonzero_signed_label_support"], expected_support)
+        self.assertGreater(report["sampled_population_errors"]["flow_max_abs"], 0.0)
+        self.assertGreater(report["sampled_population_errors"]["phase_max_abs"], 0.0)
+
+    def test_invalid_shapes_and_zero_normalization_are_rejected(self):
+        with self.assertRaises(ValueError):
+            transport.encode_signed_populations(np.zeros((4, 4, 8)), np.zeros((4, 4, 8)))
+        with self.assertRaises(ValueError):
+            transport.encode_signed_populations(np.zeros((4, 4, 9)), np.zeros((4, 4, 9)))
+
+
+if __name__ == "__main__":
+    unittest.main()

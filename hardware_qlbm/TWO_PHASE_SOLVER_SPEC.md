@@ -191,6 +191,10 @@ thermodynamic equations on smooth small-grid fields; they do not validate a
 resolved interface. Run them from
 `hardware_qlbm` with
 `python3 -m unittest test_two_phase_solver.py test_two_phase_lbm.py test_two_phase_model.py -v`.
+Run the signed logical streaming checks separately with
+`python3 -m unittest test_two_phase_quantum_streaming.py -v`, and regenerate its
+ideal signed-population sample with
+`python3 two_phase_quantum_streaming_validation.py`.
 The scripts `two_phase_solver_validation.py` and
 `two_phase_lbm_validation.py` write compared fields and reports to new
 timestamped directories under their respective `increment_results/` folders.
@@ -209,14 +213,26 @@ criteria are met or the user changes that constraint.
 
 ## Quantum and hybrid boundary
 
-The new D2Q9 kinetic equations and classical collision/streaming step exist,
-but no quantum circuit implements them. The current D1Q3 collision and reduced
-D2Q9 streaming experiments remain separate and are not silently reused as a
-full NSCH circuit. In particular, both new population distributions can be
-signed, unlike the existing nonnegative-probability encoding. The variable-
-density continuum reference contains a classical pressure projection; the
-kinetic LBM instead evolves its pressure distribution and force corrections
-without that separate Poisson solve.
+The new D2Q9 kinetic equations and classical collision/streaming step exist.
+There is not yet an executable Qiskit circuit or end-to-end hybrid timestep.
+The current D1Q3 collision and reduced D2Q9 streaming experiments remain
+separate and are not silently reused as a full NSCH circuit. In particular,
+both new population distributions can be signed, unlike the existing
+nonnegative-probability encoding. The variable-density continuum reference
+contains a classical pressure projection; the kinetic LBM instead evolves its
+pressure distribution and force corrections without that separate Poisson
+solve.
+
+A separate logical periodic-streaming map now targets the signed flow/phase
+populations on 4x4. It uses L1-normalized probabilities for population
+magnitudes, a sign bit, a distribution selector, four direction bits, and four
+cell-address bits. Independent x/y direction codes give an eight-operation
+multi-controlled-X logical list with at most three controls. An independent
+coordinate reference checks all 1024 basis labels, inverse streaming, four
+periodic steps, complex superpositions, and exact signed-population decoding.
+The 448 unused direction labels receive a reversible extension but are not
+populated by the encoder. These logical gates have not been decomposed into
+Qiskit or synthesized against device connectivity.
 
 If the kinetic populations are encoded as measured probabilities, their signed
 values need an explicit sign label (or a validated signed-amplitude readout), a
@@ -230,15 +246,17 @@ classical-update/prepare, quantum-stream, measure, classical-reconstruct loop.
 For `Nx×Ny`, a basis-label encoding with one sign bit would need at least
 `ceil(log2(Nx))+ceil(log2(Ny))+4+1+1` system qubits. The 4×4 case therefore
 has a 10-qubit label register for 288 signed population values (576 possible
-sign-labeled basis states, with unused direction codes). This is only an
-address-width count: exact state-preparation gates, ancillas, streaming gates,
-measurement shots, routing, readout error, and classical wall-clock costs have
-not been measured for this model. Reconstructing every small population from
-finite shots is governed by its probability under the common L1 normalization
-`sum(|g_i|+|h_i|)`; low-probability values can dominate sampling cost. The
-existing 9-qubit single-distribution D2Q9 streaming result is not the circuit
-for this two-distribution signed state. No QPU job, end-to-end quantum
-timestep, or quantum advantage is claimed.
+sign-labeled basis states, with unused direction codes). State preparation,
+collision gates, measurement/readout overhead, routing, readout error, and
+classical wall-clock costs have not been measured. Reconstructing every small
+population from finite shots is governed by its probability under the common
+L1 normalization `sum(|g_i|+|h_i|)`; low-probability values can dominate
+sampling cost. The 8192-shot example in
+`increment_results/two_phase_quantum_streaming/` is one ideal multinomial
+sample, not a noise or hardware result. The existing 9-qubit
+single-distribution D2Q9 streaming result is not the circuit for this
+two-distribution signed state. No QPU job, end-to-end quantum timestep, or
+quantum advantage is claimed.
 
 ## Primary model source
 

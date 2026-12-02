@@ -1,0 +1,337 @@
+"""Logical periodic streaming for signed two-distribution D2Q9 populations.
+
+This module describes and simulates a 10-qubit basis permutation. It does not
+build a Qiskit circuit, prepare the encoded amplitudes, or submit a QPU job.
+Each population magnitude is encoded as a probability and its sign is stored in
+one label bit; the distribution selector distinguishes flow from phase.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+import numpy as np
+
+
+N_QUBITS = 10
+STATE_DIMENSION = 1 << N_QUBITS
+SIGN_QUBIT = 0
+DISTRIBUTION_QUBIT = 1
+X_DIRECTION_QUBITS = (2, 3)
+Y_DIRECTION_QUBITS = (4, 5)
+X_POSITION_QUBITS = (6, 7)
+Y_POSITION_QUBITS = (8, 9)
+
+# The classical solver's D2Q9 order, expressed as (cx, cy).
+VELOCITIES = (
+    (0, 0),
+    (-1, 0),
+    (0, -1),
+    (1, 0),
+    (0, 1),
+    (-1, -1),
+    (1, -1),
+    (-1, 1),
+    (1, 1),
+)
+
+
+@dataclass(frozen=True)
+class ControlledX:
+    """An X operation with explicit positive or negative controls."""
+
+    target: int
+    controls: tuple[int, ...]
+    values: tuple[int, ...]
+
+
+def _axis_code(component: int) -> int:
+    """Encode a periodic component: stay=0, negative=1, positive=2."""
+    return {0: 0, -1: 1, 1: 2}[component]
+
+
+DIRECTION_CODES = tuple(
+    _axis_code(cx) | (_axis_code(cy) << 2) for cx, cy in VELOCITIES
+)
+
+
+def label_index(
+    y: int,
+    x: int,
+    direction: int,
+    distribution: int,
+    sign: int,
+) -> int:
+    """Map a valid 4x4 D2Q9 population label into the 10-qubit index."""
+    if not (0 <= y < 4 and 0 <= x < 4):
+        raise ValueError("the logical streaming register supports a 4x4 grid")
+    if not 0 <= direction < 9 or distribution not in (0, 1) or sign not in (0, 1):
+        raise ValueError("direction, distribution, or sign label is outside its valid domain")
+    direction_code = DIRECTION_CODES[direction]
+    return (
+        sign
+        | (distribution << 1)
+        | (direction_code << 2)
+        | (x << 6)
+        | (y << 8)
+    )
+
+
+def encode_signed_populations(
+    flow: np.ndarray,
+    phase: np.ndarray,
+) -> tuple[np.ndarray, float]:
+    """Prepare ideal basis amplitudes sqrt(|population| / L1_norm).
+
+    ``flow`` and ``phase`` are classical input arrays with shape ``(4,4,9)``.
+    This function prepares a NumPy state vector as a simulation aid; it is not
+    a quantum state-preparation circuit.
+    """
+    populations = (np.asarray(flow, dtype=np.float64), np.asarray(phase, dtype=np.float64))
+    if any(values.shape != (4, 4, 9) for values in populations):
+        raise ValueError("flow and phase must both have shape (4, 4, 9)")
+    if any(not np.isfinite(values).all() for values in populations):
+        raise ValueError("populations must be finite")
+    normalization = float(sum(np.sum(np.abs(values)) for values in populations))
+    if normalization <= 0.0:
+        raise ValueError("at least one population must be nonzero")
+
+    amplitudes = np.zeros(STATE_DIMENSION, dtype=np.complex128)
+    for distribution, values in enumerate(populations):
+        for y in range(4):
+            for x in range(4):
+                for direction in range(9):
+                    value = float(values[y, x, direction])
+                    if value == 0.0:
+                        continue
+                    sign = int(value < 0.0)
+                    index = label_index(y, x, direction, distribution, sign)
+                    amplitudes[index] = np.sqrt(abs(value) / normalization)
+    norm_error = abs(float(np.vdot(amplitudes, amplitudes).real) - 1.0)
+    if norm_error > 2e-15:
+        raise ArithmeticError(f"signed population encoding failed normalization: {norm_error:.3e}")
+    return amplitudes, normalization
+
+
+def decode_signed_probabilities(probabilities: np.ndarray, normalization: float) -> tuple[np.ndarray, np.ndarray]:
+    """Decode ideal or sampled basis probabilities back to signed populations."""
+    probabilities = np.asarray(probabilities, dtype=np.float64)
+    if probabilities.shape != (STATE_DIMENSION,) or not np.isfinite(probabilities).all():
+        raise ValueError("probabilities must be a finite vector with length 1024")
+    if np.min(probabilities) < -1e-14 or normalization <= 0.0 or not np.isfinite(normalization):
+        raise ValueError("probabilities must be nonnegative and normalization positive")
+    probabilities = np.maximum(probabilities, 0.0)
+    decoded = [np.zeros((4, 4, 9), dtype=np.float64) for _ in range(2)]
+    for distribution in range(2):
+        for y in range(4):
+            for x in range(4):
+                for direction in range(9):
+                    positive = probabilities[
+                        label_index(y, x, direction, distribution, 0)
+                    ]
+                    negative = probabilities[
+                        label_index(y, x, direction, distribution, 1)
+                    ]
+                    decoded[distribution][y, x, direction] = normalization * (
+                        positive - negative
+                    )
+    return decoded[0], decoded[1]
+
+
+def _controls_for_code(qubits: tuple[int, int], code: int) -> tuple[tuple[int, ...], tuple[int, ...]]:
+    return qubits, (code & 1, (code >> 1) & 1)
+
+
+def periodic_streaming_gates() -> tuple[ControlledX, ...]:
+    """Return an 8-MCX periodic streaming circuit for 4x4 signed D2Q9 labels.
+
+    The direction register stores independent two-bit x/y component codes.
+    Code 0 stays, 1 shifts by -1, 2 shifts by +1, and 3 is unused. On unused
+    codes, component 3 is extended as a zero shift; this gives a reversible
+    unitary permutation while leaving all valid D2Q9 labels unchanged.
+    """
+    gates: list[ControlledX] = []
+
+    # x direction -1: decrement x modulo four. Toggle the high bit using the
+    # old low bit before toggling the low bit.
+    controls, values = _controls_for_code(X_DIRECTION_QUBITS, 1)
+    gates.append(ControlledX(X_POSITION_QUBITS[1], controls + (X_POSITION_QUBITS[0],), values + (0,)))
+    gates.append(ControlledX(X_POSITION_QUBITS[0], controls, values))
+
+    # x direction +1: increment x modulo four.
+    controls, values = _controls_for_code(X_DIRECTION_QUBITS, 2)
+    gates.append(ControlledX(X_POSITION_QUBITS[1], controls + (X_POSITION_QUBITS[0],), values + (1,)))
+    gates.append(ControlledX(X_POSITION_QUBITS[0], controls, values))
+
+    # The same two-bit modular arithmetic applies to y.
+    controls, values = _controls_for_code(Y_DIRECTION_QUBITS, 1)
+    gates.append(ControlledX(Y_POSITION_QUBITS[1], controls + (Y_POSITION_QUBITS[0],), values + (0,)))
+    gates.append(ControlledX(Y_POSITION_QUBITS[0], controls, values))
+    controls, values = _controls_for_code(Y_DIRECTION_QUBITS, 2)
+    gates.append(ControlledX(Y_POSITION_QUBITS[1], controls + (Y_POSITION_QUBITS[0],), values + (1,)))
+    gates.append(ControlledX(Y_POSITION_QUBITS[0], controls, values))
+    return tuple(gates)
+
+
+def _apply_gate_to_index(index: int, gate: ControlledX) -> int:
+    if any(((index >> control) & 1) != value for control, value in zip(gate.controls, gate.values, strict=True)):
+        return index
+    return index ^ (1 << gate.target)
+
+
+def logical_basis_destination(index: int) -> int:
+    """Independent coordinate reference for all valid and padded labels."""
+    if not 0 <= index < STATE_DIMENSION:
+        raise ValueError("basis index is outside the 10-qubit register")
+    sign = index & 1
+    distribution = (index >> 1) & 1
+    direction_code = (index >> 2) & 0xF
+    x_code = direction_code & 0x3
+    y_code = (direction_code >> 2) & 0x3
+    x = (index >> 6) & 0x3
+    y = (index >> 8) & 0x3
+    dx = (0, -1, 1, 0)[x_code]
+    dy = (0, -1, 1, 0)[y_code]
+    x_target = (x + dx) % 4
+    y_target = (y + dy) % 4
+    return sign | (distribution << 1) | (direction_code << 2) | (x_target << 6) | (y_target << 8)
+
+
+def apply_streaming(amplitudes: np.ndarray, gates: tuple[ControlledX, ...] | None = None) -> np.ndarray:
+    """Apply the logical controlled-X gate list to a 10-qubit state vector."""
+    source = np.asarray(amplitudes, dtype=np.complex128)
+    if source.shape != (STATE_DIMENSION,) or not np.isfinite(source).all():
+        raise ValueError("amplitudes must be a finite vector with length 1024")
+    result = source.copy()
+    indices = np.arange(STATE_DIMENSION)
+    for gate in periodic_streaming_gates() if gates is None else gates:
+        active = np.ones(STATE_DIMENSION, dtype=bool)
+        for control, value in zip(gate.controls, gate.values, strict=True):
+            active &= ((indices >> control) & 1) == value
+        zero_indices = indices[active & (((indices >> gate.target) & 1) == 0)]
+        one_indices = zero_indices | (1 << gate.target)
+        lower = result[zero_indices].copy()
+        upper = result[one_indices].copy()
+        result[zero_indices] = upper
+        result[one_indices] = lower
+    return result
+
+
+def classical_stream(flow: np.ndarray, phase: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    """Independent coordinate-loop periodic streaming reference."""
+    source_fields = (np.asarray(flow, dtype=np.float64), np.asarray(phase, dtype=np.float64))
+    if any(field.shape != (4, 4, 9) for field in source_fields):
+        raise ValueError("flow and phase must both have shape (4, 4, 9)")
+    outputs = [np.zeros((4, 4, 9), dtype=np.float64) for _ in range(2)]
+    for distribution, source in enumerate(source_fields):
+        for y in range(4):
+            for x in range(4):
+                for direction, (cx, cy) in enumerate(VELOCITIES):
+                    target_x = (x + cx) % 4
+                    target_y = (y + cy) % 4
+                    outputs[distribution][target_y, target_x, direction] = source[y, x, direction]
+    return outputs[0], outputs[1]
+
+
+def verify_streaming_permutation() -> dict[str, object]:
+    """Exhaustively verify all basis labels, inverse, four-step cycle, and superpositions."""
+    gates = periodic_streaming_gates()
+    checked_valid = 0
+    destinations: set[int] = set()
+    max_superposition_error = 0.0
+    for index in range(STATE_DIMENSION):
+        mapped = index
+        for gate in gates:
+            mapped = _apply_gate_to_index(mapped, gate)
+        expected = logical_basis_destination(index)
+        if mapped != expected:
+            raise AssertionError(f"logical streaming mismatch at basis index {index}")
+        if expected in destinations:
+            raise AssertionError("logical streaming map is not one-to-one")
+        destinations.add(expected)
+        if (index >> 2) & 0xF in DIRECTION_CODES:
+            checked_valid += 1
+
+        inverse = expected
+        for gate in reversed(gates):
+            inverse = _apply_gate_to_index(inverse, gate)
+        if inverse != index:
+            raise AssertionError(f"inverse streaming mismatch at basis index {index}")
+        cycle = index
+        for _ in range(4):
+            for gate in gates:
+                cycle = _apply_gate_to_index(cycle, gate)
+        if cycle != index:
+            raise AssertionError(f"four-step periodic cycle failed at basis index {index}")
+
+    rng = np.random.default_rng(20261202)
+    source = rng.normal(size=STATE_DIMENSION) + 1j * rng.normal(size=STATE_DIMENSION)
+    source /= np.linalg.norm(source)
+    expected_state = np.zeros_like(source)
+    for index, amplitude in enumerate(source):
+        expected_state[logical_basis_destination(index)] = amplitude
+    actual_state = apply_streaming(source, gates)
+    max_superposition_error = float(np.max(np.abs(actual_state - expected_state)))
+    np.testing.assert_allclose(actual_state, expected_state, rtol=0.0, atol=1e-15)
+
+    return {
+        "qubits": N_QUBITS,
+        "basis_states_checked": STATE_DIMENSION,
+        "valid_population_label_states": 4 * 4 * 9 * 2 * 2,
+        "padded_direction_label_states": STATE_DIMENSION - 4 * 4 * 9 * 2 * 2,
+        "valid_population_basis_labels_checked": checked_valid,
+        "all_basis_destinations_unique": len(destinations) == STATE_DIMENSION,
+        "inverse_checked_on_all_basis_states": True,
+        "four_step_periodic_return_checked_on_all_basis_states": True,
+        "complex_superposition_max_amplitude_error": max_superposition_error,
+        "logical_controlled_x_count": len(gates),
+        "logical_control_counts": [len(gate.controls) for gate in gates],
+        "max_logical_controls": max(len(gate.controls) for gate in gates),
+        "work_ancillas": 0,
+        "qiskit_transpilation_or_hardware_target_used": False,
+    }
+
+
+def validate_population_streaming(
+    flow: np.ndarray,
+    phase: np.ndarray,
+    shots: int = 8192,
+    seed: int = 20261202,
+) -> dict[str, object]:
+    """Compare ideal encoded streaming with independent populations and counts."""
+    if shots <= 0:
+        raise ValueError("shots must be positive")
+    source_state, normalization = encode_signed_populations(flow, phase)
+    streamed_state = apply_streaming(source_state)
+    decoded_flow, decoded_phase = decode_signed_probabilities(
+        np.abs(streamed_state) ** 2, normalization
+    )
+    reference_flow, reference_phase = classical_stream(flow, phase)
+    exact_error = max(
+        float(np.max(np.abs(decoded_flow - reference_flow))),
+        float(np.max(np.abs(decoded_phase - reference_phase))),
+    )
+    np.testing.assert_allclose(decoded_flow, reference_flow, rtol=2e-14, atol=2e-14)
+    np.testing.assert_allclose(decoded_phase, reference_phase, rtol=2e-14, atol=2e-14)
+
+    probabilities = np.abs(streamed_state) ** 2
+    counts = np.random.default_rng(seed).multinomial(shots, probabilities)
+    sampled_flow, sampled_phase = decode_signed_probabilities(counts / shots, normalization)
+    sampled_errors = {
+        "flow_max_abs": float(np.max(np.abs(sampled_flow - reference_flow))),
+        "phase_max_abs": float(np.max(np.abs(sampled_phase - reference_phase))),
+        "flow_rms_abs": float(np.sqrt(np.mean((sampled_flow - reference_flow) ** 2))),
+        "phase_rms_abs": float(np.sqrt(np.mean((sampled_phase - reference_phase) ** 2))),
+    }
+    return {
+        "execution": "logical NumPy statevector permutation plus ideal multinomial count sample; no Qiskit, noise model, backend, or QPU",
+        "normalization_l1": normalization,
+        "shots": shots,
+        "seed": seed,
+        "source_probability_normalization_error": abs(float(np.sum(np.abs(source_state) ** 2)) - 1.0),
+        "exact_decoded_vs_classical_max_abs_error": exact_error,
+        "sampled_population_errors": sampled_errors,
+        "sampled_count_total": int(np.sum(counts)),
+        "sampled_counts": counts.tolist(),
+        "nonzero_population_values": int(np.count_nonzero(flow) + np.count_nonzero(phase)),
+        "nonzero_signed_label_support": int(np.count_nonzero(source_state)),
+    }

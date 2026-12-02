@@ -1,0 +1,3 @@
+# 4x4 signed two-distribution D2Q9 logical streaming
+
+`validation.json` records an exhaustive logical permutation check over all 1024 labels, including inverse and four-step periodic return, plus an exact population-level comparison and a seeded ideal 8192-shot sample. `signed_streaming_4x4.npz` preserves the signed source populations, encoded statevector, streamed statevector, classical output, ideal probabilities, and sampled counts. The eight controlled-X operations are logical gates only: no Qiskit synthesis, backend topology, noise model, QPU job, or physical measurement is included. State preparation, collision, and re-preparation costs remain unmeasured.
