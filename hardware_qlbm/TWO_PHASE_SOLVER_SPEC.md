@@ -278,6 +278,27 @@ capillary-force or pressure-compensation discretization, but does not identify a
 particular term. Evidence for the speed, mobility, and tension sweeps is in
 `increment_results/two_phase_lbm_drop_translation/two-phase-lbm-drop-translation-20261202T041931Z/`.
 
+## High-contrast moving-drop resolution sensitivity
+
+The 20-step freely translating drop was repeated on 64², 96², and 128² grids.
+Drop radius and interface width were increased in proportion to grid size;
+bulk and gradient energies were scaled inversely/directly so analytical
+surface tension and the radius-to-interface-width ratio stayed fixed. The
+resolved density ratio remained about 799.93. Relative physical-momentum
+errors were `1.2533e-6`, `4.1160e-7`, and `1.7621e-7`; translation errors were
+`2.03e-4`, `7.69e-5`, and `3.94e-5` lattice cells. The pairwise observed error
+orders were about `2.75` and `2.95` for this particular rescaling. All reported
+phase/mass, profile, Mach, and finite-resolution momentum thresholds passed.
+
+This supports the earlier momentum drift being resolution-sensitive, but it
+does not make the finite-grid method exactly momentum-conserving or establish
+a formal continuum convergence order: the lattice time/space mapping and
+collision model were held fixed. The strict `1e-8` momentum gate still fails
+at 64², and this moving-drop check is not a capillary-driven-flow or QPU test.
+The reproducible script and raw fields are in
+`two_phase_lbm_momentum_convergence_validation.py` and
+`increment_results/two_phase_lbm_momentum_convergence/two-phase-lbm-momentum-convergence-20261202T044451Z/`.
+
 ## Variable-density static-drop check
 
 The same 64x64, radius-12 drop was run for 200 steps at nominal density ratios

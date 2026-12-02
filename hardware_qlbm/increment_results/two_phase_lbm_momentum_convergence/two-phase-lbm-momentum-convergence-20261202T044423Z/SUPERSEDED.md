@@ -1,0 +1,1 @@
+This attempt is incomplete. The solver calculations and raw `.npz` fields were written, but JSON report generation stopped because a NumPy boolean was not converted to a native Python boolean. No validation report was produced; use the later timestamped run.

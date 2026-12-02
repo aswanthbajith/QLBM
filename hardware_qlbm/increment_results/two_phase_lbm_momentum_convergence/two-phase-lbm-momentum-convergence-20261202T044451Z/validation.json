@@ -1,0 +1,185 @@
+{
+  "generated_at_utc": "2026-12-02T04:45:02.248929+00:00",
+  "status": "all case gates passed; finite-resolution momentum error decreases with interface refinement",
+  "execution": "classical NumPy D2Q9 two-distribution SRT LBM; no quantum circuit, simulator, or QPU",
+  "purpose": "test whether the high-contrast translating-drop momentum residual decreases as a geometrically similar interface receives more lattice nodes",
+  "interpretation_limit": "resolution-sensitivity evidence only; not a formal continuum grid-convergence study because the physical time/space scaling and collision model are held fixed",
+  "relative_momentum_errors": [
+    1.2532776247600495e-06,
+    4.116016508201976e-07,
+    1.7621312138148498e-07
+  ],
+  "observed_pairwise_error_orders": [
+    2.746133912490147,
+    2.9489562142364387
+  ],
+  "momentum_error_strictly_decreases": true,
+  "cases": [
+    {
+      "resolution_factor": 1,
+      "grid": [
+        64,
+        64
+      ],
+      "drop_radius_lattice": 12.0,
+      "interface_width_lattice": 2.5495097567963922,
+      "bulk_energy": 0.01,
+      "gradient_energy": 0.0325,
+      "analytical_surface_tension": 0.016996731711975955,
+      "nominal_density_ratio": 833.3333333333334,
+      "resolved_density_ratio": 799.9332450162555,
+      "steps": 20,
+      "initial_speed": 0.05,
+      "initial_momentum": [
+        23684.672409204366,
+        8.367055419754483e-17
+      ],
+      "final_momentum": [
+        23684.702092674346,
+        2.530305322368833e-13
+      ],
+      "momentum_change": [
+        0.029683469980227528,
+        2.529468616826858e-13
+      ],
+      "relative_global_momentum_error": 1.2532776247600495e-06,
+      "translation_expected": [
+        1.0,
+        0.0
+      ],
+      "translation_measured": [
+        0.9997973174911579,
+        0.0
+      ],
+      "profile_max_abs_error_vs_analytic_translation": 0.0026105145536299106,
+      "phase_mass_error": 0.0,
+      "mixture_mass_error": 5.820766091346741e-11,
+      "maximum_step_phase_mass_error": 4.547473508864641e-13,
+      "maximum_step_mixture_mass_error": 5.820766091346741e-11,
+      "maximum_mach": 0.08661036348549965,
+      "maximum_divergence": 4.74850746095429e-06,
+      "maximum_pressure_balance_force": 0.0003482608963575709,
+      "maximum_initial_unbalanced_force": 5.16184826157175e-06,
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-7": true,
+        "translation_error_below_0p001_cells": true,
+        "profile_max_error_below_0p01": true,
+        "relative_momentum_error_below_2e-6": true,
+        "low_mach_below_0p2": true
+      }
+    },
+    {
+      "resolution_factor": 1.5,
+      "grid": [
+        96,
+        96
+      ],
+      "drop_radius_lattice": 18.0,
+      "interface_width_lattice": 3.8242646351945884,
+      "bulk_energy": 0.006666666666666667,
+      "gradient_energy": 0.04875,
+      "analytical_surface_tension": 0.016996731711975955,
+      "nominal_density_ratio": 833.3333333333334,
+      "resolved_density_ratio": 799.9332450162199,
+      "steps": 20,
+      "initial_speed": 0.05,
+      "initial_momentum": [
+        53290.51182070503,
+        1.9123133561984345e-16
+      ],
+      "final_momentum": [
+        53290.53375516767,
+        9.953176602862233e-14
+      ],
+      "momentum_change": [
+        0.021934462638455443,
+        9.934053469300248e-14
+      ],
+      "relative_global_momentum_error": 4.116016508201976e-07,
+      "translation_expected": [
+        1.0,
+        0.0
+      ],
+      "translation_measured": [
+        0.9999230856544301,
+        0.0
+      ],
+      "profile_max_abs_error_vs_analytic_translation": 0.0005709325968936557,
+      "phase_mass_error": 0.0,
+      "mixture_mass_error": 0.0,
+      "maximum_step_phase_mass_error": 1.8189894035458565e-12,
+      "maximum_step_mixture_mass_error": 4.656612873077393e-10,
+      "maximum_mach": 0.08660572446619433,
+      "maximum_divergence": 2.0422256527000134e-06,
+      "maximum_pressure_balance_force": 0.0001699059858028679,
+      "maximum_initial_unbalanced_force": 6.654341242550663e-07,
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-7": true,
+        "translation_error_below_0p001_cells": true,
+        "profile_max_error_below_0p01": true,
+        "relative_momentum_error_below_2e-6": true,
+        "low_mach_below_0p2": true
+      }
+    },
+    {
+      "resolution_factor": 2,
+      "grid": [
+        128,
+        128
+      ],
+      "drop_radius_lattice": 24.0,
+      "interface_width_lattice": 5.0990195135927845,
+      "bulk_energy": 0.005,
+      "gradient_energy": 0.065,
+      "analytical_surface_tension": 0.016996731711975955,
+      "nominal_density_ratio": 833.3333333333334,
+      "resolved_density_ratio": 799.9332450162555,
+      "steps": 20,
+      "initial_speed": 0.05,
+      "initial_momentum": [
+        94738.68720863064,
+        -2.1310341261894346e-16
+      ],
+      "final_momentum": [
+        94738.70390283043,
+        -3.882309981662751e-13
+      ],
+      "momentum_change": [
+        0.01669419978861697,
+        -3.880178947536562e-13
+      ],
+      "relative_global_momentum_error": 1.7621312138148498e-07,
+      "translation_expected": [
+        1.0,
+        0.0
+      ],
+      "translation_measured": [
+        0.9999606414311017,
+        0.0
+      ],
+      "profile_max_abs_error_vs_analytic_translation": 0.00021088259464766002,
+      "phase_mass_error": 0.0,
+      "mixture_mass_error": 0.0,
+      "maximum_step_phase_mass_error": 0.0,
+      "maximum_step_mixture_mass_error": 2.3283064365386963e-10,
+      "maximum_mach": 0.08660416285605756,
+      "maximum_divergence": 9.793898675025327e-07,
+      "maximum_pressure_balance_force": 9.908837584555982e-05,
+      "maximum_initial_unbalanced_force": 1.4253458616340685e-07,
+      "gates": {
+        "phase_field_bounded": true,
+        "phase_mass_error_below_1e-8": true,
+        "mixture_mass_error_below_1e-7": true,
+        "translation_error_below_0p001_cells": true,
+        "profile_max_error_below_0p01": true,
+        "relative_momentum_error_below_2e-6": true,
+        "low_mach_below_0p2": true
+      }
+    }
+  ],
+  "raw_arrays": "momentum_convergence_fields.npz"
+}

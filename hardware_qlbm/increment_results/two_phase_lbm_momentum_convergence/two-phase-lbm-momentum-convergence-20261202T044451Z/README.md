@@ -1,0 +1,3 @@
+# High-contrast translating-drop resolution sensitivity
+
+Three geometrically similar D2Q9 drops are translated for 20 steps with no flow reset. Density ratio, surface tension, lattice speed, mobility, and the radius/interface-width ratio are held fixed while interface width grows from 2.55 to 5.10 lattice cells. The report records physical momentum drift, analytic translation/profile errors, mass, Mach number, and the initial pressure-balance residual. The residual is finite at every resolution, so momentum is not claimed to be exact. Its monotonic decrease is evidence of resolution sensitivity, not a formal continuum convergence proof. No quantum circuit or physical QPU is used. Raw initial/final fields are in `momentum_convergence_fields.npz`.
