@@ -569,9 +569,13 @@ backend target, coupling map, routing, noise, or QPU was used; see
 and force evaluation, direct NumPy amplitude loading, logical periodic
 streaming, and exact probability/sign/L1 decoding. On the saved 4x4 case its
 phase output agrees with the vectorized classical step within `2.78e-17` and
-the independent scalar reference within `8.33e-17`. This NumPy logical seam
-uses exact probabilities in place of measurement, and it does not feed
-finite-shot counts into a following timestep. The separate
+the independent scalar reference within `8.33e-17`. Iterating this exact
+logical step ten times from the same initial state agrees after every step
+with the independent scalar-loop reference to maximum absolute errors
+`2.17e-18` in flow populations, `2.78e-16` in phase populations, and
+`1.78e-15` in the compared diagnostics. This is a NumPy logical-statevector
+trajectory with exact probabilities in place of measurement; its counts are
+not fed into a following timestep. The separate
 `two_phase_qiskit_hybrid.py` simulator loop does use ideal sampled counts as the
 next timestep's input.
 

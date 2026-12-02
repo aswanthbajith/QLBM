@@ -91,6 +91,42 @@ class TestTwoPhaseQuantumStreaming(unittest.TestCase):
             places=10,
         )
 
+    def test_ten_step_exact_logical_hybrid_trajectory_matches_scalar_reference(self):
+        params = lbm.LBMParameters(
+            rho_liquid=10.0,
+            rho_gas=1.0,
+            dynamic_viscosity_liquid=0.05,
+            dynamic_viscosity_gas=0.07,
+            mobility=0.01,
+            phase_coupling=1.0,
+            bulk_energy=0.02,
+            gradient_energy=0.005,
+        )
+        hybrid = signed_state(params)
+        reference = signed_state(params)
+        for _ in range(10):
+            hybrid, hybrid_diagnostics = transport.logical_hybrid_step_exact(
+                hybrid, params
+            )
+            reference, reference_diagnostics = lbm_reference.step(reference, params)
+            np.testing.assert_allclose(
+                hybrid.flow, reference.flow, rtol=2e-12, atol=2e-13
+            )
+            np.testing.assert_allclose(
+                hybrid.phase, reference.phase, rtol=2e-12, atol=2e-13
+            )
+            self.assertAlmostEqual(
+                hybrid_diagnostics.mixture_mass_after,
+                reference_diagnostics.mixture_mass_after,
+                places=10,
+            )
+            np.testing.assert_allclose(
+                hybrid_diagnostics.momentum_balance_residual,
+                reference_diagnostics.momentum_balance_residual,
+                rtol=2e-10,
+                atol=2e-13,
+            )
+
     def test_invalid_shapes_and_zero_normalization_are_rejected(self):
         with self.assertRaises(ValueError):
             transport.encode_signed_populations(np.zeros((4, 4, 8)), np.zeros((4, 4, 8)))

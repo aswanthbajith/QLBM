@@ -38,6 +38,85 @@ def initial_state() -> tuple[lbm.LBMState, lbm.LBMParameters]:
     return lbm.initialize(phi, velocity, pressure=0.0, params=params), params
 
 
+def validate_exact_hybrid_trajectory(
+    initial: lbm.LBMState,
+    params: lbm.LBMParameters,
+    steps: int = 10,
+) -> tuple[dict[str, object], dict[str, np.ndarray]]:
+    hybrid_state = initial
+    reference_state = initial
+    per_step: list[dict[str, float | int]] = []
+    arrays: dict[str, np.ndarray] = {}
+    max_flow_error = 0.0
+    max_phase_error = 0.0
+    max_diagnostic_error = 0.0
+    for step_index in range(1, steps + 1):
+        hybrid_state, hybrid_diagnostics = transport.logical_hybrid_step_exact(
+            hybrid_state, params
+        )
+        reference_state, reference_diagnostics = lbm_reference.step(
+            reference_state, params
+        )
+        flow_error = float(np.max(np.abs(hybrid_state.flow - reference_state.flow)))
+        phase_error = float(np.max(np.abs(hybrid_state.phase - reference_state.phase)))
+        diagnostic_error = max(
+            abs(
+                hybrid_diagnostics.order_parameter_after
+                - reference_diagnostics.order_parameter_after
+            ),
+            abs(
+                hybrid_diagnostics.mixture_mass_after
+                - reference_diagnostics.mixture_mass_after
+            ),
+            float(
+                np.max(
+                    np.abs(
+                        np.asarray(hybrid_diagnostics.physical_momentum_after)
+                        - np.asarray(reference_diagnostics.physical_momentum_after)
+                    )
+                )
+            ),
+            float(
+                np.max(
+                    np.abs(
+                        np.asarray(hybrid_diagnostics.momentum_balance_residual)
+                        - np.asarray(reference_diagnostics.momentum_balance_residual)
+                    )
+                )
+            ),
+        )
+        if hybrid_state.step != reference_state.step:
+            raise AssertionError("logical and scalar trajectories have different step indices")
+        per_step.append(
+            {
+                "step": step_index,
+                "flow_max_abs_error": flow_error,
+                "phase_max_abs_error": phase_error,
+                "diagnostic_max_abs_error": diagnostic_error,
+            }
+        )
+        max_flow_error = max(max_flow_error, flow_error)
+        max_phase_error = max(max_phase_error, phase_error)
+        max_diagnostic_error = max(max_diagnostic_error, diagnostic_error)
+        arrays[f"logical_flow_step_{step_index:02d}"] = hybrid_state.flow
+        arrays[f"logical_phase_step_{step_index:02d}"] = hybrid_state.phase
+        arrays[f"scalar_flow_step_{step_index:02d}"] = reference_state.flow
+        arrays[f"scalar_phase_step_{step_index:02d}"] = reference_state.phase
+
+    return (
+        {
+            "steps": steps,
+            "max_flow_population_abs_error": max_flow_error,
+            "max_phase_population_abs_error": max_phase_error,
+            "max_diagnostic_abs_error": max_diagnostic_error,
+            "per_step": per_step,
+            "finite_shot_counts_fed_back_into_timestep": False,
+            "execution": "exact NumPy logical-statevector streaming with classically computed collision; independent scalar-loop reference",
+        },
+        arrays,
+    )
+
+
 def run(output: Path) -> dict[str, object]:
     if output.exists():
         raise FileExistsError(f"refusing to overwrite existing output: {output}")
@@ -63,6 +142,7 @@ def run(output: Path) -> dict[str, object]:
             np.max(np.abs(hybrid.phase - reference.phase))
         ),
     }
+    trajectory, trajectory_arrays = validate_exact_hybrid_trajectory(state, params)
     amplitudes, normalization = transport.encode_signed_populations(state.flow, state.phase)
     streamed_amplitudes = transport.apply_streaming(amplitudes)
     classical_flow, classical_phase = transport.classical_stream(state.flow, state.phase)
@@ -76,6 +156,12 @@ def run(output: Path) -> dict[str, object]:
         raise AssertionError("logical signed streaming disagrees with classical transport")
     if max(hybrid_errors.values()) > 2e-13:
         raise AssertionError("ideal logical hybrid step disagrees with the classical references")
+    if (
+        trajectory["max_flow_population_abs_error"] > 2e-13
+        or trajectory["max_phase_population_abs_error"] > 2e-13
+        or trajectory["max_diagnostic_abs_error"] > 2e-12
+    ):
+        raise AssertionError("ten-step ideal logical hybrid trajectory disagrees with the scalar reference")
 
     output.mkdir(parents=True, exist_ok=False)
     np.savez_compressed(
@@ -95,6 +181,7 @@ def run(output: Path) -> dict[str, object]:
         scalar_reference_flow=reference.flow,
         scalar_reference_phase=reference.phase,
         l1_normalization=np.asarray(normalization),
+        **trajectory_arrays,
     )
     report: dict[str, object] = {
         "generated_at_utc": datetime.now(timezone.utc).isoformat(),
@@ -137,6 +224,7 @@ def run(output: Path) -> dict[str, object]:
             "finite_shot_counts_fed_back_into_timestep": False,
             "qiskit_or_qpu_execution": False,
         },
+        "ten_step_exact_logical_hybrid_trajectory": trajectory,
         "logical_resource_boundary": {
             "system_qubits": permutation["qubits"],
             "valid_signed_population_labels": permutation["valid_population_label_states"],
@@ -161,7 +249,7 @@ def run(output: Path) -> dict[str, object]:
     (output / "validation.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
     (output / "README.md").write_text(
         "# 4x4 signed two-distribution D2Q9 logical streaming\n\n"
-        "`validation.json` records an exhaustive logical permutation check over all 1024 labels, including inverse and four-step periodic return, plus an exact population-level comparison, a complete ideal logical hybrid step, and a seeded ideal 8192-shot sample. The factorized direction-code map uses 8 logical controlled-X operations with at most 3 controls, versus 24 operations with at most 5 controls for the direct direction-index baseline; both are exhaustively checked. `signed_streaming_4x4.npz` preserves the signed source populations, encoded statevector, streamed statevector, exact hybrid-step output, classical outputs, ideal probabilities, and sampled counts. These are logical gates only: no Qiskit synthesis, backend topology, noise model, QPU job, or physical measurement is included. State preparation and re-preparation costs remain unmeasured; collision is classical.\n",
+        "`validation.json` records an exhaustive logical permutation check over all 1024 labels, including inverse and four-step periodic return, plus an exact population-level comparison, one complete ideal logical hybrid step, and a ten-step exact logical hybrid trajectory cross-checked after every step against the independent scalar D2Q9 reference. A seeded ideal 8192-shot streaming sample is retained separately and is not fed back into that trajectory. The factorized direction-code map uses 8 logical controlled-X operations with at most 3 controls, versus 24 operations with at most 5 controls for the direct direction-index baseline; both are exhaustively checked. `signed_streaming_4x4.npz` preserves initial signed populations and statevectors, one-step outputs, sampled counts, and each ten-step logical/reference population pair. The trajectory uses exact NumPy logical statevector operations only: no Qiskit synthesis, backend topology, noise model, QPU job, or physical measurement is included. State preparation and re-preparation costs remain unmeasured; collision is classical.\n",
         encoding="utf-8",
     )
     return report
