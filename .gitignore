@@ -171,3 +171,8 @@ test/artifacts
 qlbm-output
 
 *.gif
+# Local QLBM experiment outputs
+/dam_break_notebook_outputs/
+/aer_population_audit/
+/audit-smoke/
+/audit-800/
