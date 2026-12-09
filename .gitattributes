@@ -1,0 +1,2 @@
+# Preserve the upstream GPL text byte-for-byte, including its terminal blank line.
+benchmarks/openlb/matched_dam_break/OPENLB_LICENSE.txt whitespace=-blank-at-eof
