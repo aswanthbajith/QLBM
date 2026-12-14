@@ -1,6 +1,6 @@
 """Encoding utilities for amplitude-based lattices and components."""
 
-from matplotlib.pylab import Enum
+from enum import Enum
 
 
 class ABEncodingType(Enum):
